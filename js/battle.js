@@ -30,8 +30,8 @@ function ask() {
   st.crossed = [];
   if (st.foe.puzzle) { st.ch = st.foe.puzzle[st.step]; return showQ(); }
   const ch = st.ch = CONTENT.challenge(st.topic, st.foe.level);
-  // Suerte: a veces tacha sola una respuesta incorrecta
-  if (!st.foe.practice && Math.random() < .04 * ITEMS.stats(st.S).sue) {
+  // Suerte: a partir de 2 puntos, a veces tacha sola una respuesta incorrecta
+  if (!st.foe.practice && Math.random() < .03 * (ITEMS.stats(st.S).sue - 1)) {
     crossWrong(1);
     return msg('¡Qué suerte! Una respuesta incorrecta se ha tachado sola.', showQ);
   }
@@ -60,9 +60,10 @@ function answer(i) {
   if (v == st.ch.ok) {
     btn.classList.add('ok'); GAME.sfx(880, .08);
     st.streak++;
-    let dmg = 3 + lvlOf(S.xp) + A.sab + R(0, 2);
-    const combo = Math.min(st.streak - 1, 2) * A.con; dmg += combo;
-    const crit = Math.random() < .08 + .04 * A.sue; if (crit) dmg = Math.ceil(dmg * 1.5);
+    // equilibrio: con nivel 1 hacen falta al menos 4 aciertos (ver CLAUDE.md)
+    let dmg = 2 + lvlOf(S.xp) + A.sab + R(0, 1);
+    const combo = st.streak >= 3 ? A.con : 0; dmg += combo; // racha: desde el 3.er acierto seguido
+    const crit = Math.random() < .04 + .02 * A.sue; if (crit) dmg += 3;
     const boost = st.boost; st.boost = null;
     if (boost) dmg *= 2;
     let heal = 0;
@@ -112,12 +113,13 @@ function bag() {
     if (it.heal && S.hp >= maxHp(S)) off = 'Ya tienes toda la energía.';
     if (it.id == 'pista' && st.ch.opts.length - st.crossed.length <= 2) off = 'Ya quedan pocas respuestas.';
     if (it.id == 'tinta' && st.ink) off = 'Tu Escudo de Tinta ya está activo.';
+    if (!it.perm && st.usedItem) off = 'Solo puedes usar una pócima o un conjuro por duelo.';
     if (it.perm && st.used.includes(it.id)) off = 'Ya lo has usado en este duelo.';
     if (it.perm && st.boost) off = 'Ya tienes un ataque preparado.';
     list.push({ it, off, n: it.perm ? '1 vez' : '×' + ITEMS.count(S, it.id) });
   }
   st.phase = 'bag'; st.bagList = list; st.sel = 0; $('bBag').hidden = true;
-  $('bMsg').textContent = list.length ? '¿Qué quieres usar? (No gasta tu turno).' : 'Tu mochila está vacía. Compra pócimas y conjuros en la Tienda del Saber.';
+  $('bMsg').textContent = list.length ? '¿Qué usas? Solo 1 pócima o conjuro por duelo (no gasta turno).' : 'Tu mochila está vacía. Compra pócimas y conjuros en la Tienda del Saber.';
   const o = $('bOpts');
   o.innerHTML = list.map((x, i) => `<button data-i="${i}"${x.off ? ' class="off"' : ''}>${x.it.name}<small>${x.n}</small></button>`).join('') + `<button class="back" data-i="${list.length}">Volver</button>`;
   o.querySelectorAll('button').forEach(b => b.onclick = () => { st.sel = +b.dataset.i; useSel(); });
@@ -131,7 +133,7 @@ function useSel() {
   const S = st.S, it = x.it;
   st.phase = 'wait'; GAME.sfx(990, .12);
   if (it.perm) { st.used.push(it.id); st.boost = it.id; return msg(`Preparas ${it.name}. ¡Acierta la pregunta para lanzarlo!`, showQ); }
-  ITEMS.take(S, it.id); GAME.save();
+  ITEMS.take(S, it.id); st.usedItem = true; GAME.save();
   if (it.heal) { const before = S.hp; S.hp = Math.min(maxHp(S), S.hp + it.heal); bars(); return msg(`Usas ${it.name}: recuperas ${S.hp - before} PS.`, showQ); }
   if (it.id == 'pista') { crossWrong(2); return msg('El Conjuro Pista tacha dos respuestas incorrectas.', showQ); }
   if (it.id == 'tinta') { st.ink = true; return msg('Te rodea un Escudo de Tinta: tu próximo fallo no te quitará energía.', showQ); }
@@ -139,7 +141,8 @@ function useSel() {
 }
 function win() {
   const S = st.S, f = st.foe, before = lvlOf(S.xp);
-  const xp = f.puzzle ? 10 : f.practice ? 5 : 8 + f.level * 7, coins = f.practice || f.puzzle ? 0 : f.wild ? 5 + f.level * 3 : 10 + f.level * 10;
+  const xp = f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 4 : 10 + f.level * 8;
+  const coins = f.practice || f.puzzle ? 0 : f.wild ? 2 + f.level * 2 : 8 + f.level * 6;
   S.xp += xp; S.coins += coins;
   $('bFoe').classList.add('gone'); GAME.sfx(660, .1);
   const after = lvlOf(S.xp), up = after - before;

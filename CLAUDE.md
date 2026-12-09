@@ -28,16 +28,23 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - `js/engine.js` — motor: compilación y prerrenderizado de mapas, cámara, movimiento por casillas, colisiones, puertas con fundido, NPC que pasean, aprendices con visión, tutorial, bloqueo de salida, encuentros, guardado, menú y controles.
 
 ## Atributos y tienda
-- Atributos (empiezan en 1): **Sabiduría** +1 daño por punto · **Escudo** −1 daño recibido por punto (mínimo 1) · **Concentración** premia las rachas (desde el 2.º acierto seguido suma su valor al daño, hasta ×2) · **Suerte** +4 % de crítico por punto y 4 % por punto de que se tache sola una respuesta incorrecta. Se decidió **no poner temporizador** (Concentración = rachas) para no meter prisa a niños de 8-9 años.
+- Atributos (empiezan en 1): **Sabiduría** +1 daño por punto · **Escudo** −1 daño recibido por punto (mínimo 1) · **Concentración** premia las rachas (desde el 3.er acierto seguido suma su valor al daño) · **Suerte** crítico 4 % + 2 % por punto (+3 de daño) y, desde 2 puntos, 3 % por punto extra de que se tache sola una respuesta incorrecta. Se decidió **no poner temporizador** (Concentración = rachas) para no meter prisa a niños de 8-9 años.
 - Cada nivel da 1 **Punto de saber** (Menú → Atributos). El equipo de la tienda suma atributos de forma permanente.
-- Pócimas y conjuros se gastan (máx. 9 de cada); ataques y equipo se compran una vez. Los ataques se usan una vez por duelo. En el duelo de práctica no hay mochila.
+- Pócimas y conjuros se gastan (máx. 5 de cada) y **solo se puede usar 1 pócima o conjuro por duelo**; ataques y equipo se compran una vez y cada ataque se usa una vez por duelo. En el duelo de práctica no hay mochila.
+
+## Equilibrio (diciembre 2026: el profe lo veía demasiado fácil y generoso)
+- **Daño del jugador**: 2 + nivel + Sabiduría + (0-1). **Regla: con nivel 1 hacen falta al menos 4 aciertos** para ganar (solo baja de 4 con 3 críticos seguidos, ~0,02 %). Ir subiéndolo poco a poco.
+- **Rivales**: práctica 23 PS · Silabón 19 + 4×nivel PS, ataque 2 + nivel · Leo nv1 26/4 · Clara nv2 30/4 · Bruno nv2 36/5 · Elvira nv3 42/5 (PS/ataque). Energía del jugador: 18 + 2×nivel.
+- **Recompensas**: aprendices 8 + 6×nivel monedas y 10 + 8×nivel de experiencia · Silabones 2 + 2×nivel monedas y 5 + 4×nivel de experiencia · regalo inicial 10 monedas. En todo el capítulo 1 salen unas 90 monedas de aprendices más 4-6 por Silabón.
+- **Precios**: Zumo 20 · Pócima 60 · Pista 35 · Tinta 40 · Golpe Doble 120 · Destello 220 · Gafas/Chaleco 90 · Reloj/Trébol 120 · Capa 240 · Diccionario 260.
+- Simulación usada para ajustar (acierto del 80 % / 60 %): se gana el 92-99 % / 48-73 % de los duelos, con 5-6 aciertos normalmente. Al cambiar números, volver a simular.
 
 ## Guardado
 - Ahora mismo se guarda solo en el navegador (`localStorage`, clave `aventura_save_v1`) en cada paso; hay botón «Guardar partida» en el menú (tranquiliza a los niños).
 - Campos: `name, look, hp, xp, coins, defeated, tut, mq, map, x, y, dir, attr{sab,esc,con,sue}, pts, bag{id:n}, owned[]` (los objetos clave, como `recado` y `mapamundi`, van en `owned`). Si se añaden campos, completarlos en `ITEMS.migrate`.
 
 ## Pendiente (en este orden aproximado)
-1. ~~Tienda del Saber y atributos~~ (hecho; falta ajustar precios cuando haya más capítulos).
+1. ~~Tienda del Saber y atributos~~ (hecho; equilibrado en diciembre de 2026, revisar al añadir capítulos).
 2. **Guarida del Trol Trocapalabras** (jefe final del capítulo 1; ahora la tapan unas rocas al norte del bosque).
 3. **Códigos de partida** (tipo `LUNA-4827`) para jugar en cualquier dispositivo, y **panel del profe** para ver el progreso de cada alumno. Plan: Cloudflare (Pages + Functions/Workers + D1). Guardar solo apodo y código: **nada de nombres reales ni correos de menores**.
 4. Siguientes capítulos según avance el curso, y luego otros cursos reutilizando el motor.

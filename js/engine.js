@@ -175,8 +175,8 @@ function talk(n) {
 /* ---------- tutorial con la Profe Luna ---------- */
 function tutorial(n) {
   const T = WORLD.STORY;
-  say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 10, atk: 0, practice: true }, 'silabas', () =>
-    say(n.name, T.tutorial2, () => { S.tut = 1; S.coins += 20; save(); blip(990, .2); QUESTS.talk(n, API); }))); // y da la misión del Mapamundi
+  say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 23, atk: 0, practice: true }, 'silabas', () =>
+    say(n.name, T.tutorial2, () => { S.tut = 1; S.coins += 10; save(); blip(990, .2); QUESTS.talk(n, API); }))); // y da la misión del Mapamundi
 }
 function goal() {
   if (!S.tut) return 'Ve al colegio y habla con la Profe Luna.';
@@ -224,7 +224,7 @@ function fight(foe, topic, done) {
 const MCOL = ['#8ac85a', '#e8a040', '#6aa8e8', '#d87ad0', '#e86a6a'];
 function encounter() {
   const lv = 1 + (Math.random() < .35 ? 1 : 0);
-  fight({ name: 'Silabón', level: lv, hp: 8 + lv * 2, atk: 2 + lv, wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'silabas', won => { if (!won) lost(); });
+  fight({ name: 'Silabón', level: lv, hp: 19 + lv * 4, atk: 2 + lv, wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'silabas', won => { if (!won) lost(); });
 }
 function lost() {
   say('', WORLD.STORY.lose, () => warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }, () => { S.hp = BATTLE.maxHp(S); save(); say('Mamá', WORLD.STORY.home); }));

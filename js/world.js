@@ -75,7 +75,7 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .building('houseE', 21, 22, 5, 4, 2, 'casa52', 3, 5, 52)
   .sign(13, 24, ['CALLE DEL ÁBACO', 'Casas n.º 14, 27, 36 y 52.'])
   .trainer('leo', 'Aprendiz Leo', 16, 2, LOOK.nino1, 'left', 3, {
-    level: 1, hp: 12, atk: 3,
+    level: 1, hp: 26, atk: 4,
     intro: ['¡Alto ahí! Nadie sale del pueblo sin demostrar lo que sabe.', '¡Te reto a un duelo de sílabas!'],
     win: ['¡Vaya! Sabes contar sílabas mejor que yo.', 'Puedes pasar. El Bosque de las Sílabas está al norte.'],
     after: ['Dicen que en la hierba alta se esconden los Silabones…', '¡Practica con ellos para hacerte más sabio!'] })
@@ -112,17 +112,17 @@ M.bosque = map('bosque', 'Bosque de las Sílabas', 24, 36, '.', { enc: { rate: .
   .sign(12, 33, ['BOSQUE DE LAS SÍLABAS', '¡Cuidado con la hierba alta!'])
   .sign(12, 3, ['GUARIDA DEL TROL TROCAPALABRAS', '¡Peligro! Solo para quien domine las sílabas.'])
   .trainer('clara', 'Estudiante Clara', 18, 25, LOOK.nina1, 'left', 2, {
-    level: 1, hp: 14, atk: 3,
+    level: 2, hp: 30, atk: 4,
     intro: ['¡Eh, tú! Este puente lo vigilo yo.', 'Si quieres cruzar, tendrás que ganarme.'],
     win: ['¡Qué rapidez! Me has dejado sin palabras… ¡y sin sílabas!'],
     after: ['Al otro lado del río los retos son más difíciles. ¡Ánimo!'] })
   .trainer('bruno', 'Erudito Bruno', 12, 13, LOOK.nino2, 'down', 2, {
-    level: 2, hp: 18, atk: 4,
+    level: 2, hp: 36, atk: 5,
     intro: ['Llevo años estudiando las palabras largas.', '¿Sabrás separarlas tan bien como yo?'],
     win: ['Increíble… Hasta «bi-blio-te-ca» la separas sin dudar.'],
     after: ['Sigue hacia el norte. La Sabia Elvira te espera.'] })
   .trainer('elvira', 'Sabia Elvira', 8, 11, LOOK.vecina, 'left', 2, {
-    level: 3, hp: 22, atk: 5,
+    level: 3, hp: 42, atk: 5,
     intro: ['Soy la última prueba antes de la guarida del Trol.', 'Muéstrame toda tu sabiduría.'],
     win: ['Lo has conseguido. Eres digno de enfrentarte al Trol Trocapalabras.', 'Cuando la guarida se abra, estarás preparado.'],
     after: ['La sabiduría no se gana en un día: se gana paso a paso.'] })
@@ -200,7 +200,7 @@ const STORY = {
     'EXPERIENCIA Y MONEDAS: cada duelo ganado te da experiencia para subir de nivel y monedas para la Tienda del Saber, la del tejado azul.',
     'ATRIBUTOS: cada vez que subas de nivel ganarás un punto de saber para mejorar tu Sabiduría, tu Escudo, tu Concentración o tu Suerte.',
     'EL MENÚ: ahí puedes ver tu nivel, tu energía, tus monedas y tu objetivo, abrir la mochila y repartir tus puntos de saber.',
-    'Toma, 20 monedas para empezar.'
+    'Toma, 10 monedas para empezar. Gástalas con cabeza: en la tienda nada es barato.'
   ],
   /* misión 1: el Mapamundi */
   mqGive: [
