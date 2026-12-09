@@ -357,5 +357,26 @@ function makeMonster(col) {
   return cv;
 }
 
-return { TS, GROUND, SOLID_GROUND, OBJ, makeSprite, makeMonster, ANIM, tall, hash };
+/* iconos de objetos (12×12): o contorno · L color · D color oscuro · h brillo · w blanco/papel · t texto · k madera */
+const ICONS = {
+  potion: ["....oooo....", "....okko....", ".....oo.....", "....owwo....", "...oLLLLo...", "..oLhLLLLo..", "..ohLLLLLo..", "..oLLLLLLo..", "..oLLLLLLo..", "..oDLLLLDo..", "...oDDDDo...", "....oooo...."],
+  scroll: [".oooooooooo.", "oLLLLLLLLLLo", ".owwwwwwwwo.", ".owttwtttwo.", ".owwwwwwwwo.", ".owtttwttwo.", ".owwwwwwwwo.", ".owttttwtwo.", ".owwwwwwwwo.", "oLLLLLLLLLLo", ".oooooooooo.", "............"],
+  bolt: [".....ooooo..", "....oLLLLo..", "....oLhLo...", "...oLLLo....", "...oLLLoooo.", "..oLLLLLLLo.", "..ooooLLLo..", ".....oLLo...", "....oLLo....", "....oLo.....", "...oLo......", "...oo......."],
+  star: [".....oo.....", "....oLLo....", "....oLLo....", "ooooLhLLoooo", "oLLLLhLLLLLo", ".oLLLLLLLLo.", "..oLLLLLLo..", "..oLLLLLLo..", ".oLLLooLLLo.", ".oLLo..oLLo.", "oLLo....oLLo", "ooo......ooo"],
+  glasses: ["............", "............", "............", "............", ".oooo..oooo.", "oLhLLooLhLLo", "oLLLLooLLLLo", "oLLLLo.oLLLo", ".oooo..oooo.", "............", "............", "............"],
+  vest: ["..ooo..ooo..", ".oLLLooLLLo.", "oLLLLLLLLLLo", "oLhLLLLLLLLo", ".oLLLLLLLLo.", ".oLLLLLLLLo.", ".oLLLLwLLLo.", ".oLLLLLLLLo.", ".oLLLLwLLLo.", ".oDDDDDDDDo.", ".oooooooooo.", "............"],
+  hourglass: ["oooooooooooo", ".okkkkkkkko.", "..oLLLLLLo..", "...oLLLLo...", "....oLLo....", ".....oo.....", ".....oo.....", "....owLo....", "...owLLLo...", "..oLLLLLLo..", ".okkkkkkkko.", "oooooooooooo"],
+  clover: ["...oo..oo...", "..oLLooLLo..", "..oLhLLLLo..", "...oLLLLo...", ".oooLLLLooo.", "oLhLLooLLLLo", "oLLLLooLLLLo", ".ooooLLoooo.", ".....oDo....", ".....oDo....", "....oDo.....", "....oo......"],
+  book: [".oooooooooo.", "oLLLLLLLLLwo", "oLhLLLLLLLwo", "oLLwwwwLLLwo", "oLLwttwLLLwo", "oLLwwwwLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oDDDDDDDDDwo", ".oooooooooo."]
+};
+const iconCache = {};
+function makeIcon(shape, col) {
+  const k = shape + col; if (iconCache[k]) return iconCache[k];
+  const cv = document.createElement('canvas'); cv.width = cv.height = 12; const c = cv.getContext('2d');
+  const pal = { o: OUT, L: col, D: shade(col, .68), h: '#ffffff', w: '#fff8ea', t: '#8a7a6a', k: '#9a6236' };
+  (ICONS[shape] || ICONS.potion).forEach((row, y) => [...row].forEach((ch, x) => { if (ch != '.') P(c, x, y, pal[ch]); }));
+  return iconCache[k] = cv;
+}
+
+return { TS, GROUND, SOLID_GROUND, OBJ, makeSprite, makeMonster, makeIcon, ICONS, ANIM, tall, hash };
 })();

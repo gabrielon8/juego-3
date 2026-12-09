@@ -32,9 +32,10 @@ function compile(id) {
     return c;
   });
   const signs = {}; for (const o of objs) if (o.type == 'sign') signs[o.x + ',' + o.y] = o.lines;
+  const counters = new Set(); for (const o of objs) if (o.type == 'counter') for (let i = 0; i < o.w; i++) counters.add((o.x + i) + ',' + o.y);
   const warps = {}; for (const wp of def.warps) warps[wp.x + ',' + wp.y] = wp;
   const npcs = def.npcs.map(n => ({ ...n, px: n.x * TS, py: n.y * TS, fx: n.x, fy: n.y, hx: n.x, hy: n.y, moving: false, t: 0, step: 0, timer: 1 + Math.random() * 3, alert: 0, approach: false }));
-  return compiled[id] = { def, w, h, g, solid, frames, signs, warps, npcs };
+  return compiled[id] = { def, w, h, g, solid, frames, signs, warps, npcs, counters };
 }
 
 /* ---------- partida ---------- */
@@ -75,7 +76,14 @@ addEventListener('keydown', e => {
   const d = KEYDIR[e.key];
   if (BATTLE.on) {
     if (d) { e.preventDefault(); return BATTLE.nav(d); }
-    if (/^[1-4]$/.test(e.key)) return BATTLE.num(+e.key);
+    if (/^[1-9]$/.test(e.key)) return BATTLE.num(+e.key);
+  }
+  if (SHOP.on) {
+    if (d) { e.preventDefault(); return SHOP.nav(d); }
+    if (e.repeat) return;
+    if ([' ', 'Enter', 'z', 'Z'].includes(e.key)) { e.preventDefault(); return SHOP.a(); }
+    if (['x', 'X', 'Shift', 'Escape', 'm', 'M'].includes(e.key)) return SHOP.close();
+    return;
   }
   if (d) { e.preventDefault(); if (!held.includes(d)) held.push(d); return; }
   if (e.repeat) return;
@@ -96,12 +104,12 @@ function padDir(e) {
 const showPad = d => pad.dataset.dir = d || '';
 pad.addEventListener('pointerdown', e => {
   e.preventDefault(); pad.setPointerCapture(e.pointerId); unlockAudio();
-  const d = padDir(e); if (BATTLE.on) { d && BATTLE.nav(d); return; } touchDir = d; showPad(d);
+  const d = padDir(e); if (BATTLE.on) { d && BATTLE.nav(d); return; } if (SHOP.on) { d && SHOP.nav(d); return; } touchDir = d; showPad(d);
 });
-pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId) && !BATTLE.on) { touchDir = padDir(e); showPad(touchDir); } });
+pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId) && !BATTLE.on && !SHOP.on) { touchDir = padDir(e); showPad(touchDir); } });
 for (const t of ['pointerup', 'pointercancel']) pad.addEventListener(t, () => { touchDir = null; showPad(null); });
 $('bA').addEventListener('pointerdown', e => { e.preventDefault(); unlockAudio(); pressA(); });
-$('bB').addEventListener('pointerdown', e => { e.preventDefault(); runHeld = true; pressB(); });
+$('bB').addEventListener('pointerdown', e => { e.preventDefault(); unlockAudio(); runHeld = true; pressB(); });
 for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('bB').addEventListener(t, () => runHeld = false);
 $('bStart').addEventListener('click', () => toggleMenu());
 
@@ -110,16 +118,23 @@ function pressA() {
   if (mode == 'story') return storyNext();
   if (mode == 'create') return;
   if (BATTLE.on) return BATTLE.a();
+  if (SHOP.on) return SHOP.a();
   if ($('menu').classList.contains('on')) return;
   if (DLG.on) return DLG.next();
   if (busy || P.moving) return;
   const [dx, dy] = DIRS[P.dir], x = P.x + dx, y = P.y + dy;
-  const n = npcAt(x, y);
+  // por encima del mostrador también se puede hablar
+  const n = npcAt(x, y) || (MAP.counters.has(x + ',' + y) && npcAt(x + dx, y + dy));
   if (n && !n.moving) { n.dir = OPP[P.dir]; blip(520); return talk(n); }
   const s = MAP.signs[x + ',' + y];
   if (s && P.dir != 'down') { blip(520); return say('', s); }
 }
-function pressB() { if (BATTLE.on) return; if (DLG.on) DLG.next(); }
+function pressB() {
+  if (BATTLE.on) return BATTLE.b();
+  if (SHOP.on) return SHOP.close();
+  if ($('menu').classList.contains('on')) return toggleMenu();
+  if (DLG.on) DLG.next();
+}
 
 /* ---------- diálogos ---------- */
 const DLG = { on: false, lines: [], i: 0, shown: 0, cb: null,
@@ -145,6 +160,7 @@ function talk(n) {
   if (n.trainer && !beaten(n.id)) return challenge(n);
   if (n.id == 'profe' && !S.tut) return tutorial(n);
   if (n.id == 'mama') return say(n.name, n.lines, () => { S.hp = BATTLE.maxHp(S); save(); blip(990, .2); });
+  if (n.id == 'tendero') return say(n.name, n.lines, () => sheet('shop', () => say(n.name, WORLD.STORY.shopBye)));
   say(n.name, n.lines);
 }
 
@@ -318,13 +334,21 @@ function toggleMenu() {
     const lv = BATTLE.lvlOf(S.xp), next = lv * 50;
     $('mStats').innerHTML = `<div><span>Nombre</span><b></b></div><div><span>Nivel</span><b>${lv}</b></div>
       <div><span>Energía</span><b>${S.hp}/${BATTLE.maxHp(S)}</b></div><div><span>Experiencia</span><b>${S.xp} (próximo nivel: ${next})</b></div>
-      <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div><p class="goal">Objetivo: ${goal()}</p>`;
+      <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div><p class="goal">Objetivo: ${goal()}</p>`;
     $('mStats').querySelector('b').textContent = S.name;
-    $('mNew').textContent = 'Nueva partida';
+    $('mNew').textContent = 'Nueva partida'; delete $('mNew').dataset.sure;
+    $('mAttr').innerHTML = 'Atributos' + (S.pts ? `<span class="pip">+${S.pts}</span>` : '');
     $('mClose').focus();
   }
 }
 $('mClose').onclick = () => toggleMenu();
+/* paneles de tienda, mochila y atributos */
+function sheet(kind, after) {
+  busy = true; held.length = 0; touchDir = null; showPad(null);
+  SHOP[kind](() => { busy = false; save(); after && after(); });
+}
+$('mBag').onclick = () => { toggleMenu(); sheet('bag', () => toggleMenu()); };
+$('mAttr').onclick = () => { toggleMenu(); sheet('attrs', () => toggleMenu()); };
 $('mSave').onclick = () => {
   save(); blip(880, .08); setTimeout(() => blip(1175, .12), 90);
   const b = $('mSave'); b.textContent = '¡Partida guardada!'; b.classList.add('done');
@@ -350,7 +374,7 @@ const saved = loadSave();
 $('tGo').textContent = saved ? `Pulsa A para continuar (${saved.name})` : 'Pulsa A para empezar';
 function titleGo() {
   unlockAudio(); blip(660, .08); $('title').hidden = true;
-  if (saved && WORLD.MAPS[saved.map]) { S = saved; P.look = WORLD.PLAYERS[S.look] || WORLD.PLAYERS[0]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
+  if (saved && WORLD.MAPS[saved.map]) { S = ITEMS.migrate(saved); P.look = WORLD.PLAYERS[S.look] || WORLD.PLAYERS[0]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
   mode = 'story'; storyI = -1; $('story').hidden = false; storyNext();
 }
 let storyI = 0;
@@ -370,7 +394,7 @@ $('cLooks').querySelectorAll('button').forEach((b, i) => {
 $('cGo').onclick = () => {
   const nm = $('cName').value.trim().replace(/\s+/g, ' ');
   if (!nm) { $('cName').focus(); $('cName').placeholder = '¡Escribe tu nombre!'; return; }
-  S = { v: 1, name: nm.charAt(0).toUpperCase() + nm.slice(1, 14), look: lookI, hp: 20, xp: 0, coins: 0, defeated: [] };
+  S = ITEMS.migrate({ v: 1, name: nm.charAt(0).toUpperCase() + nm.slice(1, 14), look: lookI, hp: 20, xp: 0, coins: 0, defeated: [] });
   P.look = WORLD.PLAYERS[lookI]; $('cName').blur();
   $('fade').classList.add('on');
   setTimeout(() => {
@@ -387,5 +411,5 @@ resize();
 let last = performance.now();
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
-window.GAME = { P, get MAP() { return MAP; }, get S() { return S; }, enter, say, sfx: blip };
+window.GAME = { P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip };
 })();
