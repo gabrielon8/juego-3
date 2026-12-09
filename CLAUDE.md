@@ -23,7 +23,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - `js/content-3.js` — banco de palabras y generadores de retos de 3.º. **Para otro curso: crear otro archivo de contenidos** con la misma interfaz `CONTENT.challenge(topic, level)`.
 - `js/items.js` — catálogo de la Tienda del Saber (`ITEMS.LIST`: pócimas, conjuros, ataques, equipo), atributos (`ITEMS.ATTR`), `stats(S)` (puntos + equipo), compras y `migrate(S)` para poner al día partidas antiguas.
 - `js/battle.js` — combate por turnos (mensajes, preguntas, daño, críticos, rachas, recompensas, subir de nivel, modo práctica) y mochila dentro del duelo (B; usar algo no gasta turno).
-- `js/shop.js` — panel `#sheet` reutilizable con pestañas y filas: Tienda del Saber (hablando con Don Ernesto, también por encima del mostrador), Mochila y Atributos (desde el menú).
+- `js/shop.js` — panel `#sheet` reutilizable con pestañas y filas: Tienda del Saber (hablando con Don Ernesto, también por encima del mostrador), Mercadillo, Obras, Clases, Armario, Plumo, Mochila y Atributos.
 - `js/quests.js` — misiones (`QUESTS.talk/lock/goal/useKey`); el motor le pasa una API (`say`, `fight`, `walkOut`, `refresh`, `showMap`…). Los textos van en `WORLD.STORY` (claves `mq…`).
 - `js/engine.js` — motor: compilación y prerrenderizado de mapas, cámara, movimiento por casillas, colisiones, puertas con fundido, NPC que pasean, aprendices con visión, tutorial, bloqueo de salida, encuentros, guardado, menú y controles.
 
@@ -31,6 +31,13 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - Atributos (empiezan en 1): **Sabiduría** +1 daño por punto · **Escudo** −1 daño recibido por punto (mínimo 1) · **Concentración** premia las rachas (desde el 3.er acierto seguido suma su valor al daño) · **Suerte** crítico 4 % + 2 % por punto (+3 de daño) y, desde 2 puntos, 3 % por punto extra de que se tache sola una respuesta incorrecta. Se decidió **no poner temporizador** (Concentración = rachas) para no meter prisa a niños de 8-9 años.
 - Cada nivel da 1 **Punto de saber** (Menú → Atributos). El equipo de la tienda suma atributos de forma permanente.
 - Pócimas y conjuros se gastan (máx. 5 de cada) y **solo se puede usar 1 pócima o conjuro por duelo**; ataques y equipo se compran una vez y cada ataque se usa una vez por duelo. En el duelo de práctica no hay mochila.
+
+## En qué gastar monedas (para que siempre valgan algo; no hay criaturas que luchen por ti)
+- **Mejoras de equipo**: cada pieza sube del nivel 1 al 5 en la Tienda (+1 al atributo por nivel). Precio del nivel n = precio base × 1,6 / 2,6 / 4 / 6 (niveles 2-5).
+- **Plumo, el búho compañero**: te lo da Rosa en la biblioteca (tras el tutorial), te sigue por el mapa y crece con galletas (15, +10) y cuentos (45, +35) de la pestaña Búho de la Tienda. Niveles por crecimiento 0/40/110/220/380. Ventajas: nv2 tacha una incorrecta tras el 1.er fallo del duelo · nv3 +4 PS al ganar · nv4 una vez por duelo, mitad de daño · nv5 +1 Sabiduría. Menú → Búho.
+- **Obras del pueblo** (alcaldesa Carmen, en la plaza): Fuente de las Palabras 120 (cura gratis) · Mercadillo de Lola 200 · Aula de estudio 300 (desbloquea las clases de Rosa). Se guardan en `S.town`; los objetos del mapa con `need: 'town:…'` (o `need: idObjeto`) solo aparecen si se cumple, y `act` los hace usables con A.
+- **Clases particulares** con Rosa (con el Aula): 1 punto de saber; cuestan 150 + 100 por clase ya dada.
+- **Mercadillo de Lola**: ropa (se pone en Menú → Armario, cambia el sprite) y cosas para tu cuarto (aparecen en casa). Solo estética: motivación sin tocar la dificultad.
 
 ## Equilibrio (diciembre 2026: el profe lo veía demasiado fácil y generoso)
 - **Daño del jugador**: 2 + nivel + Sabiduría + (0-1). **Regla: con nivel 1 hacen falta al menos 4 aciertos** para ganar (solo baja de 4 con 3 críticos seguidos, ~0,02 %). Ir subiéndolo poco a poco.
@@ -41,7 +48,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 
 ## Guardado
 - Ahora mismo se guarda solo en el navegador (`localStorage`, clave `aventura_save_v1`) en cada paso; hay botón «Guardar partida» en el menú (tranquiliza a los niños).
-- Campos: `name, look, hp, xp, coins, defeated, tut, mq, map, x, y, dir, attr{sab,esc,con,sue}, pts, bag{id:n}, owned[]` (los objetos clave, como `recado` y `mapamundi`, van en `owned`). Si se añaden campos, completarlos en `ITEMS.migrate`.
+- Campos: `name, look, hp, xp, coins, defeated, tut, mq, map, x, y, dir, attr{sab,esc,con,sue}, pts, bag{id:n}, owned[], up{id:nivel}, wear{slot:id}, town[], classes, owl{xp}` (los objetos clave, como `recado` y `mapamundi`, van en `owned`). Si se añaden campos, completarlos en `ITEMS.migrate`.
 
 ## Pendiente (en este orden aproximado)
 1. ~~Tienda del Saber y atributos~~ (hecho; equilibrado en diciembre de 2026, revisar al añadir capítulos).

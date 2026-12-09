@@ -30,6 +30,8 @@ function ask() {
   st.crossed = [];
   if (st.foe.puzzle) { st.ch = st.foe.puzzle[st.step]; return showQ(); }
   const ch = st.ch = CONTENT.challenge(st.topic, st.foe.level);
+  // Plumo (nivel 2): tras el primer fallo del duelo, tacha una incorrecta
+  if (st.owlHint) { st.owlHint = false; crossWrong(1); return msg('Plumo ulula bajito y tacha una respuesta incorrecta con el ala.', showQ); }
   // Suerte: a partir de 2 puntos, a veces tacha sola una respuesta incorrecta
   if (!st.foe.practice && Math.random() < .03 * (ITEMS.stats(st.S).sue - 1)) {
     crossWrong(1);
@@ -78,14 +80,18 @@ function answer(i) {
   } else {
     btn.classList.add('ko'); GAME.sfx(150, .15);
     st.streak = 0;
+    const owl = st.foe.practice ? 0 : ITEMS.owlLevel(S);
+    if (owl >= 2 && !st.owlHintUsed) st.owlHint = st.owlHintUsed = true;
     $('bOpts').querySelectorAll('button').forEach(b => { if (b.textContent.slice(1) == st.ch.ok) b.classList.add('ok'); });
-    const raw = st.foe.atk + R(0, 1), blocked = Math.max(0, Math.min(A.esc - 1, raw - 1)), hurt = raw - blocked;
+    const raw = st.foe.atk + R(0, 1), blocked = Math.max(0, Math.min(A.esc - 1, raw - 1));
+    let hurt = raw - blocked, guard = false;
+    if (owl >= 4 && !st.owlGuard && hurt > 1) { st.owlGuard = guard = true; hurt = Math.ceil(hurt / 2); } // Plumo se pone delante
     const fail = `¡Uy! La respuesta correcta era «${st.ch.ok}». ${st.ch.exp}`;
     if (st.foe.practice) { setTimeout(() => msg(fail, () => msg('En el duelo de práctica no pierdes energía. ¡Sigue intentándolo!', ask)), 600); return; }
     if (st.ink) { st.ink = false; setTimeout(() => msg(fail, () => { shake('bMe'); msg(`${st.foe.name} contraataca… ¡pero tu Escudo de Tinta para el golpe! No pierdes energía.`, ask); }), 600); return; }
     setTimeout(() => msg(fail, () => {
       S.hp -= hurt; shake('bMe'); bars(); GAME.sfx(200, .1);
-      msg(`${st.foe.name} contraataca: pierdes ${hurt} PS.${blocked ? ` (Tu Escudo para ${blocked}).` : ''}`, () => S.hp <= 0 ? lose() : ask());
+      msg(`${st.foe.name} contraataca: pierdes ${hurt} PS.${guard ? ' ¡Plumo se pone delante y para la mitad!' : blocked ? ` (Tu Escudo para ${blocked}).` : ''}`, () => S.hp <= 0 ? lose() : ask());
     }), 600);
   }
 }
@@ -144,10 +150,11 @@ function win() {
   const xp = f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 4 : 10 + f.level * 8;
   const coins = f.practice || f.puzzle ? 0 : f.wild ? 2 + f.level * 2 : 8 + f.level * 6;
   S.xp += xp; S.coins += coins;
+  const owlHeal = !f.practice && !f.puzzle && ITEMS.owlLevel(S) >= 3 ? Math.min(4, maxHp(S) - S.hp) : 0; S.hp += owlHeal;
   $('bFoe').classList.add('gone'); GAME.sfx(660, .1);
   const after = lvlOf(S.xp), up = after - before;
   msg(f.puzzle ? f.done : f.wild ? `¡${f.name} se ha calmado y vuelve a la hierba!` : `¡Has ganado el duelo contra ${f.name}!`, () =>
-    msg(coins ? `Consigues ${xp} de experiencia y ${coins} monedas.` : `Consigues ${xp} de experiencia.`, () => {
+    msg((coins ? `Consigues ${xp} de experiencia y ${coins} monedas.` : `Consigues ${xp} de experiencia.`) + (owlHeal ? ` Plumo te anima: recuperas ${owlHeal} PS.` : ''), () => {
       if (up > 0) {
         S.pts = (S.pts || 0) + up; S.hp = maxHp(S); bars(); GAME.sfx(990, .2);
         msg(`¡Subes al nivel ${after}! Tu energía máxima aumenta y te recuperas.`, () =>

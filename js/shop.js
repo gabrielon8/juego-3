@@ -9,6 +9,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 let cfg = null, tab = 0, sel = 0, rows = [];
 
 /* ---------- panel genérico ---------- */
+const tabsOf = () => (typeof cfg.tabs == 'function' ? cfg.tabs(GAME.S) : cfg.tabs) || [];
 function open(c) {
   cfg = c; tab = c.tab || 0; sel = 0; SHOP.on = true;
   $('sheet').classList.add('on'); $('shTitle').textContent = c.title;
@@ -23,7 +24,7 @@ function close(next) {
 function render(info) {
   const S = GAME.S;
   $('shCoins').textContent = cfg.head ? cfg.head(S) : '';
-  const tabs = cfg.tabs || [];
+  const tabs = tabsOf();
   $('shTabs').hidden = !tabs.length;
   $('shTabs').innerHTML = tabs.map((t, i) => `<button role="tab" aria-selected="${i == tab}" data-t="${i}">${esc(t.label)}</button>`).join('');
   $('shTabs').querySelectorAll('button').forEach(b => b.onclick = () => { tab = +b.dataset.t; sel = 0; GAME.sfx(520, .04); render(''); });
@@ -40,6 +41,7 @@ function render(info) {
     const r = rows[i];
     if (r.icon) { const c = PX.makeIcon(r.icon[0], r.icon[1]), cv = document.createElement('canvas'); cv.width = cv.height = 12; cv.getContext('2d').drawImage(c, 0, 0); el.querySelector('.ico').appendChild(cv); }
     else if (r.badge) el.querySelector('.ico').innerHTML = `<i class="badge">${esc(r.badge)}</i>`;
+    else if (r.owl) { const cv = document.createElement('canvas'); cv.width = cv.height = 16; cv.getContext('2d').drawImage(PX.makeOwl(), 0, 0, 16, 16, 0, 0, 16, 16); el.querySelector('.ico').appendChild(cv); }
     el.onclick = e => { sel = i; highlight(); if (e.target.tagName == 'BUTTON') act(); };
   });
   info = info || '';
@@ -60,7 +62,7 @@ function act() {
 }
 function nav(d) {
   if (!cfg) return;
-  const tabs = cfg.tabs || [];
+  const tabs = tabsOf();
   if ((d == 'left' || d == 'right') && tabs.length) { tab = (tab + (d == 'right' ? 1 : tabs.length - 1)) % tabs.length; sel = 0; GAME.sfx(520, .04); render(''); return; }
   if (d == 'up') sel = Math.max(0, sel - 1);
   if (d == 'down') sel = Math.min(rows.length - 1, sel + 1);
@@ -68,25 +70,106 @@ function nav(d) {
 }
 $('shClose').onclick = () => close();
 
-/* ---------- Tienda del Saber ---------- */
+/* ---------- Tienda del Saber y Mercadillo ---------- */
 const coins = S => `${S.coins} monedas`;
+const yay = () => { GAME.sfx(880, .06); setTimeout(() => GAME.sfx(1320, .1), 80); };
+function sellRows(S, cat) {
+  return ITEMS.LIST.filter(it => it.cat == cat).map(it => {
+    const owned = it.perm && ITEMS.has(S, it.id), n = ITEMS.count(S, it.id);
+    // equipo comprado: se puede mejorar hasta el nivel 5
+    if (owned && cat == 'equipo') {
+      const lv = ITEMS.eqLevel(S, it.id), top = lv >= ITEMS.MAX_UP, p = top ? 0 : ITEMS.upPrice(it, lv + 1);
+      const k = Object.keys(it.bonus)[0], at = ITEMS.ATTR.find(a => a.id == k).name;
+      return { icon: it.icon, name: `${it.name} · nivel ${lv}`, desc: `Ahora: +${it.bonus[k] + lv - 1} de ${at}.${top ? '' : ` Nivel ${lv + 1}: +${it.bonus[k] + lv} de ${at}.`}`,
+        tag: top ? '¡Nivel máximo!' : `Mejorar: ${p} monedas`,
+        btn: top ? null : { label: 'Mejorar', off: S.coins < p, why: `Te faltan ${p - S.coins} monedas para mejorarlo.`,
+          fn: S2 => { const err = ITEMS.buy(S2, it.id); if (err) { GAME.sfx(150, .1); return err; } yay(); return `¡${it.name} sube a nivel ${lv + 1}! Ahora da +${it.bonus[k] + lv} de ${at}.`; } } };
+    }
+    const full = !it.perm && n >= ITEMS.MAX_STACK, poor = S.coins < it.price;
+    return {
+      icon: it.icon, name: it.name, desc: it.desc,
+      tag: owned ? '¡Ya lo tienes!' : `${it.price} monedas${it.perm ? '' : ` · tienes ${n}`}`,
+      btn: owned ? null : {
+        label: 'Comprar', off: poor || full,
+        why: full ? `No te caben más (máximo ${ITEMS.MAX_STACK}).` : `Te faltan ${it.price - S.coins} monedas. ¡Gánalas en duelos!`,
+        fn: S2 => {
+          const err = ITEMS.buy(S2, it.id); if (err) { GAME.sfx(150, .1); return err; } yay();
+          if (it.cat == 'hogar') GAME.recompile();
+          return `¡Has comprado ${it.name}!` + ({ equipo: ' Tus atributos han mejorado. Más adelante podrás mejorarlo.', ataques: ' Podrás usarlo una vez en cada duelo.',
+            ropa: ' Póntelo en Menú → Armario.', hogar: ' Ya está en tu cuarto. ¡Ve a verlo!', buho: ' Dáselo a Plumo en Menú → Búho.' }[it.cat] || '');
+        }
+      }
+    };
+  });
+}
 function shop(onClose) {
   open({
-    title: 'Tienda del Saber', tabs: ITEMS.CATS, head: coins, onClose,
-    hello: 'Don Ernesto: «Elige con calma. Las flechas izquierda y derecha cambian de sección».',
-    rows: (S, cat) => ITEMS.LIST.filter(it => it.cat == cat).map(it => {
-      const owned = it.perm && ITEMS.has(S, it.id), n = ITEMS.count(S, it.id);
-      const full = !it.perm && n >= ITEMS.MAX_STACK, poor = S.coins < it.price;
-      return {
-        icon: it.icon, name: it.name, desc: it.desc,
-        tag: owned ? '¡Ya lo tienes!' : `${it.price} monedas${it.perm ? '' : ` · tienes ${n}`}`,
-        btn: owned ? null : {
-          label: 'Comprar', off: poor || full,
-          why: full ? `No te caben más (máximo ${ITEMS.MAX_STACK}).` : `Te faltan ${it.price - S.coins} monedas. ¡Gánalas en duelos!`,
-          fn: S2 => { const err = ITEMS.buy(S2, it.id); if (err) { GAME.sfx(150, .1); return err; } GAME.sfx(880, .06); setTimeout(() => GAME.sfx(1320, .1), 80); return `¡Has comprado ${it.name}!${it.bonus ? ' Tus atributos han mejorado.' : it.perm ? ' Podrás usarlo una vez en cada duelo.' : ''}`; }
-        }
-      };
+    title: 'Tienda del Saber', tabs: S => ITEMS.CATS.filter(c => c.id != 'buho' || S.owl), head: coins, onClose,
+    hello: 'Don Ernesto: «Elige con calma. Las flechas izquierda y derecha cambian de sección».', rows: sellRows
+  });
+}
+function market(onClose) {
+  open({ title: 'Mercadillo de Lola', tabs: ITEMS.MARKET, head: coins, onClose, hello: 'Lola: «¡Todo hecho a mano en el Pueblo Abecedario!».', rows: sellRows });
+}
+
+/* ---------- Armario: ponerse la ropa comprada ---------- */
+const SLOTS = { cap: 'Cabeza', shirt: 'Camiseta', pants: 'Pantalón', shoes: 'Calzado', glasses: 'Gafas' };
+function wardrobe(onClose) {
+  open({
+    title: 'Armario', onClose, empty: 'Aún no tienes ropa nueva. Cómprala en el Mercadillo de Lola (antes hay que construirlo: habla con la alcaldesa).',
+    rows: S => ITEMS.LIST.filter(it => it.cat == 'ropa' && ITEMS.has(S, it.id)).map(it => {
+      const on = S.wear[it.slot] == it.id;
+      return { icon: it.icon, name: it.name, desc: SLOTS[it.slot], tag: on ? 'Puesto' : '',
+        btn: { label: on ? 'Quitar' : 'Ponerse', fn: S2 => { if (on) delete S2.wear[it.slot]; else S2.wear[it.slot] = it.id; GAME.restyle(); GAME.sfx(on ? 440 : 880, .06); return on ? `Te quitas: ${it.name}.` : `¡Te pones: ${it.name}!`; } } };
     })
+  });
+}
+
+/* ---------- Obras del pueblo (alcaldesa) ---------- */
+function works(onClose) {
+  open({
+    title: 'Obras del pueblo', head: coins, onClose,
+    hello: 'Carmen: «Cada obra se paga una sola vez y es para siempre».',
+    rows: S => ITEMS.WORKS.map(w => {
+      const done = S.town.includes(w.id);
+      return { badge: done ? 'HECHA' : 'OBRA', name: w.name, desc: w.desc, tag: done ? '¡Terminada!' : `${w.price} monedas`,
+        btn: done ? null : { label: 'Pagar', off: S.coins < w.price, why: `Te faltan ${w.price - S.coins} monedas.`,
+          fn: S2 => { S2.coins -= w.price; S2.town.push(w.id); GAME.recompile(); yay(); return `¡Obra terminada: ${w.name}! Gracias por ayudar al pueblo.`; } } };
+    })
+  });
+}
+
+/* ---------- Clases particulares (Rosa, con el aula construida) ---------- */
+function classes(onClose) {
+  open({
+    title: 'Clases particulares', head: coins, onClose,
+    hello: 'Rosa: «Cada clase te da 1 punto de saber. Repártelo en Menú → Atributos».',
+    rows: S => { const p = ITEMS.classPrice(S); return [{ badge: '+1', name: 'Clase particular con Rosa', desc: `Llevas ${S.classes} ${S.classes == 1 ? 'clase' : 'clases'}. Cada clase cuesta 100 monedas más que la anterior.`, tag: `${p} monedas`,
+      btn: { label: 'Estudiar', off: S.coins < p, why: `Te faltan ${p - S.coins} monedas.`, fn: S2 => { S2.coins -= p; S2.classes++; S2.pts++; yay(); return '¡Clase terminada! Ganas 1 punto de saber.'; } } }]; }
+  });
+}
+
+/* ---------- Plumo, el búho ---------- */
+function owl(onClose) {
+  open({
+    title: 'Plumo', onClose,
+    head: S => `Nivel ${ITEMS.owlLevel(S)}`,
+    rows: S => {
+      const lv = ITEMS.owlLevel(S), next = ITEMS.OWL_XP[lv + 1], out = [];
+      out.push({ owl: true, name: lv >= 5 ? '¡Plumo es un búho sabio! (nivel máximo)' : `Crecimiento: ${S.owl.xp} / ${next}`,
+        desc: ITEMS.OWL_PERKS.slice(1, lv + 1).join(' ') });
+      if (lv < 5) out.push({ badge: `Nv ${lv + 1}`, name: 'Al subir de nivel', desc: ITEMS.OWL_PERKS[lv + 1] });
+      for (const it of ITEMS.LIST.filter(i => i.cat == 'buho')) {
+        const n = ITEMS.count(S, it.id);
+        out.push({ icon: it.icon, name: it.name, desc: it.desc, tag: `tienes ${n}`,
+          btn: lv >= 5 ? null : { label: 'Dar', off: !n, why: `No tienes. Cómpralo en la Tienda del Saber (${it.price} monedas).`, fn: S2 => {
+            ITEMS.take(S2, it.id); S2.owl.xp += it.owl; GAME.sfx(990, .08);
+            const nl = ITEMS.owlLevel(S2);
+            if (nl > lv) { setTimeout(() => GAME.sfx(1320, .2), 120); return `¡Plumo sube a nivel ${nl}! ${ITEMS.OWL_PERKS[nl]}`; }
+            return `Plumo se come ${it.name.toLowerCase()} muy contento. +${it.owl} de crecimiento.`; } } });
+      }
+      return out;
+    }
   });
 }
 
@@ -100,11 +183,12 @@ function bag(onClose) {
       for (const it of [...ITEMS.LIST.filter(i => i.key), ...ITEMS.LIST.filter(i => !i.key)]) {
         if (it.perm ? !ITEMS.has(S, it.id) : !ITEMS.count(S, it.id)) continue;
         const r = { icon: it.icon, name: it.name, desc: it.desc };
+        if (it.cat == 'ropa' || it.cat == 'hogar' || it.cat == 'buho') continue; // se ven en Armario, tu cuarto y Plumo
         if (it.cat == 'clave') {
           r.tag = it.id == 'recado' && S.mq >= 3 ? `Casa n.º ${QUESTS.ANDRA_HOUSE}` : 'Objeto clave';
           r.btn = { label: it.id == 'recado' ? 'Leer' : 'Ver', fn: () => { close(() => GAME.useKey(it.id)); } };
         }
-        else if (it.cat == 'equipo') r.tag = 'Equipado';
+        else if (it.cat == 'equipo') r.tag = `Nivel ${ITEMS.eqLevel(S, it.id)}`;
         else if (it.cat == 'ataques') r.tag = 'En duelos';
         else if (it.cat == 'conjuros') r.tag = `×${ITEMS.count(S, it.id)} · en duelos`;
         else {
@@ -139,5 +223,5 @@ function attrs(onClose) {
   });
 }
 
-return { on: false, open, close, nav, a: act, shop, bag, attrs };
+return { on: false, open, close, nav, a: act, shop, bag, attrs, market, wardrobe, works, classes, owl };
 })();

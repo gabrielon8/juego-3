@@ -11,11 +11,13 @@ const ATTR = [
   { id: 'sue', name: 'Suerte', short: 'SUE', desc: 'Más golpes críticos (+3 de daño) y, desde 2 puntos, a veces tacha sola una respuesta incorrecta.' }
 ];
 
-/* cat: pocimas y conjuros se gastan; ataques y equipo se quedan para siempre */
+/* cat: pocimas, conjuros y buho se gastan; ataques, equipo, ropa y hogar se quedan para siempre.
+   CATS = pestañas de la Tienda del Saber; ropa y hogar se venden en el Mercadillo de Lola */
 const CATS = [
   { id: 'pocimas', label: 'Pócimas' }, { id: 'conjuros', label: 'Conjuros' },
-  { id: 'ataques', label: 'Ataques' }, { id: 'equipo', label: 'Equipo' }
+  { id: 'ataques', label: 'Ataques' }, { id: 'equipo', label: 'Equipo' }, { id: 'buho', label: 'Búho' }
 ];
+const MARKET = [{ id: 'ropa', label: 'Ropa' }, { id: 'hogar', label: 'Tu cuarto' }];
 const LIST = [
   { id: 'zumo', cat: 'pocimas', name: 'Zumo de Letras', price: 20, heal: 10, icon: ['potion', '#f0a030'],
     desc: 'Recupera 10 PS. Se puede beber en un duelo o desde la mochila.' },
@@ -41,6 +43,27 @@ const LIST = [
     desc: '+2 de Escudo.' },
   { id: 'diccionario', cat: 'equipo', name: 'Diccionario de Bolsillo', price: 260, perm: true, bonus: { sab: 2 }, icon: ['book', '#d84a3a'],
     desc: '+2 de Sabiduría.' },
+  /* comida y lectura para el búho (hacen que crezca) */
+  { id: 'galleta', cat: 'buho', name: 'Galleta de nueces', price: 15, owl: 10, icon: ['cookie', '#c8904e'],
+    desc: 'A Plumo le encantan. Le da 10 puntos de crecimiento.' },
+  { id: 'cuento', cat: 'buho', name: 'Cuento ilustrado', price: 45, owl: 35, icon: ['book', '#3f7ad8'],
+    desc: 'Plumo aprende leyéndolo contigo. Le da 35 puntos de crecimiento.' },
+  /* ropa (Mercadillo): cambia el aspecto, se pone en el Armario */
+  { id: 'gorraAzul', cat: 'ropa', slot: 'cap', val: '#3f7ad8', name: 'Gorra azul', price: 40, perm: true, icon: ['cap', '#3f7ad8'], desc: 'Para los días de sol.' },
+  { id: 'gorraVerde', cat: 'ropa', slot: 'cap', val: '#2fa860', name: 'Gorra verde', price: 40, perm: true, icon: ['cap', '#2fa860'], desc: 'Del color del Bosque de las Sílabas.' },
+  { id: 'birrete', cat: 'ropa', slot: 'cap', val: '#2a2230', name: 'Birrete de graduado', price: 150, perm: true, icon: ['cap', '#2a2230'], desc: 'El gorro de los sabios de la Universidad.' },
+  { id: 'camMorada', cat: 'ropa', slot: 'shirt', val: '#8a5ad0', name: 'Camiseta morada', price: 50, perm: true, icon: ['shirt', '#8a5ad0'], desc: 'Morada como las tapas del diccionario.' },
+  { id: 'camRoja', cat: 'ropa', slot: 'shirt', val: '#e03c3c', name: 'Camiseta roja', price: 50, perm: true, icon: ['shirt', '#e03c3c'], desc: 'Para que te vean de lejos.' },
+  { id: 'camOro', cat: 'ropa', slot: 'shirt', val: '#f0c040', name: 'Camiseta de campeón', price: 120, perm: true, icon: ['shirt', '#f0c040'], desc: 'Dorada, para quien gana muchos duelos.' },
+  { id: 'vaqueros', cat: 'ropa', slot: 'pants', val: '#3f6ac8', name: 'Vaqueros', price: 40, perm: true, icon: ['pants', '#3f6ac8'], desc: 'Cómodos para caminar por el bosque.' },
+  { id: 'zapRojas', cat: 'ropa', slot: 'shoes', val: '#e03c3c', name: 'Zapatillas rojas', price: 35, perm: true, icon: ['shoe', '#e03c3c'], desc: 'Rápidas… al menos lo parecen.' },
+  { id: 'gafasPasta', cat: 'ropa', slot: 'glasses', val: true, name: 'Gafas de pasta', price: 60, perm: true, icon: ['glasses', '#2a2230'], desc: 'Solo de adorno: ¡pero qué listo pareces!' },
+  /* tu cuarto (Mercadillo): aparecen en casa */
+  { id: 'poster', cat: 'hogar', name: 'Póster del sistema solar', price: 60, perm: true, icon: ['poster', '#2a3a7a'], desc: 'Para la pared de tu cuarto.' },
+  { id: 'cuadro', cat: 'hogar', name: 'Cuadro del Reino', price: 80, perm: true, icon: ['map', '#58ac4a'], desc: 'Un paisaje de Saberia pintado a mano.' },
+  { id: 'globo', cat: 'hogar', name: 'Globo terráqueo', price: 120, perm: true, icon: ['globe', '#4f98e8'], desc: 'Para viajar sin moverte de casa.' },
+  { id: 'pecera', cat: 'hogar', name: 'Pecera', price: 150, perm: true, icon: ['fish', '#f0a030'], desc: 'Con un pez naranja que se llama Acento.' },
+  { id: 'telescopio', cat: 'hogar', name: 'Telescopio', price: 220, perm: true, icon: ['scope', '#c8a040'], desc: 'Para mirar las estrellas desde la ventana.' },
   /* objetos clave: no se venden; los da la historia */
   { id: 'recado', cat: 'clave', name: 'Recado del Decano', key: true, perm: true, icon: ['scroll', '#c8502a'],
     desc: 'Un recado para Andra, escrito en clave de cuentas.' },
@@ -50,11 +73,38 @@ const LIST = [
 const BY = Object.fromEntries(LIST.map(i => [i.id, i]));
 const MAX_STACK = 5;
 
+/* mejoras del equipo: nivel 1 al comprarlo, hasta el 5; cada nivel suma +1 a su atributo */
+const MAX_UP = 5, UP_MULT = [0, 0, 1.6, 2.6, 4, 6]; // precio para llegar a ese nivel = precio × multiplicador
+const eqLevel = (S, id) => has(S, id) ? (S.up[id] || 1) : 0;
+const upPrice = (it, lvl) => Math.round(it.price * UP_MULT[lvl] / 5) * 5;
+/* clases particulares de Rosa (+1 punto de saber): 150, 250, 350… */
+const classPrice = S => 150 + 100 * S.classes;
+/* obras del pueblo (la alcaldesa) */
+const WORKS = [
+  { id: 'fuente', name: 'Fuente de las Palabras', price: 120, desc: 'Una fuente en la plaza. Beber de ella te recupera toda la energía.' },
+  { id: 'mercado', name: 'Mercadillo de Lola', price: 200, desc: 'Un puesto con ropa y cosas para decorar tu cuarto.' },
+  { id: 'aula', name: 'Aula de estudio en la biblioteca', price: 300, desc: 'Rosa podrá darte clases particulares para ganar puntos de saber.' }
+];
+/* búho: puntos de crecimiento para cada nivel y lo que hace en cada uno */
+const OWL_XP = [0, 0, 40, 110, 220, 380];
+const OWL_PERKS = [null,
+  'Te acompaña a todas partes.',
+  'Pista de búho: la primera vez que fallas en un duelo, tacha una respuesta incorrecta de la siguiente pregunta.',
+  'Al ganar un duelo, te recupera 4 PS.',
+  'Una vez por duelo, se pone delante y pierdes solo la mitad de energía.',
+  'Te ayuda a pensar: +1 de Sabiduría.'];
+const owlLevel = S => { if (!S.owl) return 0; let l = 1; while (l < 5 && S.owl.xp >= OWL_XP[l + 1]) l++; return l; };
+
 /* partidas guardadas antes de la tienda: se completan sin perder nada */
 function migrate(S) {
   if (!S.attr) S.attr = { sab: 1, esc: 1, con: 1, sue: 1 };
   if (!S.bag) S.bag = {};
   if (!S.owned) S.owned = [];
+  if (!S.up) S.up = {};       // niveles de mejora del equipo
+  if (!S.wear) S.wear = {};   // ropa puesta por hueco (cap, shirt, pants, shoes, glasses)
+  if (!S.town) S.town = [];   // obras del pueblo terminadas
+  if (S.classes == null) S.classes = 0; // clases particulares recibidas
+  if (S.owl === undefined) S.owl = null; // { xp } cuando Rosa te da a Plumo
   if (S.mq == null) S.mq = 0; // misión del Mapamundi: 0 sin dar · 1 buscar al Decano · 2 recado · 3 descifrado · 4 entregado · 5 hecho
   if (S.pts == null) {
     const lv = 1 + Math.floor((S.xp || 0) / 50);
@@ -66,7 +116,8 @@ const count = (S, id) => S.bag[id] || 0;
 const has = (S, id) => S.owned.includes(id);
 function equipBonus(S) {
   const b = { sab: 0, esc: 0, con: 0, sue: 0 };
-  for (const id of S.owned) { const it = BY[id]; if (it && it.bonus) for (const k in it.bonus) b[k] += it.bonus[k]; }
+  for (const id of S.owned) { const it = BY[id]; if (it && it.bonus) for (const k in it.bonus) b[k] += it.bonus[k] + eqLevel(S, id) - 1; }
+  if (owlLevel(S) >= 5) b.sab += 1;
   return b;
 }
 /* atributos efectivos = puntos repartidos + equipo */
@@ -79,7 +130,12 @@ function stats(S) {
 function buy(S, id) {
   const it = BY[id];
   if (!it) return 'Ese objeto no existe.';
-  if (it.perm && has(S, id)) return '¡Ya lo tienes!';
+  if (it.perm && has(S, id)) {
+    if (it.cat != 'equipo') return '¡Ya lo tienes!';
+    const lv = eqLevel(S, id); if (lv >= MAX_UP) return '¡Ya está al nivel máximo!';
+    const p = upPrice(it, lv + 1); if (S.coins < p) return `Te faltan ${p - S.coins} monedas.`;
+    S.coins -= p; S.up[id] = lv + 1; return null;
+  }
   if (!it.perm && count(S, id) >= MAX_STACK) return `No te caben más (máximo ${MAX_STACK}).`;
   if (S.coins < it.price) return `Te faltan ${it.price - S.coins} monedas.`;
   S.coins -= it.price;
@@ -88,5 +144,11 @@ function buy(S, id) {
 }
 function take(S, id) { if (count(S, id) > 0) { S.bag[id]--; if (!S.bag[id]) delete S.bag[id]; return true; } return false; }
 
-return { ATTR, CATS, LIST, BY, MAX_STACK, migrate, stats, equipBonus, buy, take, count, has };
+/* aspecto del jugador = personaje elegido + ropa puesta */
+function look(base, S) {
+  const l = { ...base };
+  for (const slot in S.wear) { const it = BY[S.wear[slot]]; if (it) l[slot] = it.val; }
+  return l;
+}
+return { ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
 })();

@@ -19,7 +19,7 @@ function compile(id) {
   const def = WORLD.MAPS[id], { w, h, g } = def;
   const solid = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (PX.SOLID_GROUND.includes(g[y][x])) solid[y * w + x] = 1;
-  const objs = def.objs.map(o => { const s = PX.OBJ[o.type]; return { ...o, w: o.w || s.w || 1, h: o.h || s.h || 1, pass: !!s.pass }; });
+  const objs = def.objs.filter(o => !o.need || (S && (o.need.startsWith('town:') ? S.town.includes(o.need.slice(5)) : ITEMS.has(S, o.need)))).map(o => { const s = PX.OBJ[o.type]; return { ...o, w: o.w || s.w || 1, h: o.h || s.h || 1, pass: !!s.pass }; });
   for (const o of objs) if (!o.pass) for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const X = o.x + i, Y = o.y + j; if (X >= 0 && Y >= 0 && X < w && Y < h) solid[Y * w + X] = 1; }
   for (const wp of def.warps) solid[wp.y * w + wp.x] = 0;
   const frames = [0, 1, 2].map(f => {
@@ -33,9 +33,15 @@ function compile(id) {
   });
   const signs = {}; for (const o of objs) if (o.type == 'sign') signs[o.x + ',' + o.y] = o.lines;
   const counters = new Set(); for (const o of objs) if (o.type == 'counter') for (let i = 0; i < o.w; i++) counters.add((o.x + i) + ',' + o.y);
+  const acts = {}; for (const o of objs) if (o.act) for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) acts[(o.x + i) + ',' + (o.y + j)] = o.act;
   const warps = {}; for (const wp of def.warps) warps[wp.x + ',' + wp.y] = wp;
   const npcs = def.npcs.map(n => ({ ...n, px: n.x * TS, py: n.y * TS, fx: n.x, fy: n.y, hx: n.x, hy: n.y, moving: false, t: 0, step: 0, timer: 1 + Math.random() * 3, alert: 0, approach: false }));
-  return compiled[id] = { def, w, h, g, solid, frames, signs, warps, npcs, counters };
+  return compiled[id] = { def, w, h, g, solid, frames, signs, warps, npcs, counters, acts };
+}
+/* al pagar una obra o comprar algo para tu cuarto, el mapa cambia (los personajes siguen donde estaban) */
+function recompile() {
+  const old = MAP; for (const k in compiled) delete compiled[k];
+  if (old) { MAP = compile(old.def.id); MAP.npcs = old.npcs; refresh(); }
 }
 
 /* ---------- partida ---------- */
@@ -44,6 +50,8 @@ const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
 const KEY = 'aventura_save_v1';
 let S = null;
 const P = { x: 0, y: 0, fx: 0, fy: 0, px: 0, py: 0, dir: 'down', moving: false, t: 0, dur: .2, step: 0, look: WORLD.PLAYERS[0] };
+const OWL = { px: 0, py: 0, tx: 0, ty: 0, img: PX.makeOwl() };
+const restyle = () => { if (S) P.look = ITEMS.look(WORLD.PLAYERS[S.look] || WORLD.PLAYERS[0], S); };
 let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
 
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
@@ -54,6 +62,7 @@ const beaten = id => S && S.defeated.includes(id);
 function enter(id, x, y, dir, quiet) {
   MAP = compile(id);
   Object.assign(P, { x, y, fx: x, fy: y, px: x * TS, py: y * TS, dir: dir || P.dir, moving: false });
+  const [bx, by] = DIRS[OPP[P.dir]]; Object.assign(OWL, { tx: x + bx, ty: y + by, px: (x + bx) * TS, py: (y + by) * TS }); // Plumo, detrás de ti
   refresh();
   for (const n of MAP.act) { n.alert = 0; n.approach = false; n.path = null; }
   if (!quiet) { banner(MAP.def.name); save(); }
@@ -134,6 +143,8 @@ function pressA() {
   if (n && !n.moving) { n.dir = OPP[P.dir]; blip(520); return talk(n); }
   const s = MAP.signs[x + ',' + y];
   if (s && P.dir != 'down') { blip(520); return say('', s); }
+  const a = MAP.acts[x + ',' + y];
+  if (a) { blip(520); return useObj(a); }
 }
 function pressB() {
   if (BATTLE.on) return BATTLE.b();
@@ -169,7 +180,18 @@ function talk(n) {
   if (QUESTS.talk(n, API)) return;
   if (n.id == 'mama') return say(n.name, n.lines, () => { S.hp = BATTLE.maxHp(S); save(); blip(990, .2); });
   if (n.id == 'tendero') return say(n.name, n.lines, () => sheet('shop', () => say(n.name, WORLD.STORY.shopBye)));
+  const T = WORLD.STORY;
+  if (n.id == 'alcaldesa' && ITEMS.WORKS.some(w => !S.town.includes(w.id))) return say(n.name, T.alcaldesa, () => sheet('works'));
+  if (n.id == 'lola') return say(n.name, T.lola, () => sheet('market'));
+  if (n.id == 'biblio' && S.tut && !S.owl) return say(n.name, T.rosaOwl, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', T.owlGot); });
+  if (n.id == 'biblio' && S.town.includes('aula')) return say(n.name, T.rosaClass, () => sheet('classes'));
   say(n.name, n.lines);
+}
+
+/* objetos que se usan con A: la fuente y el puesto de Lola */
+function useObj(a) {
+  if (a == 'fuente') return say('', WORLD.STORY.fuente, () => { S.hp = BATTLE.maxHp(S); save(); blip(990, .2); });
+  if (a == 'lola') { const n = MAP.act.find(n => n.id == 'lola'); return n ? talk(n) : null; }
 }
 
 /* ---------- tutorial con la Profe Luna ---------- */
@@ -308,6 +330,7 @@ function warp(wp, after) {
 function moveEnt(e, d, dur) {
   const [dx, dy] = DIRS[d]; e.dir = d;
   if (!free(e.x + dx, e.y + dy, e)) return false;
+  if (e === P) { OWL.tx = e.x; OWL.ty = e.y; }
   e.fx = e.x; e.fy = e.y; e.x += dx; e.y += dy; e.moving = true; e.t = 0; e.dur = dur; e.step++;
   return true;
 }
@@ -322,6 +345,7 @@ function update(dt) {
   time += dt; updDlg(dt);
   if (!MAP) return;
   if (stepEnt(P, dt)) arrive();
+  const k = Math.min(1, dt * 7); OWL.px += (OWL.tx * TS - OWL.px) * k; OWL.py += (OWL.ty * TS - OWL.py) * k;
   if (!busy && !P.moving && mode == 'play') {
     const d = heldDir();
     if (d && !moveEnt(P, d, runHeld ? .11 : .2) && time - bumpT > .35) { bumpT = time; blip(140, .06); }
@@ -390,6 +414,11 @@ function draw() {
       ctx.fillStyle = '#e5503e'; ctx.fillRect(x + 7, by + 2, 2, 5); ctx.fillRect(x + 7, by + 8, 2, 2);
     }
   }
+  if (S && S.owl && (mode == 'play' || mode == 'cut')) { // Plumo vuela detrás de ti
+    const x = Math.round(OWL.px) - camX, y = Math.round(OWL.py) - camY + Math.round(Math.sin(time * 4) * 1.5) - 9;
+    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(x + 5, Math.round(OWL.py) - camY + 13, 6, 2);
+    ctx.drawImage(OWL.img, ((time * 4 | 0) % 2) * 16, 0, 16, 16, x, y, 16, 16);
+  }
   if (debug) {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(2, 2, 96, 11);
     ctx.fillStyle = '#fff'; ctx.font = '8px monospace'; ctx.fillText(`${MAP.def.id} x:${P.x} y:${P.y}`, 5, 10);
@@ -423,6 +452,7 @@ function toggleMenu() {
     $('mStats').querySelector('b').textContent = S.name;
     $('mNew').textContent = 'Nueva partida'; delete $('mNew').dataset.sure;
     $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
+    $('mOwl').hidden = !S.owl; $('mWard').hidden = !ITEMS.LIST.some(it => it.cat == 'ropa' && ITEMS.has(S, it.id));
     $('mAttr').innerHTML = 'Atributos' + (S.pts ? `<span class="pip">+${S.pts}</span>` : '');
     $('mClose').focus();
   }
@@ -435,6 +465,8 @@ function sheet(kind, after) {
 }
 $('mBag').onclick = () => { toggleMenu(); sheet('bag', () => toggleMenu()); };
 $('mAttr').onclick = () => { toggleMenu(); sheet('attrs', () => toggleMenu()); };
+$('mOwl').onclick = () => { toggleMenu(); sheet('owl', () => toggleMenu()); };
+$('mWard').onclick = () => { toggleMenu(); sheet('wardrobe', () => toggleMenu()); };
 $('mMap').onclick = () => { toggleMenu(); showMap(() => toggleMenu()); };
 $('mSave').onclick = () => {
   save(); blip(880, .08); setTimeout(() => blip(1175, .12), 90);
@@ -461,7 +493,7 @@ const saved = loadSave();
 $('tGo').textContent = saved ? `Pulsa A para continuar (${saved.name})` : 'Pulsa A para empezar';
 function titleGo() {
   unlockAudio(); blip(660, .08); $('title').hidden = true;
-  if (saved && WORLD.MAPS[saved.map]) { S = ITEMS.migrate(saved); P.look = WORLD.PLAYERS[S.look] || WORLD.PLAYERS[0]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
+  if (saved && WORLD.MAPS[saved.map]) { S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
   mode = 'story'; storyI = -1; $('story').hidden = false; storyNext();
 }
 let storyI = 0;
@@ -482,7 +514,7 @@ $('cGo').onclick = () => {
   const nm = $('cName').value.trim().replace(/\s+/g, ' ');
   if (!nm) { $('cName').focus(); $('cName').placeholder = '¡Escribe tu nombre!'; return; }
   S = ITEMS.migrate({ v: 1, name: nm.charAt(0).toUpperCase() + nm.slice(1, 14), look: lookI, hp: 20, xp: 0, coins: 0, defeated: [] });
-  P.look = WORLD.PLAYERS[lookI]; $('cName').blur();
+  restyle(); for (const k in compiled) delete compiled[k]; $('cName').blur();
   $('fade').classList.add('on');
   setTimeout(() => {
     $('story').hidden = true; mode = 'play'; const s = WORLD.START; enter(s.map, s.x, s.y, s.dir);
@@ -500,5 +532,5 @@ function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; 
 requestAnimationFrame(loop);
 /* lo que usan las misiones */
 const API = { get S() { return S; }, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap() };
-window.GAME = { P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, useKey: id => QUESTS.useKey(id, API) };
+window.GAME = { P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();

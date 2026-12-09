@@ -48,7 +48,9 @@ const LOOK = {
   andra: { hair: '#c8502a', shirt: '#f0b43a', pants: '#3a4a8a', shoes: '#e85a8a' },
   pilar: { hair: '#9a9aa8', shirt: '#d87ab0', pants: '#5a4a6a', skin: '#e8b088' },
   mateo: { hair: '#2a1a14', cap: '#3f7ad8', shirt: '#e03c3c', pants: '#3a3a48', skin: '#c88a5a' },
-  fermin: { hair: '#e8e8ec', shirt: '#6a8a5a', pants: '#4a4a52', glasses: true }
+  fermin: { hair: '#e8e8ec', shirt: '#6a8a5a', pants: '#4a4a52', glasses: true },
+  alcaldesa: { hair: '#3a2a20', shirt: '#c0392b', pants: '#2a2a3a', skin: '#e8b088', glasses: true },
+  lola: { hair: '#f0c040', cap: '#e85a8a', shirt: '#4ab0c0', pants: '#5a4a7a' }
 };
 
 const M = {};
@@ -74,6 +76,11 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .building('houseD', 16, 22, 5, 4, 2, 'casa36', 3, 5, 36).lock('andra')
   .building('houseE', 21, 22, 5, 4, 2, 'casa52', 3, 5, 52)
   .sign(13, 24, ['CALLE DEL ÁBACO', 'Casas n.º 14, 27, 36 y 52.'])
+  /* obras del pueblo: aparecen cuando se pagan (need 'town:…') */
+  .obj('fountain', 24, 11, { need: 'town:fuente', act: 'fuente' })
+  .obj('stall', 19, 17, { w: 3, need: 'town:mercado', act: 'lola' })
+  .npc('alcaldesa', 'Alcaldesa Carmen', 16, 13, LOOK.alcaldesa, ['¡Gracias a ti el pueblo está precioso! Pronto tendré nuevos proyectos.'], { dir: 'left' })
+  .npc('lola', 'Lola', 22, 17, LOOK.lola, ['¡Vuelve cuando quieras!'], { show: S => S && S.town.includes('mercado') })
   .trainer('leo', 'Aprendiz Leo', 16, 2, LOOK.nino1, 'left', 3, {
     level: 1, hp: 26, atk: 4,
     intro: ['¡Alto ahí! Nadie sale del pueblo sin demostrar lo que sabe.', '¡Te reto a un duelo de sílabas!'],
@@ -136,6 +143,9 @@ M.bosque.warp(10, 35, 'pueblo', 14, 1, 'down').warp(11, 35, 'pueblo', 15, 1, 'do
 M.casa = room('casa', 'Tu casa', 10, 9, 'w').rect('r', 3, 4, 3, 2).rect('m', 4, 7, 1, 1)
   .obj('shelf', 1, 1).obj('winIn', 3, 1).obj('winIn', 6, 1).obj('picture', 8, 1)
   .obj('table', 5, 4, { w: 2, items: true }).obj('bed', 8, 3).obj('plant', 1, 3)
+  /* lo que compres en el Mercadillo para tu cuarto */
+  .obj('poster', 5, 1, { need: 'poster' }).obj('frameArt', 7, 1, { need: 'cuadro' })
+  .obj('globe', 1, 6, { need: 'globo' }).obj('fishtank', 8, 6, { need: 'pecera' }).obj('telescope', 2, 3, { need: 'telescopio' })
   .npc('mama', 'Mamá', 6, 6, LOOK.mama, ['¡Hola, {nombre}! ¿Vienes a descansar un rato?', '¡Listo! Ya has recuperado toda tu energía.'])
   .warp(4, 7, 'pueblo', 5, 7, 'down');
 
@@ -239,6 +249,25 @@ const STORY = {
   ],
   mqGot: ['¡Has conseguido el MAPAMUNDI!', 'Ábrelo desde el menú para ver dónde estás. Cuantos más lugares descubras, más completo estará.'],
   mqReadIntro: ['Abres el recado del Decano.', 'Está escrito en clave: para saber el número de la casa hay que resolver tres cuentas seguidas.'],
+  /* Plumo, la alcaldesa, el mercadillo y la fuente */
+  rosaOwl: [
+    '¡Ah, eres tú, {nombre}! Mira quién se ha colado esta mañana por la ventana: un búho bebé.',
+    'Se pasa el día mirando los libros… Creo que quiere aprender, como tú.',
+    'Aquí no puede quedarse. ¿Lo cuidarías? Se llama Plumo.'
+  ],
+  owlGot: [
+    '¡Plumo se posa en tu hombro! Desde hoy te acompañará a todas partes.',
+    'Si le das galletas de nueces y cuentos ilustrados (en la Tienda del Saber), crecerá y te ayudará en los duelos.',
+    'Puedes ver cómo está en Menú → Búho.'
+  ],
+  rosaClass: ['¿Vienes a una clase particular? Cuestan monedas, pero cada clase te da un punto de saber.'],
+  alcaldesa: [
+    '¡Hola! Soy Carmen, la alcaldesa del Pueblo Abecedario.',
+    'Quiero hacer obras para que el pueblo sea aún mejor, pero las arcas están vacías…',
+    'Si me ayudas con tus monedas, ¡lo disfrutaremos todos!'
+  ],
+  lola: ['¡Hola, hola! Te doy la bienvenida al Mercadillo de Lola.', 'Ropa para ir a la moda y cosas bonitas para tu cuarto. ¡Mira, mira!'],
+  fuente: ['Bebes agua fresca de la Fuente de las Palabras.', '¡Recuperas toda tu energía!'],
   shopBye: ['¡Gracias por tu visita! Vuelve cuando quieras.'],
   gate: ['¡Eh, espera! La Profe Luna te está buscando.', 'Ve primero al colegio: es el edificio del tejado naranja.'],
   lose: ['Te has quedado sin energía…', 'Vuelves a casa para recuperarte.'],
