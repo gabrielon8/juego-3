@@ -249,6 +249,37 @@ const STORY = {
   ],
   mqGot: ['¡Has conseguido el MAPAMUNDI!', 'Ábrelo desde el menú para ver dónde estás. Cuantos más lugares descubras, más completo estará.'],
   mqReadIntro: ['Abres el recado del Decano.', 'Está escrito en clave: para saber el número de la casa hay que resolver tres cuentas seguidas.'],
+  /* Misión 2 · El móvil de mamá (S.pq) */
+  pqIntro: [
+    '¡{nombre}! Me han contado que has superado a todos los aprendices del bosque. ¡Qué orgullosa estoy!',
+    'Ahora que vas a llegar tan lejos, me gustaría poder hablar contigo estés donde estés.',
+    'Por eso quiero regalarte un móvil. He visto uno en la Tienda del Saber de Don Ernesto.',
+    'Pero no sé si me llegan los ahorros… ¿Me ayudas a hacer las cuentas?'
+  ],
+  pqPzIntro: ['Mamá saca papel y lápiz.', 'Son restas: empieza por las unidades y, si arriba hay menos, pide prestada una decena.'],
+  pqAsk: ['Vaya… me faltan {F} monedas.', 'Tú has ganado muchas monedas en tus duelos. ¿Me ayudarías a pagarlo?', 'No tienes que hacerlo si no quieres: decide tú.'],
+  pqAgain: ['¿Has pensado lo del móvil? Me faltan {F} monedas.'],
+  pqAgain2: ['¡Has vuelto! ¿Querías decirme algo?'],
+  pqPoor: ['Ahora mismo tienes {C} monedas y me faltan {F}.', 'No pasa nada: gana unas cuantas más en los duelos y en la hierba alta, y vuelve.'],
+  pqYes: ['¿De verdad? ¡Gracias, {nombre}!', 'Entre los dos lo hemos conseguido. Voy un momento a la tienda de Don Ernesto…'],
+  pqGot: ['Al rato, mamá vuelve con una caja envuelta en papel de regalo.', '¡Has conseguido un MÓVIL!', 'Está en Menú → Móvil: ahí puedes leer los mensajes y llamar a mamá.'],
+  pqNo: ['Vale, cariño. No pasa nada, son tus monedas.', 'Ya buscaré la manera. ¡Ve con cuidado!'],
+  pqThink: [
+    'Sales de casa… pero algo no te deja tranquilo.',
+    'Mamá te cuida cada vez que vuelves sin energía. Nunca te ha pedido nada a cambio.',
+    'Ella ha ahorrado casi todo y solo le faltan {F} monedas. Y el móvil… ¡era para ti!',
+    'Ser sabio no es solo saber muchas cosas. También es saber compartir y ayudar a quien te ayuda.',
+    'Quizá deberías volver a casa y hablar con mamá.'
+  ],
+  pqThink2: ['Todavía piensas en mamá y en el móvil…', 'Solo le faltan {F} monedas. ¿Vuelves a hablar con ella?'],
+  msgMama1: ['¡Hola, {nombre}! ¿Te llega? Soy mamá.', 'Ya puedo escribirte estés donde estés. Si no sabes qué hacer, llámame y te lo recuerdo.', 'Gracias por ayudarme. ¡Te quiero mucho!'],
+  msgTrol: [
+    '¡Hola, {nombre}! Soy la Profe Luna. Tu madre me ha dado tu número.',
+    'Me han dicho que has superado a todos los aprendices del bosque. ¡Enhorabuena!',
+    'Al norte del bosque, tras unas rocas, vive el Trol Trocapalabras. Rompe las palabras y las mezcla…',
+    'Pronto podrás enfrentarte a él. Te avisaré por aquí.'
+  ],
+  call: ['¡Hola, cariño! ¿Qué tal vas?', 'Lo siguiente que tienes que hacer es esto: {goal}', '¡Ánimo, que tú puedes!'],
   /* Plumo, la alcaldesa, el mercadillo y la fuente */
   rosaOwl: [
     '¡Ah, eres tú, {nombre}! Mira quién se ha colado esta mañana por la ventana: un búho bebé.',

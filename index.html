@@ -196,6 +196,7 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <button id="mBag">Mochila</button>
         <button id="mAttr">Atributos</button>
         <button id="mMap" hidden>Mapamundi</button>
+        <button id="mPhone" hidden>Móvil</button>
         <button id="mOwl" hidden>Búho</button>
         <button id="mWard" hidden>Armario</button>
         <button id="mClose">Cerrar</button>
@@ -221,6 +222,7 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
       #shTabs[hidden]{display:none}
       #shTabs button{background:#eef0fa;border-radius:8px 8px 0 0;padding:6px 12px;min-height:40px;font-size:max(15px,calc(var(--s)*5.5px));font-weight:600;color:#4a4060;border-bottom:3px solid transparent;white-space:nowrap}
       #shTabs button[aria-selected=true]{background:#5a8ad8;color:#fff;border-bottom-color:#2a5aa8}
+      #shCoins:empty{display:none}
       #shList{flex:1;min-height:0;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;padding:2px}
       .shRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:#eef0fa;border-radius:10px;padding:6px 8px;border:2px solid transparent;cursor:pointer}
       .shRow.sel{border-color:#f0b43a;background:#fff8e0}
@@ -338,14 +340,14 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 </div>
 
 <!-- ?v= evita que el navegador use copias antiguas: súbelo al publicar cambios -->
-<script src="js/pixel.js?v=7"></script>
-<script src="js/world.js?v=7"></script>
-<script src="js/content-3.js?v=7"></script>
-<script src="js/items.js?v=7"></script>
-<script src="js/battle.js?v=7"></script>
-<script src="js/shop.js?v=7"></script>
-<script src="js/quests.js?v=7"></script>
-<script src="js/engine.js?v=7"></script>
+<script src="js/pixel.js?v=8"></script>
+<script src="js/world.js?v=8"></script>
+<script src="js/content-3.js?v=8"></script>
+<script src="js/items.js?v=8"></script>
+<script src="js/battle.js?v=8"></script>
+<script src="js/shop.js?v=8"></script>
+<script src="js/quests.js?v=8"></script>
+<script src="js/engine.js?v=8"></script>
 <script>
 /* si falta algún archivo del juego, avisarlo en el título en vez de quedarse parado */
 (() => {

@@ -91,5 +91,19 @@ function recado(target) {
       exp: `${s2} − ${e} = ${target}. ¡Es el número de la casa!`, hint: RESTA }
   ];
 }
-return { challenge, recado };
+/* misión del móvil: restas con llevadas (rebaja, lo que falta y lo que te queda) */
+function movil(coins) {
+  let F, M, P, D, P0;
+  do { F = R(20, 38); M = R(96, 139); P = M + F; } while (units(P) >= units(M));
+  do { D = R(21, 48); P0 = P + D; } while (units(P0) >= units(D));
+  const res = (q, a, b, r, exp) => ({ q, ok: String(r), opts: mathOpts(r, [noBorrow(a, b), r + 10, r - 10, r + 1]), exp,
+    hint: units(a) < units(b) ? RESTA : 'Resta primero las unidades y después las decenas.' });
+  const pz = [
+    res(`El móvil costaba ${P0} monedas, pero Don Ernesto lo rebaja ${D}. ¿Cuánto cuesta ahora? ${P0} − ${D} = ?`, P0, D, P, `${P0} − ${D} = ${P}. El móvil cuesta ${P} monedas.`),
+    res(`Mamá tiene ${M} monedas ahorradas. ¿Cuántas le faltan? ${P} − ${M} = ?`, P, M, F, `${P} − ${M} = ${F}. A mamá le faltan ${F} monedas.`)];
+  if (coins >= F) pz.push(res(`Tú tienes ${coins} monedas. Si le dieras ${F} a mamá, ¿cuántas te quedarían? ${coins} − ${F} = ?`, coins, F, coins - F, `${coins} − ${F} = ${coins - F}. Te quedarían ${coins - F} monedas.`));
+  pz.forEach((p, i) => p.q = `Paso ${i + 1} de ${pz.length}: ${p.q}`);
+  return { puzzle: pz, F, P, M };
+}
+return { challenge, recado, movil };
 })();

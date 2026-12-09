@@ -11,6 +11,8 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - Experiencia, niveles, monedas. Si pierdes, vuelves a casa y mamá te recupera.
 - Tutorial obligatorio con la Profe Luna en el colegio antes de poder salir del pueblo (incluye un duelo de práctica donde no se pierde energía).
 - **Misión 1 · El Mapamundi** (antes del trol): al acabar el tutorial, la Profe Luna pide conseguir el Mapamundi → el **Decano Augusto** (bosque, junto al camino, en (13,30)) pide llevar un recado a su hija **Andra** → el recado está «en clave»: 3 sumas/restas con llevadas encadenadas (`CONTENT.recado`) cuyo resultado es su casa, la **n.º 36** de la **Calle del Ábaco** (sur del pueblo; casas 14, 27, 36 y 52) → Andra lo lee, se presenta como **amiga y rival** (lo será durante todo el juego) y se va → el Decano da el Mapamundi (menú → Mapamundi). Estado en `S.mq` (0-5, ver `quests.js`).
+- **Misión 2 · El móvil de mamá** (al vencer a los 4 aprendices; objetivo «vuelve a casa»): mamá quiere regalarte un móvil para estar en contacto. Se hacen sus cuentas con **restas con llevadas** (`CONTENT.movil`: precio − rebaja, precio − ahorros de mamá = lo que falta (20-38), y tus monedas − lo que falta) y luego eliges **ayudar o no** pagando lo que falta. Si dices que no, mamá lo acepta sin reproches y, **al salir de casa, una reflexión** («ser sabio también es compartir…») invita a volver. Si no tienes bastantes monedas, te pide que las ganes y vuelvas. Estado en `S.pq` (0-3) y `S.pqF`.
+- **Móvil** (Menú → Móvil): mensajes (`S.msgs`) y «Llamar a mamá» (te recuerda el objetivo). Sirve para dar misiones estés donde estés: `G.msg(id, de, líneas)` en `quests.js` (no repite un id). Al conseguirlo llegan el mensaje de mamá y el de la Profe Luna sobre el Trol (`QUESTS.tick`, que también se llama tras cada duelo con aprendiz).
 
 ## Público y dispositivos
 - Juegan sobre todo **en casa, en tableta**. Controles táctiles (cruceta deslizante y botones A/B) y teclado en ordenador (flechas, ESPACIO = A, X = B/correr, M = menú, C = coordenadas).
@@ -47,7 +49,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - Simulación usada para ajustar (acierto del 80 % / 60 %): se gana el 92-99 % / 48-73 % de los duelos, con 5-6 aciertos normalmente. Al cambiar números, volver a simular.
 
 ## Modo profe y ayudas
-- **Modo profe**: en el título, mantener pulsado 3 s (o tecla P) y escribir el código `saberia` (`PROFE_CODE` en `engine.js`). Permite empezar desde puntos de control (`CHECKPOINTS`: inicio, tras el tutorial, con el recado, recado descifrado, con el Mapamundi, capítulo casi acabado, partida con todo) y en el menú añade +500 monedas y subir de nivel. Guarda en `aventura_save_profe`: nunca toca la partida normal. Al añadir capítulos, añadir sus puntos de control.
+- **Modo profe**: en el título, mantener pulsado 3 s (o tecla P) y escribir el código `saberia` (`PROFE_CODE` en `engine.js`). Permite empezar desde puntos de control (`CHECKPOINTS`: inicio, tras el tutorial, con el recado, recado descifrado, con el Mapamundi, capítulo casi acabado, misión del móvil, partida con todo) y en el menú añade +500 monedas y subir de nivel. Guarda en `aventura_save_profe`: nunca toca la partida normal. Al añadir capítulos, añadir sus puntos de control.
 - **Consejos de los vecinos**: los NPC que no retan dan, el 40 % de las veces, teoría útil (`WORLD.TIPS`): cuentas con llevadas mientras tienes el recado sin descifrar (`mq == 2`) y sílabas el resto del capítulo 1. Al añadir temas, añadir su lista y elegirla en `tip()`.
 - **Letra**: Andika (pensada para niños que aprenden a leer) en diálogos y textos; Pixelify Sans solo en títulos.
 - El menú se recorre con la cruceta/flechas y A; en táctil se desliza.
@@ -55,7 +57,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 
 ## Guardado
 - Ahora mismo se guarda solo en el navegador (`localStorage`, clave `aventura_save_v1`) en cada paso; hay botón «Guardar partida» en el menú (tranquiliza a los niños).
-- Campos: `name, look, hp, xp, coins, defeated, tut, mq, map, x, y, dir, attr{sab,esc,con,sue}, pts, bag{id:n}, owned[], up{id:nivel}, wear{slot:id}, town[], classes, owl{xp}` (los objetos clave, como `recado` y `mapamundi`, van en `owned`). Si se añaden campos, completarlos en `ITEMS.migrate`.
+- Campos: `name, look, hp, xp, coins, defeated, tut, mq, map, x, y, dir, attr{sab,esc,con,sue}, pts, bag{id:n}, owned[], up{id:nivel}, wear{slot:id}, town[], classes, owl{xp}, pq, pqF, pqRef, msgs[]` (los objetos clave, como `recado` y `mapamundi`, van en `owned`). Si se añaden campos, completarlos en `ITEMS.migrate`.
 
 ## Pendiente (en este orden aproximado)
 1. ~~Tienda del Saber y atributos~~ (hecho; equilibrado en diciembre de 2026, revisar al añadir capítulos).

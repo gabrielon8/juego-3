@@ -223,5 +223,14 @@ function attrs(onClose) {
   });
 }
 
-return { on: false, open, close, nav, a: act, shop, bag, attrs, market, wardrobe, works, classes, owl };
+/* ---------- Móvil: mensajes y llamar a mamá ---------- */
+function phone(onClose) {
+  open({
+    title: 'Móvil', onClose, head: S => { const n = S.msgs.filter(m => !m.read).length; return n ? `${n} sin leer` : ''; },
+    rows: S => [{ icon: ['phone', '#3a8ad8'], name: 'Llamar a mamá', desc: 'Te recuerda qué tienes que hacer ahora.', btn: { label: 'Llamar', fn: () => { close(() => GAME.call()); } } },
+      ...S.msgs.slice().reverse().map(m => ({ badge: m.read ? 'LEÍDO' : 'NUEVO', name: m.from, desc: GAME.fmt(m.text[0]),
+        btn: { label: 'Leer', fn: () => { m.read = true; close(() => GAME.say(m.from, m.text)); } } }))]
+  });
+}
+return { on: false, open, close, nav, a: act, shop, bag, attrs, market, wardrobe, works, classes, owl, phone };
 })();

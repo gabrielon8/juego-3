@@ -434,6 +434,7 @@ const ICONS = {
   vest: ["..ooo..ooo..", ".oLLLooLLLo.", "oLLLLLLLLLLo", "oLhLLLLLLLLo", ".oLLLLLLLLo.", ".oLLLLLLLLo.", ".oLLLLwLLLo.", ".oLLLLLLLLo.", ".oLLLLwLLLo.", ".oDDDDDDDDo.", ".oooooooooo.", "............"],
   hourglass: ["oooooooooooo", ".okkkkkkkko.", "..oLLLLLLo..", "...oLLLLo...", "....oLLo....", ".....oo.....", ".....oo.....", "....owLo....", "...owLLLo...", "..oLLLLLLo..", ".okkkkkkkko.", "oooooooooooo"],
   clover: ["...oo..oo...", "..oLLooLLo..", "..oLhLLLLo..", "...oLLLLo...", ".oooLLLLooo.", "oLhLLooLLLLo", "oLLLLooLLLLo", ".ooooLLoooo.", ".....oDo....", ".....oDo....", "....oDo.....", "....oo......"],
+  phone: ["...oooooo...", "..oLLLLLLo..", "..oLwwwwLo..", "..oLwttwLo..", "..oLwwwwLo..", "..oLwttwLo..", "..oLwwwwLo..", "..oLwwwwLo..", "..oLLLLLLo..", "..oLLhhLLo..", "..oLLLLLLo..", "...oooooo..."],
   map: ["oooooooooooo", "owwLwwwwwkwo", "owLLLwwwkkwo", "owLhLwwwwkwo", "owwLwwttwwwo", "owwwwtwwtwwo", "owwwtwwwwtwo", "owkwwwwwwtwo", "okkkwwLLwwwo", "owkwwLLLLwwo", "owwwwwLLwwwo", "oooooooooooo"],
   cookie: ["............", "...oooooo...", "..oLLLLLLo..", ".oLLDLLLLLo.", ".oLLLLLDLLo.", ".oLDLLLLLLo.", ".oLLLLDLLLo.", ".oLLDLLLLDo.", ".oLLLLLLLLo.", "..oLLLDLLo..", "...oooooo...", "............"],
   cap: ["............", "............", "....oooo....", "...oLLLLo...", "..oLhLLLLo..", "..oLLLLLLo..", "..oLLLLLLoo.", "..oDDDDDDDDo", "..oooooooooo", "............", "............", "............"],

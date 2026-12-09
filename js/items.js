@@ -67,6 +67,7 @@ const LIST = [
   /* objetos clave: no se venden; los da la historia */
   { id: 'recado', cat: 'clave', name: 'Recado del Decano', key: true, perm: true, icon: ['scroll', '#c8502a'],
     desc: 'Un recado para Andra, escrito en clave de cuentas.' },
+  { id: 'movil', cat: 'clave', name: 'Móvil', key: true, perm: true, icon: ['phone', '#3a8ad8'], desc: 'El regalo de mamá. Mensajes y llamadas: Menú → Móvil.' },
   { id: 'mapamundi', cat: 'clave', name: 'Mapamundi', key: true, perm: true, icon: ['map', '#4aa860'],
     desc: 'El mapa del Reino de Saberia. Te muestra dónde estás.' }
 ];
@@ -105,6 +106,8 @@ function migrate(S) {
   if (!S.town) S.town = [];   // obras del pueblo terminadas
   if (S.classes == null) S.classes = 0; // clases particulares recibidas
   if (S.owl === undefined) S.owl = null; // { xp } cuando Rosa te da a Plumo
+  if (S.pq == null) S.pq = 0; // misión del móvil: 0 sin dar · 1 cuentas hechas, falta decidir · 2 dijo que no · 3 hecha (S.pqF = monedas que faltan)
+  if (!S.msgs) S.msgs = []; // mensajes del móvil {id, from, text[], read}
   if (S.mq == null) S.mq = 0; // misión del Mapamundi: 0 sin dar · 1 buscar al Decano · 2 recado · 3 descifrado · 4 entregado · 5 hecho
   if (S.pts == null) {
     const lv = 1 + Math.floor((S.xp || 0) / 50);

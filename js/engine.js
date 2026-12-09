@@ -233,7 +233,7 @@ function talk(n) {
 /* teoría útil para lo que estás haciendo: cuentas con el recado, sílabas el resto del capítulo 1 */
 let tipLast = {};
 function tip() {
-  const X = WORLD.TIPS, topic = S.mq == 2 ? 'cuentas' : 'silabas', L = X[topic];
+  const X = WORLD.TIPS, topic = S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : 'silabas', L = X[topic];
   let i; do i = Math.random() * L.length | 0; while (L.length > 1 && i == tipLast[topic]);
   tipLast[topic] = i;
   return [X.intro[Math.random() * X.intro.length | 0], ...L[i]];
@@ -243,6 +243,19 @@ function tip() {
 function useObj(a) {
   if (a == 'fuente') return say('', WORLD.STORY.fuente, () => { S.hp = BATTLE.maxHp(S); save(); blip(990, .2); });
   if (a == 'lola') { const n = MAP.act.find(n => n.id == 'lola'); return n ? talk(n) : null; }
+}
+
+/* elegir entre varias opciones (usa el mismo panel que la tienda) */
+function choose(title, hello, opts) {
+  busy = true; held.length = 0; touchDir = null; showPad(null);
+  SHOP.open({ title, hello, onClose: next => { busy = false; save(); next && next(); },
+    rows: () => opts.map(o => ({ badge: o.badge, name: o.name, desc: o.desc, btn: { label: o.label, fn: () => { SHOP.close(o.fn); } } })) });
+}
+/* mensajes al móvil (sirven para dar misiones estés donde estés) */
+function phoneMsg(id, from, text) {
+  if (!S || S.msgs.some(m => m.id == id)) return;
+  S.msgs.push({ id, from, text, read: false }); save();
+  setTimeout(() => { banner('Nuevo mensaje de ' + from); blip(1320, .08); setTimeout(() => blip(1320, .08), 170); }, 300);
 }
 
 /* ---------- tutorial con la Profe Luna ---------- */
@@ -258,7 +271,7 @@ function goal() {
   const q = QUESTS.goal(S); if (q) return q;
   const order = [['clara', 'Cruza el puente del Bosque de las Sílabas.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
   for (const [id, t] of order) if (!beaten(id)) return t;
-  return 'La guarida del Trol se abrirá muy pronto…';
+  return QUESTS.goalEnd(S) || 'La guarida del Trol se abrirá muy pronto…';
 }
 function gate() {
   if (S.tut || MAP.def.id != 'pueblo' || P.y > 3 || P.x < 13 || P.x > 16) return false;
@@ -287,7 +300,7 @@ function spotted(n) {
 function challenge(n) {
   busy = true;
   say(n.name, n.trainer.intro, () => fight({ name: n.name, look: n.look, level: n.trainer.level, hp: n.trainer.hp, atk: n.trainer.atk }, n.trainer.topic,
-    won => { if (won) { S.defeated.push(n.id); save(); say(n.name, n.trainer.win); } else lost(); }));
+    won => { if (won) { S.defeated.push(n.id); save(); say(n.name, n.trainer.win, () => QUESTS.tick(API)); } else lost(); }));
 }
 function fight(foe, topic, done) {
   busy = true; blip(880, .25);
@@ -427,7 +440,7 @@ function arrive() {
   const wp = MAP.warps[P.x + ',' + P.y];
   if (wp) {
     const no = wp.lock && QUESTS.lock(wp, S);
-    if (!no) return warp(wp);
+    if (!no) { const from = MAP.def.id; return warp(wp, () => QUESTS.enter(from, wp.to, API)); }
     busy = true; blip(300, .08);
     return say('', no, () => moveEnt(P, OPP[P.dir], .2));
   }
@@ -503,6 +516,8 @@ function toggleMenu() {
     $('mStats').querySelector('b').textContent = S.name;
     $('mNew').textContent = 'Nueva partida'; delete $('mNew').dataset.sure;
     $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
+    const unread = S.msgs.filter(m => !m.read).length;
+    $('mPhone').hidden = !ITEMS.has(S, 'movil'); $('mPhone').innerHTML = 'Móvil' + (unread ? `<span class="pip">${unread}</span>` : '');
     $('mOwl').hidden = !S.owl; $('mWard').hidden = !ITEMS.LIST.some(it => it.cat == 'ropa' && ITEMS.has(S, it.id));
     $('mAttr').innerHTML = 'Atributos' + (S.pts ? `<span class="pip">+${S.pts}</span>` : '');
     $('mProfe').hidden = !profe; mSel = 0; m.scrollTop = 0; menuHl();
@@ -526,6 +541,7 @@ function sheet(kind, after) {
 }
 $('mBag').onclick = () => { toggleMenu(); sheet('bag', () => toggleMenu()); };
 $('mAttr').onclick = () => { toggleMenu(); sheet('attrs', () => toggleMenu()); };
+$('mPhone').onclick = () => { toggleMenu(); sheet('phone', () => toggleMenu()); };
 $('mOwl').onclick = () => { toggleMenu(); sheet('owl', () => toggleMenu()); };
 $('mWard').onclick = () => { toggleMenu(); sheet('wardrobe', () => toggleMenu()); };
 $('mMap').onclick = () => { toggleMenu(); showMap(() => toggleMenu()); };
@@ -613,6 +629,7 @@ const CHECKPOINTS = [
   { name: 'Recado descifrado', desc: 'En la Calle del Ábaco, delante de la casa de Andra.', map: 'pueblo', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 3, coins: 24, xp: 28, defeated: ['leo'], owned: ['recado'] } },
   { name: 'Con el Mapamundi', desc: 'En el bosque, misión 1 terminada; faltan Clara, Bruno y Elvira.', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 5, coins: 40, xp: 40, defeated: ['leo'], owned: ['mapamundi'] } },
   { name: 'Capítulo 1 casi acabado', desc: 'Todos los aprendices vencidos, nivel 3, 150 monedas.', map: 'bosque', x: 10, y: 10, dir: 'up', s: { tut: 1, mq: 5, coins: 150, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
+  { name: 'Misión del móvil', desc: 'En casa, con todos los aprendices vencidos y 80 monedas: habla con mamá.', map: 'casa', x: 6, y: 5, dir: 'down', s: { tut: 1, mq: 5, coins: 80, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 210, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], all: true } }
 ];
 function profePanel() {
@@ -649,6 +666,7 @@ let last = performance.now();
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 /* lo que usan las misiones */
-const API = { get S() { return S; }, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap() };
-window.GAME = { P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
+const API = { get S() { return S; }, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, msg: phoneMsg,
+  face: d => { P.dir = d; }, phone: () => sheet('phone') };
+window.GAME = { fmt, call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();
