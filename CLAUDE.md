@@ -46,6 +46,12 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - **Precios**: Zumo 20 · Pócima 60 · Pista 35 · Tinta 40 · Golpe Doble 120 · Destello 220 · Gafas/Chaleco 90 · Reloj/Trébol 120 · Capa 240 · Diccionario 260.
 - Simulación usada para ajustar (acierto del 80 % / 60 %): se gana el 92-99 % / 48-73 % de los duelos, con 5-6 aciertos normalmente. Al cambiar números, volver a simular.
 
+## Modo profe y ayudas
+- **Modo profe**: en el título, mantener pulsado 3 s (o tecla P) y escribir el código `saberia` (`PROFE_CODE` en `engine.js`). Permite empezar desde puntos de control (`CHECKPOINTS`: inicio, tras el tutorial, con el recado, recado descifrado, con el Mapamundi, capítulo casi acabado, partida con todo) y en el menú añade +500 monedas y subir de nivel. Guarda en `aventura_save_profe`: nunca toca la partida normal. Al añadir capítulos, añadir sus puntos de control.
+- **Consejos de los vecinos**: los NPC que no retan dan, el 40 % de las veces, teoría útil (`WORLD.TIPS`): cuentas con llevadas mientras tienes el recado sin descifrar (`mq == 2`) y sílabas el resto del capítulo 1. Al añadir temas, añadir su lista y elegirla en `tip()`.
+- **Letra**: Andika (pensada para niños que aprenden a leer) en diálogos y textos; Pixelify Sans solo en títulos.
+- El menú se recorre con la cruceta/flechas y A; en táctil se desliza.
+
 ## Guardado
 - Ahora mismo se guarda solo en el navegador (`localStorage`, clave `aventura_save_v1`) en cada paso; hay botón «Guardar partida» en el menú (tranquiliza a los niños).
 - Campos: `name, look, hp, xp, coins, defeated, tut, mq, map, x, y, dir, attr{sab,esc,con,sue}, pts, bag{id:n}, owned[], up{id:nivel}, wear{slot:id}, town[], classes, owl{xp}` (los objetos clave, como `recado` y `mapamundi`, van en `owned`). Si se añaden campos, completarlos en `ITEMS.migrate`.

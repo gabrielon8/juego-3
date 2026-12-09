@@ -280,5 +280,32 @@ const PLAYERS = [
   { hair: '#f0c040', shirt: '#8a5ad0', pants: '#2a3448', shoes: '#f0c040' }
 ];
 
-return { MAPS: M, LOOK, STORY, PLAYERS, START: { map: 'casa', x: 7, y: 4, dir: 'left' } };
+/* ---------- teoría que cuentan los vecinos (40 % de las veces) ----------
+   Una entrada = lo que dice el personaje. Se elige según lo que estés haciendo. */
+const TIPS = {
+  intro: ['¿Sabes una cosa? Te cuento un truco:', 'Mi profe siempre decía esto:', 'Escucha, que esto te vendrá bien:', '¡Ah! Una cosa que aprendí en el cole:'],
+  silabas: [
+    ['Una sílaba es cada golpe de voz al decir una palabra.', 'Da palmadas: «ca-sa» son dos palmadas, así que tiene dos sílabas.'],
+    ['Truco: pon la mano debajo de la barbilla y di la palabra despacio.', 'Cada vez que la barbilla baja, es una sílaba. «Pe-lo-ta»: ¡tres!'],
+    ['Según sus sílabas, las palabras pueden ser:', 'monosílabas, con una (sol, pan); bisílabas, con dos (me-sa);', 'trisílabas, con tres (pe-lo-ta); y polisílabas, con cuatro o más (ma-ri-po-sa).'],
+    ['¿Te lías con los nombres? Fíjate en el principio:', '«mono» es uno, «bi» es dos, «tri» es tres y «poli» quiere decir muchos.'],
+    ['En cada sílaba hay siempre, por lo menos, una vocal.', '¡Sin vocal no hay sílaba! Cuenta las vocales separadas y tendrás una pista.'],
+    ['Las letras ch, ll y rr nunca se separan: van juntas en la misma sílaba.', 'Mira: co-che, ca-lle, pe-rro.'],
+    ['Si una consonante está entre dos vocales, se va con la vocal de detrás.', 'Por eso es «pa-to» y «lu-na», y no «pat-o».'],
+    ['Las parejas pl, pr, bl, br, cl, cr, fl, fr, gl, gr, tr y dr van siempre juntas.', 'Por ejemplo: pla-to, li-bro, ca-bra, glo-bo.'],
+    ['Si hay dos consonantes entre vocales (y no son pareja), se separan.', 'Así: al-to, can-ta, ár-bol.'],
+    ['Cuando una palabra no cabe al final de la línea, se corta por sus sílabas con un guion.', '«Mari-» en una línea y «posa» en la siguiente. ¡Nunca partas una sílaba!']
+  ],
+  cuentas: [
+    ['Para sumar, coloca bien los números:', 'unidades debajo de unidades y decenas debajo de decenas.'],
+    ['Suma con llevadas: empieza siempre por las unidades.', 'Si te sale 10 o más, escribe las unidades y «llévate una» a las decenas.'],
+    ['Ejemplo de suma con llevadas: 27 + 15.', '7 + 5 = 12: escribo 2 y me llevo 1. Luego 2 + 1 = 3, y la que me llevaba, 4. ¡Son 42!'],
+    ['Resta con llevadas: si arriba hay menos que abajo, no se puede quitar.', 'Pon un 1 delante de la cifra de arriba (le sumas 10) y llévate una a las decenas de abajo.'],
+    ['Ejemplo de resta con llevadas: 52 − 27.', 'De 2 no puedo quitar 7: de 12 quito 7 y quedan 5, y me llevo 1.', 'Las decenas: 2 + 1 = 3, y de 5 quito 3, quedan 2. ¡El resultado es 25!'],
+    ['¿Quieres comprobar una resta? ¡Haz una suma!', 'Si 52 − 27 = 25, entonces 25 + 27 tiene que dar 52.'],
+    ['En las cuentas encadenadas, el resultado de una cuenta es el primer número de la siguiente.', 'Ve paso a paso y no te saltes ninguno.'],
+    ['Antes de calcular, piensa más o menos cuánto saldrá.', '38 + 47 es casi 40 + 50 = 90. Si te sale 185, ¡algo ha fallado!']
+  ]
+};
+return { MAPS: M, LOOK, STORY, TIPS, PLAYERS, START: { map: 'casa', x: 7, y: 4, dir: 'left' } };
 })();

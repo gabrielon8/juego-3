@@ -47,7 +47,7 @@ function recompile() {
 /* ---------- partida ---------- */
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
-const KEY = 'aventura_save_v1';
+let KEY = 'aventura_save_v1', profe = false; // en modo profe se guarda aparte
 let S = null;
 const P = { x: 0, y: 0, fx: 0, fy: 0, px: 0, py: 0, dir: 'down', moving: false, t: 0, dur: .2, step: 0, look: WORLD.PLAYERS[0] };
 const OWL = { px: 0, py: 0, tx: 0, ty: 0, img: PX.makeOwl() };
@@ -92,6 +92,15 @@ addEventListener('keydown', e => {
     if (/^[1-9]$/.test(e.key)) return BATTLE.num(+e.key);
   }
   if (mapOn()) { if (!e.repeat && !d) closeMap(); return; }
+  if (menuOn()) {
+    if (d) { e.preventDefault(); return menuNav(d); }
+    if (e.repeat) return;
+    if ([' ', 'Enter', 'z', 'Z'].includes(e.key)) { e.preventDefault(); return pressA(); }
+    if (['x', 'X', 'Shift', 'Escape', 'm', 'M'].includes(e.key)) return toggleMenu();
+    return;
+  }
+  if (mode == 'profeCode') return;
+  if (mode == 'title' && (e.key == 'p' || e.key == 'P')) return profeAsk();
   if (SHOP.on) {
     if (d) { e.preventDefault(); return SHOP.nav(d); }
     if (e.repeat) return;
@@ -118,7 +127,8 @@ function padDir(e) {
 const showPad = d => pad.dataset.dir = d || '';
 pad.addEventListener('pointerdown', e => {
   e.preventDefault(); pad.setPointerCapture(e.pointerId); unlockAudio();
-  const d = padDir(e); if (BATTLE.on) { d && BATTLE.nav(d); return; } if (SHOP.on) { d && SHOP.nav(d); return; } touchDir = d; showPad(d);
+  const d = padDir(e); if (BATTLE.on) { d && BATTLE.nav(d); return; } if (SHOP.on) { d && SHOP.nav(d); return; }
+  if (menuOn()) { d && menuNav(d); showPad(d); return; } touchDir = d; showPad(d);
 });
 pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId) && !BATTLE.on && !SHOP.on) { touchDir = padDir(e); showPad(touchDir); } });
 for (const t of ['pointerup', 'pointercancel']) pad.addEventListener(t, () => { touchDir = null; showPad(null); });
@@ -128,13 +138,14 @@ for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('bB').addEvent
 $('bStart').addEventListener('click', () => toggleMenu());
 
 function pressA() {
+  if (SHOP.on && mode == 'profe') return SHOP.a();
   if (mode == 'title') return titleGo();
   if (mode == 'story') return storyNext();
   if (mode == 'create') return;
   if (BATTLE.on) return BATTLE.a();
   if (SHOP.on) return SHOP.a();
   if (mapOn()) return closeMap();
-  if ($('menu').classList.contains('on')) return;
+  if (menuOn()) { const b = menuBtns()[mSel]; if (b) { blip(660, .04); b.click(); } return; }
   if (DLG.on) return DLG.next();
   if (busy || P.moving) return;
   const [dx, dy] = DIRS[P.dir], x = P.x + dx, y = P.y + dy;
@@ -185,7 +196,16 @@ function talk(n) {
   if (n.id == 'lola') return say(n.name, T.lola, () => sheet('market'));
   if (n.id == 'biblio' && S.tut && !S.owl) return say(n.name, T.rosaOwl, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', T.owlGot); });
   if (n.id == 'biblio' && S.town.includes('aula')) return say(n.name, T.rosaClass, () => sheet('classes'));
+  if (!n.trainer && Math.random() < .4) return say(n.name, tip());
   say(n.name, n.lines);
+}
+/* teoría útil para lo que estás haciendo: cuentas con el recado, sílabas el resto del capítulo 1 */
+let tipLast = {};
+function tip() {
+  const X = WORLD.TIPS, topic = S.mq == 2 ? 'cuentas' : 'silabas', L = X[topic];
+  let i; do i = Math.random() * L.length | 0; while (L.length > 1 && i == tipLast[topic]);
+  tipLast[topic] = i;
+  return [X.intro[Math.random() * X.intro.length | 0], ...L[i]];
 }
 
 /* objetos que se usan con A: la fuente y el puesto de Lola */
@@ -454,8 +474,18 @@ function toggleMenu() {
     $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
     $('mOwl').hidden = !S.owl; $('mWard').hidden = !ITEMS.LIST.some(it => it.cat == 'ropa' && ITEMS.has(S, it.id));
     $('mAttr').innerHTML = 'Atributos' + (S.pts ? `<span class="pip">+${S.pts}</span>` : '');
-    $('mClose').focus();
+    $('mProfe').hidden = !profe; mSel = 0; m.scrollTop = 0; menuHl();
   }
+}
+/* el menú se recorre con la cruceta (o flechas) y se elige con A */
+let mSel = 0;
+const menuOn = () => $('menu').classList.contains('on');
+const menuBtns = () => [...$('menu').querySelectorAll('button')].filter(b => b.offsetParent);
+function menuHl() { const L = menuBtns(); L.forEach((b, i) => b.classList.toggle('sel', i == mSel)); L[mSel] && L[mSel].scrollIntoView({ block: 'nearest' }); }
+function menuNav(d) {
+  const n = menuBtns().length; if (!n) return;
+  if (d == 'up') mSel = (mSel + n - 1) % n; else if (d == 'down') mSel = (mSel + 1) % n; else return;
+  blip(600, .03); menuHl();
 }
 $('mClose').onclick = () => toggleMenu();
 /* paneles de tienda, mochila y atributos */
@@ -473,6 +503,9 @@ $('mSave').onclick = () => {
   const b = $('mSave'); b.textContent = '¡Partida guardada!'; b.classList.add('done');
   setTimeout(() => { b.textContent = 'Guardar partida'; b.classList.remove('done'); }, 1800);
 };
+$('mCoins').onclick = () => { S.coins += 500; save(); blip(990, .1); $('mCoins').textContent = `+500 monedas (tienes ${S.coins})`; };
+$('mLevel').onclick = () => { S.xp = BATTLE.lvlOf(S.xp) * 50; S.pts++; S.hp = BATTLE.maxHp(S); save(); blip(990, .1); $('mLevel').textContent = `Subir de nivel (ahora: ${BATTLE.lvlOf(S.xp)})`; };
+$('mProfeOut').onclick = () => location.reload();
 $('mCoords').onclick = () => { debug = !debug; $('mCoords').textContent = 'Coordenadas: ' + (debug ? 'sí' : 'no'); };
 $('mHome').onclick = () => { toggleMenu(); warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }); };
 $('mNew').onclick = () => {
@@ -522,7 +555,48 @@ $('cGo').onclick = () => {
   }, 300);
 };
 $('story').addEventListener('click', e => { if (mode == 'story') storyNext(); });
-$('title').addEventListener('click', () => { if (mode == 'title') titleGo(); });
+$('title').addEventListener('click', () => { if (mode == 'title' && !lpDone) titleGo(); lpDone = false; });
+
+/* ---------- MODO PROFE: probar cualquier parte sin empezar de cero ----------
+   Mantén pulsado el título 3 segundos (o tecla P) y escribe el código.
+   Usa otra partida guardada (no toca la del jugador). */
+const PROFE_CODE = 'saberia';
+let lpT = 0, lpDone = false;
+$('title').addEventListener('pointerdown', () => { clearTimeout(lpT); lpT = setTimeout(() => { lpDone = true; profeAsk(); }, 3000); });
+for (const t of ['pointerup', 'pointerleave', 'pointercancel']) $('title').addEventListener(t, () => clearTimeout(lpT));
+function profeAsk() {
+  if (mode != 'title') return;
+  mode = 'profeCode'; $('profeBox').hidden = false; $('pCode').value = ''; $('pErr').textContent = ''; setTimeout(() => $('pCode').focus(), 50);
+}
+$('pCancel').onclick = () => { $('profeBox').hidden = true; mode = 'title'; };
+$('pOk').onclick = () => {
+  if ($('pCode').value.trim().toLowerCase() != PROFE_CODE) { $('pErr').textContent = 'Código incorrecto.'; blip(150, .1); return; }
+  $('profeBox').hidden = true; $('pCode').blur(); unlockAudio(); mode = 'profe'; $('title').hidden = true; profePanel();
+};
+$('pCode').addEventListener('keydown', e => { if (e.key == 'Enter') { e.preventDefault(); e.stopPropagation(); $('pOk').click(); } });
+const ALL = ['leo', 'clara', 'bruno', 'elvira'];
+const CHECKPOINTS = [
+  { name: 'Empezar de cero', desc: 'En casa, recién levantado, antes del tutorial.', map: 'casa', x: 7, y: 4, dir: 'left', s: {} },
+  { name: 'Tutorial hecho', desc: 'Sales del colegio con la misión del Mapamundi.', map: 'pueblo', x: 7, y: 15, dir: 'down', s: { tut: 1, mq: 1, coins: 10 } },
+  { name: 'Con el recado del Decano', desc: 'En el bosque, con el recado sin descifrar (cuentas).', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 2, coins: 24, xp: 18, defeated: ['leo'], owned: ['recado'] } },
+  { name: 'Recado descifrado', desc: 'En la Calle del Ábaco, delante de la casa de Andra.', map: 'pueblo', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 3, coins: 24, xp: 28, defeated: ['leo'], owned: ['recado'] } },
+  { name: 'Con el Mapamundi', desc: 'En el bosque, misión 1 terminada; faltan Clara, Bruno y Elvira.', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 5, coins: 40, xp: 40, defeated: ['leo'], owned: ['mapamundi'] } },
+  { name: 'Capítulo 1 casi acabado', desc: 'Todos los aprendices vencidos, nivel 3, 150 monedas.', map: 'bosque', x: 10, y: 10, dir: 'up', s: { tut: 1, mq: 5, coins: 150, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
+  { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 210, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], all: true } }
+];
+function profePanel() {
+  SHOP.open({ title: 'Modo profe', hello: 'Elige desde dónde quieres probar. Se guarda en una partida aparte: la tuya no se toca.',
+    onClose: next => { if (next) next(); else { mode = 'title'; $('title').hidden = false; } },
+    rows: () => CHECKPOINTS.map(c => ({ badge: 'IR', name: c.name, desc: c.desc, btn: { label: 'Jugar', fn: () => { SHOP.close(() => profeStart(c)); } } })) });
+}
+function profeStart(c) {
+  KEY = 'aventura_save_profe'; profe = true;
+  const { all, ...s } = c.s;
+  S = ITEMS.migrate({ v: 1, name: 'Profe', look: 0, hp: 20, xp: 0, coins: 0, defeated: [], ...JSON.parse(JSON.stringify(s)) });
+  if (all) for (const it of ITEMS.LIST) if (it.perm && it.cat != 'clave' && !ITEMS.has(S, it.id)) S.owned.push(it.id);
+  S.hp = BATTLE.maxHp(S); restyle(); for (const k in compiled) delete compiled[k];
+  $('title').hidden = true; mode = 'play'; busy = false; enter(c.map, c.x, c.y, c.dir, true); save(); banner('Modo profe · ' + c.name);
+}
 
 /* fondo del título: el pueblo */
 enter('pueblo', 14, 10, 'down', true);
