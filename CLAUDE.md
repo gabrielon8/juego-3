@@ -51,6 +51,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - **Consejos de los vecinos**: los NPC que no retan dan, el 40 % de las veces, teoría útil (`WORLD.TIPS`): cuentas con llevadas mientras tienes el recado sin descifrar (`mq == 2`) y sílabas el resto del capítulo 1. Al añadir temas, añadir su lista y elegirla en `tip()`.
 - **Letra**: Andika (pensada para niños que aprenden a leer) en diálogos y textos; Pixelify Sans solo en títulos.
 - El menú se recorre con la cruceta/flechas y A; en táctil se desliza.
+- **Progreso de los testers** (Modo profe → Progreso de los testers): solo en el artifact de Claude, que declara la capacidad `db` con las reglas `testers` (lee solo el dueño) y `testers/{self}` (cada uno escribe el suyo, nivel «interact»). El juego sube un resumen (apodo, nivel, misión, duelos, monedas, Plumo, obras, lugar, objetivo) como mucho cada 20 s, y al pulsar «Guardar partida». Quien entra por el enlace público sin invitación (nivel «view») no puede escribir: juega igual, pero no aparece. Para que salga, el profe le invita con permiso para interactuar. En el modo profe no se sube nada. No sirve para alumnos: para ellos, el plan de Cloudflare.
 
 ## Guardado
 - Ahora mismo se guarda solo en el navegador (`localStorage`, clave `aventura_save_v1`) en cada paso; hay botón «Guardar partida» en el menú (tranquiliza a los niños).

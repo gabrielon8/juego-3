@@ -55,7 +55,38 @@ const restyle = () => { if (S) P.look = ITEMS.look(WORLD.PLAYERS[S.look] || WORL
 let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
 
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
-function save() { if (!S || !MAP) return; Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save(force) { if (!S || !MAP) return; Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); }
+
+/* ---------- progreso de los testers en la nube ----------
+   Solo funciona en el enlace de Claude con la sesión iniciada (capacidad «db»).
+   Cada tester escribe su propio resumen en testers/<su id>; solo el dueño ve la lista.
+   En otro sitio (Cloudflare, archivo local) no hace nada. */
+const CLOUD = { db: null, id: null, last: '', t: 0 };
+(async () => {
+  try {
+    if (!window.claude || !claude.use) return;
+    const db = await claude.use('db'), user = await claude.use('user');
+    if (!db || !user) return;
+    CLOUD.id = await user.id(); CLOUD.db = db;
+  } catch (e) {}
+})();
+function cloudSave(force) {
+  if (!CLOUD.db || !CLOUD.id || !S || profe) return;
+  const now = Date.now(); if (!force && now - CLOUD.t < 20000) return;
+  const p = { name: S.name, lvl: BATTLE.lvlOf(S.xp), xp: S.xp, coins: S.coins, tut: S.tut || 0, mq: S.mq || 0, defeated: S.defeated.slice(),
+    owl: ITEMS.owlLevel(S), town: S.town.slice(), place: MAP ? MAP.def.name : '', goal: goal() };
+  const k = JSON.stringify(p); if (k == CLOUD.last) return;
+  CLOUD.t = now; CLOUD.last = k;
+  // si no tiene permiso (entró por el enlace público sin invitación), se deja de intentar; puede seguir jugando igual
+  const off = () => { CLOUD.fails = (CLOUD.fails || 0) + 1; CLOUD.last = ''; if (CLOUD.fails >= 3) CLOUD.id = null; };
+  try { CLOUD.db.doc('testers/' + CLOUD.id).set({ ...p, at: now }).then(() => CLOUD.fails = 0, off); } catch (e) { off(); }
+}
+async function cloudList() {
+  if (!CLOUD.db) return null;
+  const q = CLOUD.db.collection('testers').get();
+  const snap = await Promise.race([q, new Promise((_, no) => setTimeout(() => no('tiempo'), 10000))]);
+  return snap.docs.map(d => d.data()).sort((a, b) => (b.at || 0) - (a.at || 0));
+}
 const fmt = t => t.replace(/\{nombre\}/g, S ? S.name : '');
 const beaten = id => S && S.defeated.includes(id);
 
@@ -499,7 +530,7 @@ $('mOwl').onclick = () => { toggleMenu(); sheet('owl', () => toggleMenu()); };
 $('mWard').onclick = () => { toggleMenu(); sheet('wardrobe', () => toggleMenu()); };
 $('mMap').onclick = () => { toggleMenu(); showMap(() => toggleMenu()); };
 $('mSave').onclick = () => {
-  save(); blip(880, .08); setTimeout(() => blip(1175, .12), 90);
+  save(true); blip(880, .08); setTimeout(() => blip(1175, .12), 90);
   const b = $('mSave'); b.textContent = '¡Partida guardada!'; b.classList.add('done');
   setTimeout(() => { b.textContent = 'Guardar partida'; b.classList.remove('done'); }, 1800);
 };
@@ -587,7 +618,20 @@ const CHECKPOINTS = [
 function profePanel() {
   SHOP.open({ title: 'Modo profe', hello: 'Elige desde dónde quieres probar. Se guarda en una partida aparte: la tuya no se toca.',
     onClose: next => { if (next) next(); else { mode = 'title'; $('title').hidden = false; } },
-    rows: () => CHECKPOINTS.map(c => ({ badge: 'IR', name: c.name, desc: c.desc, btn: { label: 'Jugar', fn: () => { SHOP.close(() => profeStart(c)); } } })) });
+    rows: () => [{ badge: 'VER', name: 'Progreso de los testers', desc: 'Cómo va cada persona que juega con tu enlace de Claude.', btn: { label: 'Ver', fn: () => { SHOP.close(testersPanel); } } },
+      ...CHECKPOINTS.map(c => ({ badge: 'IR', name: c.name, desc: c.desc, btn: { label: 'Jugar', fn: () => { SHOP.close(() => profeStart(c)); } } }))] });
+}
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'ahora mismo' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
+async function testersPanel() {
+  let list = null, err = '';
+  try { list = await cloudList(); } catch (e) { err = 'No se ha podido cargar. Inténtalo de nuevo en un momento.'; }
+  if (!list && !err) err = 'El progreso de los testers solo se ve abriendo el juego desde tu enlace de Claude, con tu sesión iniciada.';
+  const MQ = ['sin empezar', 'buscar al Decano', 'descifrar el recado', 'llevar el recado a Andra', 'volver con el Decano', 'terminada'];
+  SHOP.open({ title: 'Progreso de los testers', onClose: () => profePanel(), head: () => list ? `${list.length} ${list.length == 1 ? 'tester' : 'testers'}` : '',
+    hello: err, empty: err || 'Todavía no ha jugado nadie con tu enlace (o no han guardado aún).',
+    rows: () => (list || []).map(t => ({ badge: 'Nv ' + t.lvl, name: String(t.name || '¿?'),
+      desc: `${t.tut ? 'Tutorial hecho' : 'Sin tutorial'} · Mapamundi: ${MQ[t.mq] || '?'} · Duelos ganados ${(t.defeated || []).length}/4 · ${t.coins} monedas${t.owl ? ' · Plumo nv ' + t.owl : ''}${t.town && t.town.length ? ' · Obras ' + t.town.length + '/3' : ''}. Está en: ${t.place}. Objetivo: ${t.goal}`,
+      tag: t.at ? ago(t.at) : '' })) });
 }
 function profeStart(c) {
   KEY = 'aventura_save_profe'; profe = true;
