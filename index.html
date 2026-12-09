@@ -283,12 +283,25 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
   </div>
 </div>
 
-<script src="js/pixel.js"></script>
-<script src="js/world.js"></script>
-<script src="js/content-3.js"></script>
-<script src="js/items.js"></script>
-<script src="js/battle.js"></script>
-<script src="js/shop.js"></script>
-<script src="js/engine.js"></script>
+<!-- ?v= evita que el navegador use copias antiguas: súbelo al publicar cambios -->
+<script src="js/pixel.js?v=2"></script>
+<script src="js/world.js?v=2"></script>
+<script src="js/content-3.js?v=2"></script>
+<script src="js/items.js?v=2"></script>
+<script src="js/battle.js?v=2"></script>
+<script src="js/shop.js?v=2"></script>
+<script src="js/engine.js?v=2"></script>
+<script>
+/* si falta algún archivo del juego, avisarlo en el título en vez de quedarse parado */
+(() => {
+  const need = { PX: 'pixel.js', GAME: 'engine.js', WORLD: 'world.js', CONTENT: 'content-3.js', ITEMS: 'items.js', BATTLE: 'battle.js', SHOP: 'shop.js' };
+  const miss = Object.keys(need).filter(k => typeof window[k] == 'undefined' && !(function () { try { return eval(k); } catch (e) { return false; } })());
+  if (!miss.length) return;
+  window.GAME_BROKEN = true;
+  const t = document.getElementById('tGo');
+  t.style.animation = 'none'; t.style.color = '#ffb0a0';
+  t.textContent = 'Faltan archivos del juego en la carpeta js: ' + miss.map(k => need[k]).join(', ') + '. Copia la carpeta js completa y recarga la página.';
+})();
+</script>
 </body>
 </html>
