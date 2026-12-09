@@ -14,11 +14,11 @@ function open(c) {
   $('sheet').classList.add('on'); $('shTitle').textContent = c.title;
   render(c.hello || '');
 }
-function close() {
+function close(next) {
   if (!cfg) return;
   const done = cfg.onClose; cfg = null; SHOP.on = false;
   $('sheet').classList.remove('on'); GAME.sfx(440, .05);
-  done && done();
+  done && done(typeof next == 'function' ? next : null);
 }
 function render(info) {
   const S = GAME.S;
@@ -56,7 +56,7 @@ function act() {
   if (r.btn.off) { GAME.sfx(150, .1); render(r.btn.why || ''); return; }
   const out = r.btn.fn(GAME.S);
   GAME.save();
-  render(out || '');
+  if (cfg) render(out || ''); // la acción puede haber cerrado el panel
 }
 function nav(d) {
   if (!cfg) return;
@@ -97,10 +97,14 @@ function bag(onClose) {
     empty: 'Tu mochila está vacía. Pasa por la Tienda del Saber, en el pueblo (tejado azul).',
     rows: S => {
       const out = [];
-      for (const it of ITEMS.LIST) {
+      for (const it of [...ITEMS.LIST.filter(i => i.key), ...ITEMS.LIST.filter(i => !i.key)]) {
         if (it.perm ? !ITEMS.has(S, it.id) : !ITEMS.count(S, it.id)) continue;
         const r = { icon: it.icon, name: it.name, desc: it.desc };
-        if (it.cat == 'equipo') r.tag = 'Equipado';
+        if (it.cat == 'clave') {
+          r.tag = it.id == 'recado' && S.mq >= 3 ? `Casa n.º ${QUESTS.ANDRA_HOUSE}` : 'Objeto clave';
+          r.btn = { label: it.id == 'recado' ? 'Leer' : 'Ver', fn: () => { close(() => GAME.useKey(it.id)); } };
+        }
+        else if (it.cat == 'equipo') r.tag = 'Equipado';
         else if (it.cat == 'ataques') r.tag = 'En duelos';
         else if (it.cat == 'conjuros') r.tag = `×${ITEMS.count(S, it.id)} · en duelos`;
         else {

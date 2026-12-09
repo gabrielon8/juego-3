@@ -13,10 +13,11 @@ function map(id, name, w, h, fill, opt = {}) {
   m.rect = (t, x, y, ww, hh) => { for (let j = y; j < y + hh; j++) for (let i = x; i < x + ww; i++) if (j >= 0 && j < h && i >= 0 && i < w) g[j][i] = t; return m; };
   m.obj = (type, x, y, extra = {}) => { m.objs.push({ type, x, y, ...extra }); return m; };
   m.sign = (x, y, lines) => m.obj('sign', x, y, { lines });
-  m.npc = (id, name, x, y, look, lines, extra = {}) => { m.npcs.push({ id, name, x, y, look, lines, dir: extra.dir || 'down', wander: extra.wander || 0 }); return m; };
+  m.npc = (id, name, x, y, look, lines, extra = {}) => { m.npcs.push({ id, name, x, y, look, lines, dir: extra.dir || 'down', wander: extra.wander || 0, show: extra.show }); return m; };
   m.trainer = (id, name, x, y, look, dir, range, o) => { m.npcs.push({ id, name, x, y, look, dir, wander: 0, lines: o.after, trainer: { range, topic: 'silabas', ...o } }); return m; };
   m.warp = (x, y, to, tx, ty, dir = 'down') => { m.warps.push({ x, y, to, tx, ty, dir }); return m; };
-  m.building = (kind, x, y, w2, h2, door, to, tx, ty) => { m.obj('building', x, y, { kind, w: w2, h: h2, door }); return m.warp(x + door, y + h2 - 1, to, tx, ty, 'up'); };
+  m.building = (kind, x, y, w2, h2, door, to, tx, ty, num) => { m.obj('building', x, y, { kind, w: w2, h: h2, door, num }); return m.warp(x + door, y + h2 - 1, to, tx, ty, 'up'); };
+  m.lock = key => { m.warps[m.warps.length - 1].lock = key; return m; }; // puerta cerrada según la historia (engine/quests)
   m.border = (top = [], bottom = []) => {
     for (let x = 0; x < w; x += 2) { if (!top.includes(x)) m.obj('tree', x, 0); if (!bottom.includes(x)) m.obj('tree', x, h - 2); }
     for (let y = 2; y < h - 2; y += 2) { m.obj('tree', 0, y); m.obj('tree', w - 2, y); }
@@ -42,14 +43,19 @@ const LOOK = {
   nino2: { hair: '#1e1a20', shirt: '#4ab0c0', pants: '#5a4030', skin: '#c88a5a' },
   abuelo: { hair: '#e8e8ec', shirt: '#8a6a4a', pants: '#4a4a52' },
   vecina: { hair: '#d86a30', shirt: '#6ac070', pants: '#4a5a8a', skin: '#e8b088' },
-  explora: { hair: '#5a3a1a', cap: '#d8a040', shirt: '#7a8a3a', pants: '#5a4a30' }
+  explora: { hair: '#5a3a1a', cap: '#d8a040', shirt: '#7a8a3a', pants: '#5a4a30' },
+  decano: { hair: '#d8d8e0', shirt: '#3a3a72', pants: '#2a2a3a', shoes: '#5a3418', glasses: true },
+  andra: { hair: '#c8502a', shirt: '#f0b43a', pants: '#3a4a8a', shoes: '#e85a8a' },
+  pilar: { hair: '#9a9aa8', shirt: '#d87ab0', pants: '#5a4a6a', skin: '#e8b088' },
+  mateo: { hair: '#2a1a14', cap: '#3f7ad8', shirt: '#e03c3c', pants: '#3a3a48', skin: '#c88a5a' },
+  fermin: { hair: '#e8e8ec', shirt: '#6a8a5a', pants: '#4a4a52', glasses: true }
 };
 
 const M = {};
 
 /* ---------- PUEBLO ABECEDARIO ---------- */
-M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 24, '.')
-  .rect(':', 14, 0, 2, 17).rect(':', 3, 7, 24, 2).rect(':', 3, 15, 24, 2)
+M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
+  .rect(':', 14, 0, 2, 26).rect(':', 3, 7, 24, 2).rect(':', 3, 15, 24, 2).rect(':', 3, 26, 24, 2)
   .rect('s', 3, 17, 8, 5).rect('~', 4, 18, 6, 3)
   .rect('*', 11, 18, 2, 2).rect('*', 20, 20, 3, 1).rect('*', 8, 4, 2, 1).rect('*', 17, 3, 3, 1)
   .border([14])
@@ -57,11 +63,17 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 24, '.')
   .building('library', 21, 3, 6, 4, 3, 'biblioteca', 5, 7)
   .building('school', 3, 10, 9, 5, 4, 'colegio', 6, 8)
   .building('shop', 19, 11, 5, 4, 2, 'tienda', 4, 5)
-  .obj('tree', 17, 18).obj('tree', 24, 18).obj('bush', 13, 20).obj('bush', 14, 20).obj('bush', 2, 5).obj('rock', 26, 13)
+  .obj('tree', 17, 18).obj('tree', 24, 18).obj('bush', 11, 21).obj('bush', 12, 21).obj('bush', 2, 5).obj('rock', 26, 13)
   .sign(12, 2, ['PUEBLO ABECEDARIO', '«Donde cada letra cuenta».'])
   .sign(12, 13, ['COLEGIO ABECEDARIO', 'Horario: de 9:00 a 14:00.'])
   .sign(18, 14, ['TIENDA DEL SABER', 'Pócimas, conjuros, ataques y equipo.', '¡Mejora tus atributos y prepárate para los duelos!'])
   .sign(9, 6, ['Casa de la familia del protagonista.'])
+  /* Calle del Ábaco: casas con número (misión del Mapamundi) */
+  .building('houseB', 3, 22, 5, 4, 2, 'casa14', 3, 5, 14)
+  .building('houseC', 8, 22, 5, 4, 2, 'casa27', 3, 5, 27)
+  .building('houseD', 16, 22, 5, 4, 2, 'casa36', 3, 5, 36).lock('andra')
+  .building('houseE', 21, 22, 5, 4, 2, 'casa52', 3, 5, 52)
+  .sign(13, 24, ['CALLE DEL ÁBACO', 'Casas n.º 14, 27, 36 y 52.'])
   .trainer('leo', 'Aprendiz Leo', 16, 2, LOOK.nino1, 'left', 3, {
     level: 1, hp: 12, atk: 3,
     intro: ['¡Alto ahí! Nadie sale del pueblo sin demostrar lo que sabe.', '¡Te reto a un duelo de sílabas!'],
@@ -72,6 +84,19 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 24, '.')
   .npc('nina', 'Sara', 18, 12, LOOK.nina1, ['La biblioteca está a la derecha, con el tejado verde.', '¡La bibliotecaria sabe muchísimas cosas!'], { wander: 2 });
 for (const x of [17, 18, 19, 20, 21, 22, 23, 24, 25, 26]) M.pueblo.obj('fence', x, 9);
 M.pueblo.warp(14, 0, 'bosque', 10, 34, 'up').warp(15, 0, 'bosque', 11, 34, 'up');
+
+/* casas de la Calle del Ábaco (todas con la misma planta) */
+function abaco(num, who) {
+  const m = room('casa' + num, 'Casa n.º ' + num, 8, 8, 'w').rect('m', 3, 6, 1, 1)
+    .obj('shelf', 1, 1).obj('winIn', 3, 1).obj('winIn', 5, 1).obj('table', 1, 4, { w: 2, items: true }).obj('plant', 6, 3)
+    .warp(3, 6, 'pueblo', { 14: 5, 27: 10, 36: 18, 52: 23 }[num], 26, 'down');
+  if (who) m.npc(...who);
+  return m;
+}
+M.casa14 = abaco(14, ['pilar', 'Señora Pilar', 5, 4, LOOK.pilar, ['¿Andra? No, no. Aquí vivimos mi gato Bigotes y yo.', 'Andra es la hija del Decano. Vive en esta misma calle, pero no recuerdo el número…']]);
+M.casa27 = abaco(27, ['mateo', 'Mateo', 5, 4, LOOK.mateo, ['Aquí no vive ninguna Andra. Yo soy Mateo y estoy haciendo los deberes de mates.', 'Sumas con llevadas… ¡Uf! Si te llevas una, ¡no te olvides de sumarla a las decenas!']]);
+M.casa36 = abaco(36, ['andra', 'Andra', 5, 4, LOOK.andra, ['…'], { show: S => !S || (S.mq | 0) < 4 }]);
+M.casa52 = abaco(52, ['fermin', 'Don Fermín', 5, 4, LOOK.fermin, ['¿Andra? Sí, la conozco: siempre va con un libro debajo del brazo.', 'Pero aquí no vive, no. Busca bien en el recado del Decano.']]);
 
 /* ---------- BOSQUE DE LAS SÍLABAS ---------- */
 M.bosque = map('bosque', 'Bosque de las Sílabas', 24, 36, '.', { enc: { rate: .12 } })
@@ -103,6 +128,7 @@ M.bosque = map('bosque', 'Bosque de las Sílabas', 24, 36, '.', { enc: { rate: .
     after: ['La sabiduría no se gana en un día: se gana paso a paso.'] })
   .npc('explora', 'Exploradora Nuria', 18, 23, LOOK.explora, ['Llevo días estudiando a los Silabones.', 'Rompen las palabras en trozos… ¡pero mal!'])
   .npc('nino2', 'Hugo', 12, 16, LOOK.nino2, ['Me he perdido… ¿El pueblo estaba al sur?'], { wander: 1 })
+  .npc('decano', 'Decano Augusto', 13, 30, LOOK.decano, ['Sigue el camino al norte y cruza el puente. Los grandes sabios te esperan.'], { dir: 'up' })
   .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando estés preparado, volverás a por él.']);
 M.bosque.warp(10, 35, 'pueblo', 14, 1, 'down').warp(11, 35, 'pueblo', 15, 1, 'down');
 
@@ -174,9 +200,45 @@ const STORY = {
     'EXPERIENCIA Y MONEDAS: cada duelo ganado te da experiencia para subir de nivel y monedas para la Tienda del Saber, la del tejado azul.',
     'ATRIBUTOS: cada vez que subas de nivel ganarás un punto de saber para mejorar tu Sabiduría, tu Escudo, tu Concentración o tu Suerte.',
     'EL MENÚ: ahí puedes ver tu nivel, tu energía, tus monedas y tu objetivo, abrir la mochila y repartir tus puntos de saber.',
-    'Toma, 20 monedas para empezar.',
-    'Ya estás listo. Sal del pueblo por el norte, hacia el Bosque de las Sílabas. ¡El aprendiz Leo te espera en la salida!'
+    'Toma, 20 monedas para empezar.'
   ],
+  /* misión 1: el Mapamundi */
+  mqGive: [
+    'Y ahora, tu primera misión de verdad.',
+    'Para recorrer el Reino de Saberia necesitarás un MAPAMUNDI: el mapa de toda la región.',
+    'El Decano de la Universidad tiene uno. Hoy está de visita en el Bosque de las Sílabas, junto al camino.',
+    'Sal del pueblo por el norte. ¡El aprendiz Leo te espera en la salida! Y luego busca al Decano.'
+  ],
+  mqDecano: [
+    '¡Hola! Soy el Decano Augusto, de la Universidad de Saberia.',
+    '¿Te envía la Profe Luna? ¿Buscas un Mapamundi? Tengo uno aquí mismo.',
+    'Te lo daré encantado… si antes me haces un favor.',
+    'Mi hija Andra vive en el Pueblo Abecedario y tengo que darle un recado muy importante. Pero hoy no puedo moverme de aquí: estoy estudiando a los Silabones.',
+    'Toma, llévaselo tú. Lo escribí en clave, por si se perdía: el número de su casa está escondido en unas cuentas.',
+    'Ábrelo y resuelve las sumas y restas. Puedes hacerlo desde la mochila (Menú → Mochila → Leer) o hablando otra vez conmigo.'
+  ],
+  mqRead: ['¿Todavía no sabes qué casa es? ¡Vamos, abre el recado y lo vemos juntos!'],
+  mqSolved: ['El recado dice: «Andra vive en la casa n.º {casa}».', 'Las casas con número están en la Calle del Ábaco, al sur del pueblo.'],
+  mqHint: ['Andra vive en la casa n.º {casa}, en la Calle del Ábaco, al sur del pueblo. ¡Gracias por llevárselo!'],
+  mqLocked: ['Llamas a la puerta de la casa n.º 36… pero nadie contesta.', '¿Quién vivirá aquí? Quizá el recado del Decano lo diga.'],
+  mqAndra: [
+    '¿Sí? ¿Quién eres?',
+    '¿Un recado de mi padre? ¡A ver, a ver!',
+    '«Querida Andra: ha llegado el día. Ya estás preparada para salir de viaje y buscar la sabiduría por todo el reino. Estoy muy orgulloso de ti. Papá».',
+    '¡¡Por fin!! ¡Llevaba muchísimo tiempo esperando este momento!',
+    'Gracias por traérmelo, {nombre}. Oye… tú también quieres ser el Gran Sabio de Saberia, ¿verdad?',
+    'Pues que lo sepas: yo también voy a ser la persona más sabia del mundo.',
+    'Así que desde hoy somos amigos… ¡y rivales! Nos veremos por el camino. ¡Y no pienso ponértelo fácil!',
+    '¡Hasta pronto!'
+  ],
+  mqAlone: ['Andra sale corriendo de casa y te quedas a solas.', 'Ahora tienes una amiga… y una rival. Vuelve al bosque: el Decano te dará el Mapamundi.'],
+  mqThanks: [
+    '¿Ya se lo has dado? ¡Muchas gracias!',
+    'Así que Andra empieza hoy su viaje… Me alegra que tenga a alguien como tú con quien medirse.',
+    'Aquí tienes, como te prometí: el Mapamundi de Saberia.'
+  ],
+  mqGot: ['¡Has conseguido el MAPAMUNDI!', 'Ábrelo desde el menú para ver dónde estás. Cuantos más lugares descubras, más completo estará.'],
+  mqReadIntro: ['Abres el recado del Decano.', 'Está escrito en clave: para saber el número de la casa hay que resolver tres cuentas seguidas.'],
   shopBye: ['¡Gracias por tu visita! Vuelve cuando quieras.'],
   gate: ['¡Eh, espera! La Profe Luna te está buscando.', 'Ve primero al colegio: es el edificio del tejado naranja.'],
   lose: ['Te has quedado sin energía…', 'Vuelves a casa para recuperarte.'],

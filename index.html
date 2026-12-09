@@ -155,7 +155,7 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <div class="arena">
           <div class="side2" id="bFoe">
             <div class="mon"><canvas id="bFoeSpr"></canvas></div>
-            <div class="hpb"><div class="nm"><span id="bFoeName"></span><span id="bFoeLv"></span></div><div class="bar">PS<div class="track"><i id="bFoeBar"></i></div></div></div>
+            <div class="hpb"><div class="nm"><span id="bFoeName"></span><span id="bFoeLv"></span></div><div class="bar"><span id="bFoeTag">PS</span><div class="track"><i id="bFoeBar"></i></div></div></div>
           </div>
           <div class="side2" id="bMe">
             <div class="mon"><canvas id="bMeSpr"></canvas></div>
@@ -192,6 +192,7 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <button id="mSave">Guardar partida</button>
         <button id="mBag">Mochila</button>
         <button id="mAttr">Atributos</button>
+        <button id="mMap" hidden>Mapamundi</button>
         <button id="mClose">Cerrar</button>
         <button id="mHome">Volver a casa</button>
         <button id="mCoords">Coordenadas: no</button>
@@ -240,6 +241,35 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         #shClose{min-height:38px;padding:4px;font-size:15px}
       }
       </style>
+      <style>
+      #wmap{position:absolute;inset:calc(var(--s)*4px);background:#f4e6c0;color:#3a2a14;border:calc(var(--s)*1px) solid #3a2a14;box-shadow:inset 0 0 0 calc(var(--s)*1.5px) #b8945a;border-radius:calc(var(--s)*3px);padding:10px;display:none;gap:14px;align-items:stretch}
+      #wmap.on{display:flex}
+      #wmCv{height:100%;width:auto;max-width:55%;object-fit:contain;border-radius:6px;flex:none;align-self:center;max-height:100%}
+      .wmSide{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+      .wmSide h2{margin:0;font-size:max(20px,calc(var(--s)*8px));line-height:1.1}
+      .wmSide p{margin:0;font-size:max(15px,calc(var(--s)*5.5px))}
+      .wmSide ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:max(15px,calc(var(--s)*5.5px))}
+      .wmSide li{display:flex;gap:8px;align-items:baseline}
+      .wmSide li i{flex:none;width:12px;height:12px;border-radius:3px;display:inline-block}
+      #wmHere{font-weight:700;color:#c0392b}
+      #wmClose{margin-top:auto;background:#3a2a14;color:#fff6d8;border-radius:10px;padding:8px;min-height:44px;font-weight:700;font-size:max(16px,calc(var(--s)*6px))}
+      @container scr (max-width:520px) or (max-height:520px){#wmap{inset:4px;padding:6px;gap:8px}.wmSide h2{font-size:17px}.wmSide p,.wmSide ul{font-size:13px}#wmClose{min-height:38px;font-size:15px}.wmSide ul{display:none}}
+      </style>
+      <div id="wmap" role="dialog" aria-label="Mapamundi">
+        <canvas id="wmCv" aria-label="Mapa de la región"></canvas>
+        <div class="wmSide">
+          <h2>Mapamundi de Saberia</h2>
+          <p>Estás aquí: <span id="wmHere"></span></p>
+          <ul>
+            <li><i style="background:#58ac4a"></i>Bosque de las Sílabas</li>
+            <li><i style="background:#e6cf94"></i>Pueblo Abecedario</li>
+            <li><i style="background:#6a6070"></i>Guarida del Trol Trocapalabras (cerrada)</li>
+            <li><i style="background:#c8b890"></i>Más allá… tierras por descubrir</li>
+          </ul>
+          <button id="wmClose">Cerrar (B)</button>
+        </div>
+      </div>
+
       <div id="sheet" role="dialog" aria-label="Panel">
         <div class="shHead"><b id="shTitle"></b><span id="shCoins"></span></div>
         <div id="shTabs" role="tablist"></div>
@@ -284,17 +314,18 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 </div>
 
 <!-- ?v= evita que el navegador use copias antiguas: súbelo al publicar cambios -->
-<script src="js/pixel.js?v=2"></script>
-<script src="js/world.js?v=2"></script>
-<script src="js/content-3.js?v=2"></script>
-<script src="js/items.js?v=2"></script>
-<script src="js/battle.js?v=2"></script>
-<script src="js/shop.js?v=2"></script>
-<script src="js/engine.js?v=2"></script>
+<script src="js/pixel.js?v=3"></script>
+<script src="js/world.js?v=3"></script>
+<script src="js/content-3.js?v=3"></script>
+<script src="js/items.js?v=3"></script>
+<script src="js/battle.js?v=3"></script>
+<script src="js/shop.js?v=3"></script>
+<script src="js/quests.js?v=3"></script>
+<script src="js/engine.js?v=3"></script>
 <script>
 /* si falta algún archivo del juego, avisarlo en el título en vez de quedarse parado */
 (() => {
-  const need = { PX: 'pixel.js', GAME: 'engine.js', WORLD: 'world.js', CONTENT: 'content-3.js', ITEMS: 'items.js', BATTLE: 'battle.js', SHOP: 'shop.js' };
+  const need = { PX: 'pixel.js', GAME: 'engine.js', WORLD: 'world.js', CONTENT: 'content-3.js', ITEMS: 'items.js', BATTLE: 'battle.js', SHOP: 'shop.js', QUESTS: 'quests.js' };
   const miss = Object.keys(need).filter(k => typeof window[k] == 'undefined' && !(function () { try { return eval(k); } catch (e) { return false; } })());
   if (!miss.length) return;
   window.GAME_BROKEN = true;

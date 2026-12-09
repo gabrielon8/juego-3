@@ -40,7 +40,12 @@ const LIST = [
   { id: 'capa', cat: 'equipo', name: 'Capa del Bibliotecario', price: 130, perm: true, bonus: { esc: 2 }, icon: ['vest', '#9a5ad0'],
     desc: '+2 de Escudo.' },
   { id: 'diccionario', cat: 'equipo', name: 'Diccionario de Bolsillo', price: 150, perm: true, bonus: { sab: 2 }, icon: ['book', '#d84a3a'],
-    desc: '+2 de Sabiduría.' }
+    desc: '+2 de Sabiduría.' },
+  /* objetos clave: no se venden; los da la historia */
+  { id: 'recado', cat: 'clave', name: 'Recado del Decano', key: true, perm: true, icon: ['scroll', '#c8502a'],
+    desc: 'Un recado para Andra, escrito en clave de cuentas.' },
+  { id: 'mapamundi', cat: 'clave', name: 'Mapamundi', key: true, perm: true, icon: ['map', '#4aa860'],
+    desc: 'El mapa del Reino de Saberia. Te muestra dónde estás.' }
 ];
 const BY = Object.fromEntries(LIST.map(i => [i.id, i]));
 const MAX_STACK = 9;
@@ -50,6 +55,7 @@ function migrate(S) {
   if (!S.attr) S.attr = { sab: 1, esc: 1, con: 1, sue: 1 };
   if (!S.bag) S.bag = {};
   if (!S.owned) S.owned = [];
+  if (S.mq == null) S.mq = 0; // misión del Mapamundi: 0 sin dar · 1 buscar al Decano · 2 recado · 3 descifrado · 4 entregado · 5 hecho
   if (S.pts == null) {
     const lv = 1 + Math.floor((S.xp || 0) / 50);
     S.pts = lv - 1; // puntos de los niveles que ya se habían subido

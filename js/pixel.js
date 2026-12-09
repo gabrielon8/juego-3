@@ -191,7 +191,11 @@ function sign(c, ox, oy) {
 
 /* edificios */
 const BLD = {
-  house: { roof: ['#e0503e', '#a8322a', '#f28466'], wall: '#f6eedc', line: '#e0d2b6', style: 'planks' },
+  house: { roof: ['#e0503e', '#a8322a', '#f28466'], wall: '#f6eedc', line: '#e0d2b6', style: 'planks', chimney: true },
+  houseB: { roof: ['#3aa8a0', '#267670', '#6ad0c8'], wall: '#f6eedc', line: '#e0d2b6', style: 'planks', chimney: true },
+  houseC: { roof: ['#8a5ad0', '#5e3a98', '#b08ae8'], wall: '#f2e6d0', line: '#dccaa8', style: 'brick', chimney: true },
+  houseD: { roof: ['#e8a030', '#b0701a', '#f8c868'], wall: '#fbf2e2', line: '#e6d6b8', style: 'planks', chimney: true },
+  houseE: { roof: ['#5a7ad0', '#3a5498', '#8aa8f0'], wall: '#e8e0d0', line: '#cfc4ae', style: 'stone', chimney: true },
   shop: { roof: ['#3f82dc', '#2a5aa8', '#78b0f0'], wall: '#f4f6f8', line: '#d6dce4', style: 'planks' },
   library: { roof: ['#4a9a5a', '#2f6a3c', '#7cc88a'], wall: '#dcd2c0', line: '#bfb29a', style: 'stone' },
   school: { roof: ['#e87a3a', '#b0521e', '#f8a868'], wall: '#f2dca8', line: '#d8b878', style: 'brick' }
@@ -228,15 +232,24 @@ function building(c, ox, oy, o) {
   R(c, ox, oy + roofH - 4, Wp, 3, rd); R(c, ox, oy + roofH - 1, Wp, 2, 'rgba(0,0,0,.22)');
   R(c, ox, oy, 1, roofH, OUT); R(c, ox + Wp - 1, oy, 1, roofH, OUT); R(c, ox, oy, Wp, 1, OUT);
   // detalles por tipo
-  if (o.kind == 'house') { const cx = ox + Wp - 26; R(c, cx, oy - 0, 8, 10, OUT); R(c, cx + 1, oy + 1, 6, 9, '#b8604a'); R(c, cx + 1, oy + 1, 6, 2, '#d88a6a'); }
+  if (k.chimney) { const cx = ox + Wp - 26; R(c, cx, oy - 0, 8, 10, OUT); R(c, cx + 1, oy + 1, 6, 9, '#b8604a'); R(c, cx + 1, oy + 1, 6, 2, '#d88a6a'); }
   if (o.kind == 'school') {
     const cx = ox + Wp / 2, cy = oy + 15;
     for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const r = Math.hypot(x, y); if (r <= 7) P(c, cx + x, cy + y, r > 6 ? OUT : '#fffaf0'); }
     R(c, cx, cy - 5, 1, 6, OUT); R(c, cx, cy, 4, 1, OUT); P(c, cx, cy, '#e03c3c');
     R(c, ox + 6, oy + roofH + 2, 2, 22, '#808890'); R(c, ox + 8, oy + roofH + 2, 10, 7, '#e03c3c'); R(c, ox + 8, oy + roofH + 4, 10, 3, '#f6d040');
   }
+  if (o.num != null) plaque(c, dx + 2, dy - 12, o.num);
   if (o.kind == 'shop') { const sx = dx - 1, sy = dy - 11; R(c, sx, sy, 18, 8, OUT); R(c, sx + 1, sy + 1, 16, 6, '#fff6e0'); R(c, sx + 7, sy + 2, 4, 4, '#e0503e'); R(c, sx + 8, sy + 1, 2, 1, '#8a6a4a'); P(c, sx + 7, sy + 2, '#ff9a8a'); }
   if (o.kind == 'library') { const sx = dx - 1, sy = dy - 11; R(c, sx, sy, 18, 8, OUT); R(c, sx + 1, sy + 1, 16, 6, '#fff6e0'); R(c, sx + 3, sy + 2, 6, 4, '#3f7ad8'); R(c, sx + 9, sy + 2, 6, 4, '#3f7ad8'); R(c, sx + 9, sy + 2, 1, 4, OUT); R(c, sx + 4, sy + 3, 4, 1, '#cfe0ff'); R(c, sx + 10, sy + 3, 4, 1, '#cfe0ff'); }
+}
+/* placa con el número de la casa (cifras de 3×5) */
+const DIG = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001010010010', '111101111101111', '111101111001111'];
+function plaque(c, x, y, num) {
+  const t = String(num), w = t.length * 4 + 3;
+  x += Math.floor((12 - w) / 2);
+  R(c, x, y, w, 9, OUT); R(c, x + 1, y + 1, w - 2, 7, '#fff6e0'); R(c, x + 1, y + 7, w - 2, 1, '#d8c8a0');
+  [...t].forEach((d, i) => { const m = DIG[+d]; for (let k = 0; k < 15; k++) if (m[k] == '1') P(c, x + 2 + i * 4 + k % 3, y + 2 + (k / 3 | 0), '#2a5aa8'); });
 }
 function win(c, x, y) {
   R(c, x, y, 12, 11, OUT); R(c, x + 1, y + 1, 10, 9, '#7cc4ec');
@@ -367,6 +380,7 @@ const ICONS = {
   vest: ["..ooo..ooo..", ".oLLLooLLLo.", "oLLLLLLLLLLo", "oLhLLLLLLLLo", ".oLLLLLLLLo.", ".oLLLLLLLLo.", ".oLLLLwLLLo.", ".oLLLLLLLLo.", ".oLLLLwLLLo.", ".oDDDDDDDDo.", ".oooooooooo.", "............"],
   hourglass: ["oooooooooooo", ".okkkkkkkko.", "..oLLLLLLo..", "...oLLLLo...", "....oLLo....", ".....oo.....", ".....oo.....", "....owLo....", "...owLLLo...", "..oLLLLLLo..", ".okkkkkkkko.", "oooooooooooo"],
   clover: ["...oo..oo...", "..oLLooLLo..", "..oLhLLLLo..", "...oLLLLo...", ".oooLLLLooo.", "oLhLLooLLLLo", "oLLLLooLLLLo", ".ooooLLoooo.", ".....oDo....", ".....oDo....", "....oDo.....", "....oo......"],
+  map: ["oooooooooooo", "owwLwwwwwkwo", "owLLLwwwkkwo", "owLhLwwwwkwo", "owwLwwttwwwo", "owwwwtwwtwwo", "owwwtwwwwtwo", "owkwwwwwwtwo", "okkkwwLLwwwo", "owkwwLLLLwwo", "owwwwwLLwwwo", "oooooooooooo"],
   book: [".oooooooooo.", "oLLLLLLLLLwo", "oLhLLLLLLLwo", "oLLwwwwLLLwo", "oLLwttwLLLwo", "oLLwwwwLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oDDDDDDDDDwo", ".oooooooooo."]
 };
 const iconCache = {};

@@ -10,6 +10,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - **Silabones**: criaturas de la hierba alta (encuentros aleatorios) para practicar.
 - Experiencia, niveles, monedas. Si pierdes, vuelves a casa y mamá te recupera.
 - Tutorial obligatorio con la Profe Luna en el colegio antes de poder salir del pueblo (incluye un duelo de práctica donde no se pierde energía).
+- **Misión 1 · El Mapamundi** (antes del trol): al acabar el tutorial, la Profe Luna pide conseguir el Mapamundi → el **Decano Augusto** (bosque, junto al camino, en (13,30)) pide llevar un recado a su hija **Andra** → el recado está «en clave»: 3 sumas/restas con llevadas encadenadas (`CONTENT.recado`) cuyo resultado es su casa, la **n.º 36** de la **Calle del Ábaco** (sur del pueblo; casas 14, 27, 36 y 52) → Andra lo lee, se presenta como **amiga y rival** (lo será durante todo el juego) y se va → el Decano da el Mapamundi (menú → Mapamundi). Estado en `S.mq` (0-5, ver `quests.js`).
 
 ## Público y dispositivos
 - Juegan sobre todo **en casa, en tableta**. Controles táctiles (cruceta deslizante y botones A/B) y teclado en ordenador (flechas, ESPACIO = A, X = B/correr, M = menú, C = coordenadas).
@@ -23,6 +24,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - `js/items.js` — catálogo de la Tienda del Saber (`ITEMS.LIST`: pócimas, conjuros, ataques, equipo), atributos (`ITEMS.ATTR`), `stats(S)` (puntos + equipo), compras y `migrate(S)` para poner al día partidas antiguas.
 - `js/battle.js` — combate por turnos (mensajes, preguntas, daño, críticos, rachas, recompensas, subir de nivel, modo práctica) y mochila dentro del duelo (B; usar algo no gasta turno).
 - `js/shop.js` — panel `#sheet` reutilizable con pestañas y filas: Tienda del Saber (hablando con Don Ernesto, también por encima del mostrador), Mochila y Atributos (desde el menú).
+- `js/quests.js` — misiones (`QUESTS.talk/lock/goal/useKey`); el motor le pasa una API (`say`, `fight`, `walkOut`, `refresh`, `showMap`…). Los textos van en `WORLD.STORY` (claves `mq…`).
 - `js/engine.js` — motor: compilación y prerrenderizado de mapas, cámara, movimiento por casillas, colisiones, puertas con fundido, NPC que pasean, aprendices con visión, tutorial, bloqueo de salida, encuentros, guardado, menú y controles.
 
 ## Atributos y tienda
@@ -32,7 +34,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 
 ## Guardado
 - Ahora mismo se guarda solo en el navegador (`localStorage`, clave `aventura_save_v1`) en cada paso; hay botón «Guardar partida» en el menú (tranquiliza a los niños).
-- Campos: `name, look, hp, xp, coins, defeated, tut, map, x, y, dir, attr{sab,esc,con,sue}, pts, bag{id:n}, owned[]`. Si se añaden campos, completarlos en `ITEMS.migrate`.
+- Campos: `name, look, hp, xp, coins, defeated, tut, mq, map, x, y, dir, attr{sab,esc,con,sue}, pts, bag{id:n}, owned[]` (los objetos clave, como `recado` y `mapamundi`, van en `owned`). Si se añaden campos, completarlos en `ITEMS.migrate`.
 
 ## Pendiente (en este orden aproximado)
 1. ~~Tienda del Saber y atributos~~ (hecho; falta ajustar precios cuando haya más capítulos).
@@ -41,6 +43,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 4. Siguientes capítulos según avance el curso, y luego otros cursos reutilizando el motor.
 
 ## Cómo trabajar
+- Al cambiar archivos JS, subir el `?v=` de los `<script>` en `index.html` (evita copias antiguas en caché) y añadir los archivos nuevos a la comprobación de «faltan archivos» del final.
 - Publicación: Cloudflare Pages (el profe ya tiene cuenta).
 - Antes de dar algo por terminado, probarlo de verdad (por ejemplo con Playwright): recorrido, puertas, diálogos, combates, y capturas en tableta horizontal/vertical y móvil.
 - Contenidos de cada tema: contrastar con el currículo (Decreto 61/2022 de la Comunidad de Madrid) y con lo que se da realmente en 3.º.

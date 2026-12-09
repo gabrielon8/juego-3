@@ -54,12 +54,16 @@ const beaten = id => S && S.defeated.includes(id);
 function enter(id, x, y, dir, quiet) {
   MAP = compile(id);
   Object.assign(P, { x, y, fx: x, fy: y, px: x * TS, py: y * TS, dir: dir || P.dir, moving: false });
-  for (const n of MAP.npcs) { n.alert = 0; n.approach = false; }
+  refresh();
+  for (const n of MAP.act) { n.alert = 0; n.approach = false; n.path = null; }
   if (!quiet) { banner(MAP.def.name); save(); }
 }
 
+/* personajes presentes: algunos aparecen o se van según la historia (show) */
+function refresh() { if (MAP) MAP.act = MAP.npcs.filter(n => !n.show || n.show(S)); }
+
 /* ---------- colisiones ---------- */
-const npcAt = (x, y) => MAP.npcs.find(n => n.x == x && n.y == y);
+const npcAt = (x, y) => MAP.act.find(n => n.x == x && n.y == y);
 function free(x, y, self) {
   if (x < 0 || y < 0 || x >= MAP.w || y >= MAP.h) return false;
   if (MAP.solid[y * MAP.w + x]) return false;
@@ -78,6 +82,7 @@ addEventListener('keydown', e => {
     if (d) { e.preventDefault(); return BATTLE.nav(d); }
     if (/^[1-9]$/.test(e.key)) return BATTLE.num(+e.key);
   }
+  if (mapOn()) { if (!e.repeat && !d) closeMap(); return; }
   if (SHOP.on) {
     if (d) { e.preventDefault(); return SHOP.nav(d); }
     if (e.repeat) return;
@@ -119,6 +124,7 @@ function pressA() {
   if (mode == 'create') return;
   if (BATTLE.on) return BATTLE.a();
   if (SHOP.on) return SHOP.a();
+  if (mapOn()) return closeMap();
   if ($('menu').classList.contains('on')) return;
   if (DLG.on) return DLG.next();
   if (busy || P.moving) return;
@@ -132,6 +138,7 @@ function pressA() {
 function pressB() {
   if (BATTLE.on) return BATTLE.b();
   if (SHOP.on) return SHOP.close();
+  if (mapOn()) return closeMap();
   if ($('menu').classList.contains('on')) return toggleMenu();
   if (DLG.on) DLG.next();
 }
@@ -159,6 +166,7 @@ function updDlg(dt) {
 function talk(n) {
   if (n.trainer && !beaten(n.id)) return challenge(n);
   if (n.id == 'profe' && !S.tut) return tutorial(n);
+  if (QUESTS.talk(n, API)) return;
   if (n.id == 'mama') return say(n.name, n.lines, () => { S.hp = BATTLE.maxHp(S); save(); blip(990, .2); });
   if (n.id == 'tendero') return say(n.name, n.lines, () => sheet('shop', () => say(n.name, WORLD.STORY.shopBye)));
   say(n.name, n.lines);
@@ -168,11 +176,14 @@ function talk(n) {
 function tutorial(n) {
   const T = WORLD.STORY;
   say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 10, atk: 0, practice: true }, 'silabas', () =>
-    say(n.name, T.tutorial2, () => { S.tut = 1; S.coins += 20; save(); blip(990, .2); banner('Objetivo: Bosque de las Sílabas'); })));
+    say(n.name, T.tutorial2, () => { S.tut = 1; S.coins += 20; save(); blip(990, .2); QUESTS.talk(n, API); }))); // y da la misión del Mapamundi
 }
 function goal() {
   if (!S.tut) return 'Ve al colegio y habla con la Profe Luna.';
-  const order = [['leo', 'Sal del pueblo por el norte y supera al aprendiz Leo.'], ['clara', 'Cruza el puente del Bosque de las Sílabas.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
+  if (!S.mq) return 'Vuelve al colegio: la Profe Luna tiene una misión para ti.';
+  if (!beaten('leo')) return 'Sal del pueblo por el norte y supera al aprendiz Leo.';
+  const q = QUESTS.goal(S); if (q) return q;
+  const order = [['clara', 'Cruza el puente del Bosque de las Sílabas.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
   for (const [id, t] of order) if (!beaten(id)) return t;
   return 'La guarida del Trol se abrirá muy pronto…';
 }
@@ -185,7 +196,7 @@ function gate() {
 
 /* ---------- aprendices que retan ---------- */
 function checkSight() {
-  for (const n of MAP.npcs) {
+  for (const n of MAP.act) {
     if (!n.trainer || beaten(n.id) || n.moving) continue;
     const [dx, dy] = DIRS[n.dir];
     for (let k = 1; k <= n.trainer.range; k++) {
@@ -219,6 +230,70 @@ function lost() {
   say('', WORLD.STORY.lose, () => warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }, () => { S.hp = BATTLE.maxHp(S); save(); say('Mamá', WORLD.STORY.home); }));
 }
 
+/* ---------- escenas: un personaje sale por la puerta ---------- */
+function walkOut(n, cb) {
+  busy = true;
+  const door = Object.values(MAP.warps)[0], key = (x, y) => x + ',' + y, prev = { [key(n.x, n.y)]: null }, q = [[n.x, n.y]];
+  while (q.length) { // camino más corto (BFS) hasta la puerta
+    const [x, y] = q.shift(); if (x == door.x && y == door.y) break;
+    for (const [d, [dx, dy]] of Object.entries(DIRS)) {
+      const X = x + dx, Y = y + dy;
+      if (prev[key(X, Y)] !== undefined || !free(X, Y, n)) continue;
+      prev[key(X, Y)] = [x, y, d]; q.push([X, Y]);
+    }
+  }
+  const path = []; let c = prev[key(door.x, door.y)];
+  if (c !== undefined) { let x = door.x, y = door.y; while (prev[key(x, y)]) { const [px, py, d] = prev[key(x, y)]; path.unshift(d); x = px; y = py; } }
+  n.path = path; n.wander = 0;
+  n.pathCb = () => { blip(300, .1); n.x = n.y = -9; n.px = n.py = -999; busy = false; cb && cb(); };
+}
+
+/* ---------- Mapamundi ---------- */
+let mapAfter = null, mapTimer = 0;
+function showMap(after) {
+  busy = true; mapAfter = after || null; held.length = 0; touchDir = null; showPad(null);
+  $('wmap').classList.add('on'); drawMap(true); blip(660, .08);
+  clearInterval(mapTimer); let on = true; mapTimer = setInterval(() => drawMap(on = !on), 450);
+}
+function closeMap() {
+  if (!$('wmap').classList.contains('on')) return;
+  clearInterval(mapTimer); $('wmap').classList.remove('on'); blip(440, .05); busy = false;
+  const a = mapAfter; mapAfter = null; a && a();
+}
+const mapOn = () => $('wmap').classList.contains('on');
+function drawMap(blink) {
+  // la región: el bosque encima del pueblo, unidos por el camino del norte
+  const k = 6, pu = compile('pueblo'), bo = compile('bosque'), place = { bosque: [6, 5], pueblo: [2, 41] };
+  const cv = $('wmCv'), c = cv.getContext('2d'); cv.width = 34 * k; cv.height = 73 * k;
+  c.fillStyle = '#e9d6a4'; c.fillRect(0, 0, cv.width, cv.height);
+  c.imageSmoothingEnabled = true;
+  for (const [m, id] of [[bo, 'bosque'], [pu, 'pueblo']]) {
+    const [tx, ty] = place[id];
+    c.drawImage(m.frames[0], tx * k, ty * k, m.w * k, m.h * k);
+  }
+  c.fillStyle = 'rgba(214,180,110,.28)'; c.fillRect(0, 0, cv.width, cv.height);
+  // la guarida del Trol (aún cerrada)
+  const gx = (6 + 10.5) * k, gy = 4.6 * k;
+  c.fillStyle = '#6a6070'; c.beginPath(); c.moveTo(gx - 36, gy); c.lineTo(gx - 6, gy - 22); c.lineTo(gx + 4, gy - 12); c.lineTo(gx + 14, gy - 26); c.lineTo(gx + 40, gy); c.fill();
+  c.fillStyle = '#2a2230'; c.font = '700 14px "Pixelify Sans", sans-serif'; c.textAlign = 'center'; c.fillText('?', gx, gy - 6);
+  // marco
+  c.strokeStyle = '#8a6a3a'; c.lineWidth = 4; c.strokeRect(2, 2, cv.width - 4, cv.height - 4);
+  // estás aquí
+  let id = MAP.def.id, x = P.x, y = P.y;
+  if (!place[id]) { // dentro de un edificio: su puerta
+    const here = id;
+    for (const o of Object.keys(place)) { const w = compile(o).def.warps.find(w => w.to == here); if (w) { id = o; x = w.x; y = w.y + 1; break; } }
+  }
+  if (place[id]) { // late: crece y encoge
+    const px = (place[id][0] + x + .5) * k, py = (place[id][1] + y + .5) * k, r = blink ? 9 : 6.5;
+    c.fillStyle = '#2a2230'; c.beginPath(); c.arc(px, py, r + 2.5, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(px, py, r + 1, 0, 7); c.fill();
+    c.fillStyle = '#e5503e'; c.beginPath(); c.arc(px, py, r - 1.5, 0, 7); c.fill();
+  }
+  $('wmHere').textContent = MAP.def.name + (place[MAP.def.id] ? '' : ` (${compile(id).def.name})`);
+}
+$('wmClose').onclick = () => closeMap();
+
 /* ---------- cartel con el nombre del lugar ---------- */
 let bnT;
 function banner(t) { const b = $('banner'); b.textContent = t; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(bnT); bnT = setTimeout(() => b.classList.remove('on'), 2200); }
@@ -251,8 +326,13 @@ function update(dt) {
     const d = heldDir();
     if (d && !moveEnt(P, d, runHeld ? .11 : .2) && time - bumpT > .35) { bumpT = time; blip(140, .06); }
   }
-  for (const n of MAP.npcs) {
+  for (const n of MAP.act) {
     stepEnt(n, dt);
+    if (n.path && !n.moving) { // camina por un recorrido (escenas)
+      if (n.path.length) { const d = n.path.shift(); if (!moveEnt(n, d, .24)) n.path.length = 0; }
+      else { const cb = n.pathCb; n.path = n.pathCb = null; cb && cb(); }
+      continue;
+    }
     if (n.approach && !n.moving) {
       const [dx, dy] = DIRS[n.dir];
       if ((n.x + dx == P.x && n.y + dy == P.y) || !moveEnt(n, n.dir, .2)) { n.approach = false; P.dir = OPP[n.dir]; challenge(n); }
@@ -270,7 +350,12 @@ function update(dt) {
 function arrive() {
   save();
   const wp = MAP.warps[P.x + ',' + P.y];
-  if (wp) return warp(wp);
+  if (wp) {
+    const no = wp.lock && QUESTS.lock(wp, S);
+    if (!no) return warp(wp);
+    busy = true; blip(300, .08);
+    return say('', no, () => moveEnt(P, OPP[P.dir], .2));
+  }
   if (gate()) return;
   if (checkSight()) return;
   encCool--;
@@ -288,7 +373,7 @@ function draw() {
   const camX = Math.round(cx), camY = Math.round(cy);
   const wf = [0, 1, 2, 1][(time / .4 | 0) % 4];
   ctx.drawImage(MAP.frames[wf], -camX, -camY);
-  const ents = (mode == 'play' || mode == 'cut' ? [P, ...MAP.npcs] : MAP.npcs).slice().sort((a, b) => a.py - b.py);
+  const ents = (mode == 'play' || mode == 'cut' ? [P, ...MAP.act] : MAP.act).slice().sort((a, b) => a.py - b.py);
   for (const e of ents) {
     const x = Math.round(e.px) - camX, y = Math.round(e.py) - camY;
     if (x < -16 || y < -32 || x > vw || y > vh) continue;
@@ -337,6 +422,7 @@ function toggleMenu() {
       <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div><p class="goal">Objetivo: ${goal()}</p>`;
     $('mStats').querySelector('b').textContent = S.name;
     $('mNew').textContent = 'Nueva partida'; delete $('mNew').dataset.sure;
+    $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
     $('mAttr').innerHTML = 'Atributos' + (S.pts ? `<span class="pip">+${S.pts}</span>` : '');
     $('mClose').focus();
   }
@@ -345,10 +431,11 @@ $('mClose').onclick = () => toggleMenu();
 /* paneles de tienda, mochila y atributos */
 function sheet(kind, after) {
   busy = true; held.length = 0; touchDir = null; showPad(null);
-  SHOP[kind](() => { busy = false; save(); after && after(); });
+  SHOP[kind](next => { busy = false; save(); if (next) next(); else after && after(); });
 }
 $('mBag').onclick = () => { toggleMenu(); sheet('bag', () => toggleMenu()); };
 $('mAttr').onclick = () => { toggleMenu(); sheet('attrs', () => toggleMenu()); };
+$('mMap').onclick = () => { toggleMenu(); showMap(() => toggleMenu()); };
 $('mSave').onclick = () => {
   save(); blip(880, .08); setTimeout(() => blip(1175, .12), 90);
   const b = $('mSave'); b.textContent = '¡Partida guardada!'; b.classList.add('done');
@@ -411,5 +498,7 @@ resize();
 let last = performance.now();
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
-window.GAME = { P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip };
+/* lo que usan las misiones */
+const API = { get S() { return S; }, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap() };
+window.GAME = { P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, useKey: id => QUESTS.useKey(id, API) };
 })();
