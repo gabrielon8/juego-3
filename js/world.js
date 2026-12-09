@@ -60,7 +60,7 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 24, '.')
   .obj('tree', 17, 18).obj('tree', 24, 18).obj('bush', 13, 20).obj('bush', 14, 20).obj('bush', 2, 5).obj('rock', 26, 13)
   .sign(12, 2, ['PUEBLO ABECEDARIO', '«Donde cada letra cuenta».'])
   .sign(12, 13, ['COLEGIO ABECEDARIO', 'Horario: de 9:00 a 14:00.'])
-  .sign(18, 14, ['TIENDA DEL SABER', 'Pócimas, armaduras y conjuros.', '(Abrirá muy pronto).'])
+  .sign(18, 14, ['TIENDA DEL SABER', 'Pócimas, conjuros, ataques y equipo.', '¡Mejora tus atributos y prepárate para los duelos!'])
   .sign(9, 6, ['Casa de la familia del protagonista.'])
   .trainer('leo', 'Aprendiz Leo', 16, 2, LOOK.nino1, 'left', 3, {
     level: 1, hp: 12, atk: 3,
@@ -137,7 +137,7 @@ for (const x of [1, 2, 9, 10]) M.biblioteca.obj('shelf', x, 4);
 M.tienda = room('tienda', 'Tienda del Saber', 10, 8, 'q').rect('m', 4, 6, 1, 1)
   .obj('counter', 1, 4, { w: 3 }).obj('winIn', 3, 1)
   .obj('shelf', 6, 1, { kind: 'potions' }).obj('shelf', 7, 1, { kind: 'potions' }).obj('shelf', 8, 1, { kind: 'potions' }).obj('plant', 8, 3)
-  .npc('tendero', 'Don Ernesto', 2, 3, LOOK.tendero, ['¡Bienvenido a la Tienda del Saber!', 'Aún estoy colocando el género: pócimas, armaduras, conjuros…', 'Vuelve pronto con monedas.'])
+  .npc('tendero', 'Don Ernesto', 2, 3, LOOK.tendero, ['¡Bienvenido a la Tienda del Saber, {nombre}!', 'Aquí tengo pócimas, conjuros, ataques y equipo para que seas aún más sabio. ¡Echa un vistazo!'])
   .warp(4, 6, 'pueblo', 21, 15, 'down');
 
 /* ---------- HISTORIA ---------- */
@@ -171,11 +171,13 @@ const STORY = {
     '¡Muy bien! Así se gana un duelo.',
     'LOS APRENDICES: por los caminos hay aprendices y sabios. Si pasas por delante y te ven, ¡te retarán! Y no te dejarán pasar hasta que les ganes.',
     'LA ENERGÍA: si te quedas sin energía, volverás a casa. Tu madre te ayudará a recuperarte.',
-    'EXPERIENCIA Y MONEDAS: cada duelo ganado te da experiencia para subir de nivel y monedas para la Tienda del Saber.',
-    'EL MENÚ: ahí puedes ver tu nivel, tu energía, tus monedas y tu objetivo.',
+    'EXPERIENCIA Y MONEDAS: cada duelo ganado te da experiencia para subir de nivel y monedas para la Tienda del Saber, la del tejado azul.',
+    'ATRIBUTOS: cada vez que subas de nivel ganarás un punto de saber para mejorar tu Sabiduría, tu Escudo, tu Concentración o tu Suerte.',
+    'EL MENÚ: ahí puedes ver tu nivel, tu energía, tus monedas y tu objetivo, abrir la mochila y repartir tus puntos de saber.',
     'Toma, 20 monedas para empezar.',
     'Ya estás listo. Sal del pueblo por el norte, hacia el Bosque de las Sílabas. ¡El aprendiz Leo te espera en la salida!'
   ],
+  shopBye: ['¡Gracias por tu visita! Vuelve cuando quieras.'],
   gate: ['¡Eh, espera! La Profe Luna te está buscando.', 'Ve primero al colegio: es el edificio del tejado naranja.'],
   lose: ['Te has quedado sin energía…', 'Vuelves a casa para recuperarte.'],
   home: ['¡Ay, {nombre}, qué susto! Descansa un poco…', 'Ya has recuperado toda tu energía. Sigue intentándolo: de los errores también se aprende.']
