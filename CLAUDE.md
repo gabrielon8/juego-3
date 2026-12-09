@@ -1,0 +1,39 @@
+# Aventura en el Cole
+
+Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Advance, para alumnos de **3.º de Primaria** (8-9 años). Lo crea un maestro para sus alumnos (gratis) y más adelante quiere venderlo a otras familias. Es una web aparte de su otra web, Profe 2.0. Todo el contenido y los textos van en español de España.
+
+## Idea del juego
+- Mundo: el **Reino de Saberia**, donde la cultura y la sabiduría son lo más importante. El protagonista sale de casa para convertirse en el más sabio del mundo («Gran Sabio de Saberia»).
+- Sin violencia: los combates son **duelos de sabiduría** por turnos. Si aciertas una pregunta lanzas un «Golpe de Sabiduría»; si fallas, el rival te quita energía (PS).
+- Cada capítulo corresponde a un tema que el profe da en clase. **Capítulo 1: las sílabas** (contar sílabas, separar, sílaba que falta, monosílaba/bisílaba/trisílaba/polisílaba).
+- **Aprendices** (como los entrenadores de Pokémon): tienen línea de visión, te ven, se acercan y te retan; no dejan pasar hasta que les ganas.
+- **Silabones**: criaturas de la hierba alta (encuentros aleatorios) para practicar.
+- Experiencia, niveles, monedas. Si pierdes, vuelves a casa y mamá te recupera.
+- Tutorial obligatorio con la Profe Luna en el colegio antes de poder salir del pueblo (incluye un duelo de práctica donde no se pierde energía).
+
+## Público y dispositivos
+- Juegan sobre todo **en casa, en tableta**. Controles táctiles (cruceta deslizante y botones A/B) y teclado en ordenador (flechas, ESPACIO = A, X = B/correr, M = menú, C = coordenadas).
+- Debe verse bien en tableta horizontal y vertical, y en móvil.
+
+## Estructura del código (HTML + JS sin dependencias ni compilación)
+- `index.html` — carcasa tipo consola, pantalla, diálogos, menú, historia inicial, creación de personaje y pantalla de combate (CSS escalado con la variable `--s`).
+- `js/pixel.js` — todo el arte dibujado por código: losetas de 16×16 (hierba, hierba alta, camino con bordes, agua animada, puente, suelos interiores, paredes), edificios, árboles, muebles, sprites de personajes (4 direcciones, animación) y `makeMonster` para los Silabones. **No usar gráficos ni personajes de Pokémon**: solo arte propio.
+- `js/world.js` — mapas (constructor con `rect`, `obj`, `building`, `npc`, `trainer`, `warp`, `border`), aspecto de los personajes, textos de la historia (`STORY`) y personajes elegibles (`PLAYERS`). Leyenda de suelos al inicio del archivo.
+- `js/content-3.js` — banco de palabras y generadores de retos de 3.º. **Para otro curso: crear otro archivo de contenidos** con la misma interfaz `CONTENT.challenge(topic, level)`.
+- `js/battle.js` — combate por turnos (mensajes, preguntas, daño, críticos, recompensas, subir de nivel, modo práctica).
+- `js/engine.js` — motor: compilación y prerrenderizado de mapas, cámara, movimiento por casillas, colisiones, puertas con fundido, NPC que pasean, aprendices con visión, tutorial, bloqueo de salida, encuentros, guardado, menú y controles.
+
+## Guardado
+- Ahora mismo se guarda solo en el navegador (`localStorage`, clave `aventura_save_v1`) en cada paso; hay botón «Guardar partida» en el menú (tranquiliza a los niños).
+
+## Pendiente (en este orden aproximado)
+1. **Tienda del Saber**: pócimas, armaduras, conjuros, ataques; **atributos** que se puedan mejorar (ideas: Sabiduría = más daño, Escudo = menos daño recibido, Concentración = más tiempo, Suerte = críticos/pistas).
+2. **Guarida del Trol Trocapalabras** (jefe final del capítulo 1; ahora la tapan unas rocas al norte del bosque).
+3. **Códigos de partida** (tipo `LUNA-4827`) para jugar en cualquier dispositivo, y **panel del profe** para ver el progreso de cada alumno. Plan: Cloudflare (Pages + Functions/Workers + D1). Guardar solo apodo y código: **nada de nombres reales ni correos de menores**.
+4. Siguientes capítulos según avance el curso, y luego otros cursos reutilizando el motor.
+
+## Cómo trabajar
+- Publicación: Cloudflare Pages (el profe ya tiene cuenta).
+- Antes de dar algo por terminado, probarlo de verdad (por ejemplo con Playwright): recorrido, puertas, diálogos, combates, y capturas en tableta horizontal/vertical y móvil.
+- Contenidos de cada tema: contrastar con el currículo (Decreto 61/2022 de la Comunidad de Madrid) y con lo que se da realmente en 3.º.
+- Tono: cercano y motivador, sin infantilizar en exceso.

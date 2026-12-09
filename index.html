@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Aventura en el Cole</title>
+<meta name="claude:search" content="Juego de rol educativo en pixel art 2D con vista cenital, al estilo de los clásicos de consola portátil: el alumno recorre un pueblo con colegio, biblioteca, tienda y casa, y un bosque con hierba alta, río y puente. Tiene NPC con diálogos, carteles, puertas a interiores, controles táctiles de cruceta y botones A/B para tableta, y teclado en ordenador. Es el motor de mapas del primer capítulo, dedicado a las sílabas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: juego de aventuras para 8-9 años, cálido y con chispa.
+   IDEA: una consola portátil; la pantalla es el mapa y el cuerpo de la consola son los mandos.
+   PICTURE: el mundo en pixel art llena la pantalla; cruceta y botones A/B a los lados (horizontal) o debajo (vertical).
+   COLOUR and TYPE: carcasa morado noche, botón A rojo, B mostaza, pantalla con bisel; Pixelify Sans.
+   LAYOUT: pantalla completa, sin scroll; la pantalla se escala en múltiplos enteros para que el pixel art se vea nítido. */
+:root{color-scheme:dark;--shell:#2b2440;--shell2:#3a3156;--edge:#1a1528;--a:#e5503e;--b:#f0b43a;--ink:#f6f0ff}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:var(--shell);color:var(--ink);font:16px/1.4 "Pixelify Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#app{height:100%;display:grid;grid-template-columns:minmax(150px,200px) minmax(0,1fr) minmax(150px,200px);grid-template-areas:"l s r";align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;background:radial-gradient(120% 80% at 50% 0%,var(--shell2),var(--shell) 60%)}
+#screenWrap{grid-area:s;height:100%;position:relative;background:var(--edge);border-radius:22px;box-shadow:inset 0 3px 0 rgba(0,0,0,.45),0 2px 0 rgba(255,255,255,.06);border:10px solid var(--edge)}
+#sbox{position:absolute;inset:0;overflow:hidden;border-radius:8px;background:#1c1820}
+#screen{position:absolute;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+.side{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px}
+.side.l{grid-area:l}.side.r{grid-area:r}
+@media (orientation:portrait),(max-width:700px){
+ #app{grid-template-columns:1fr auto 1fr;grid-template-rows:minmax(0,1fr) auto auto;grid-template-areas:"s s s" "m m m" "d . r";row-gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px max(48px,calc(env(safe-area-inset-bottom) + 34px))}
+ .side.l{display:contents}
+ #dpad{grid-area:d;justify-self:start;margin-left:2vw}
+ #bStart{grid-area:m;justify-self:center}
+ .side.r{grid-area:r;justify-self:end;margin-right:2vw}
+}
+</style>
+<div id="app">
+  <div class="side l">
+    <style>
+    #dpad{--d:150px;position:relative;width:var(--d);height:var(--d);touch-action:none;flex:none}
+    #dpad::before,#dpad::after{content:"";position:absolute;background:#16121f;border-radius:10px;box-shadow:0 5px 0 #0b0911,inset 0 2px 0 rgba(255,255,255,.08)}
+    #dpad::before{left:33.33%;top:0;width:33.34%;height:100%}
+    #dpad::after{left:0;top:33.33%;width:100%;height:33.34%}
+    #dpad i{position:absolute;z-index:1;width:0;height:0;border:9px solid transparent;opacity:.55}
+    #dpad .u{left:calc(50% - 9px);top:8%;border-bottom:12px solid #8a80a8;border-top:0}
+    #dpad .d{left:calc(50% - 9px);bottom:8%;border-top:12px solid #8a80a8;border-bottom:0}
+    #dpad .le{top:calc(50% - 9px);left:8%;border-right:12px solid #8a80a8;border-left:0}
+    #dpad .ri{top:calc(50% - 9px);right:8%;border-left:12px solid #8a80a8;border-right:0}
+    #dpad[data-dir=up] .u,#dpad[data-dir=down] .d,#dpad[data-dir=left] .le,#dpad[data-dir=right] .ri{opacity:1;filter:brightness(1.6)}
+    #bStart{background:#16121f;border-radius:20px;padding:6px 16px;font-size:14px;letter-spacing:.5px;box-shadow:0 3px 0 #0b0911;min-height:36px}
+    @media (orientation:portrait),(max-width:700px){#dpad{--d:min(46vw,190px)}#bStart{padding:4px 18px;font-size:13px;min-height:32px}}
+    </style>
+    <div id="dpad" role="group" aria-label="Cruceta de movimiento"><i class="u"></i><i class="d"></i><i class="le"></i><i class="ri"></i></div>
+    <button id="bStart">MENÚ</button>
+  </div>
+
+  <div id="screenWrap">
+    <style>
+    #banner{position:absolute;left:calc(var(--s)*6px);top:calc(var(--s)*6px);background:#fdf6e3;color:#3a2a20;border:calc(var(--s)*1px) solid #3a2a20;box-shadow:inset 0 0 0 calc(var(--s)*1px) #d8b878;padding:calc(var(--s)*2px) calc(var(--s)*6px);font-weight:700;font-size:max(15px,calc(var(--s)*7px));border-radius:calc(var(--s)*2px);transform:translateY(-160%);transition:transform .35s ease;white-space:nowrap}
+    #banner.on{transform:none}
+    #dlg{position:absolute;left:calc(var(--s)*4px);right:calc(var(--s)*4px);bottom:calc(var(--s)*4px);background:#fdfdf8;color:#2a2230;border:calc(var(--s)*1px) solid #2a2230;box-shadow:inset 0 0 0 calc(var(--s)*1.5px) #5a8ad8,inset 0 0 0 calc(var(--s)*2.5px) #fdfdf8;border-radius:calc(var(--s)*3px);padding:calc(var(--s)*5px) calc(var(--s)*8px);min-height:calc(var(--s)*38px);display:none;font-size:max(16px,calc(var(--s)*7.5px));line-height:1.35}
+    #dlg.on{display:block}
+    #dlgName{position:absolute;top:calc(var(--s)*-8px);left:calc(var(--s)*8px);background:#5a8ad8;color:#fff;font-weight:700;padding:0 calc(var(--s)*4px);border-radius:calc(var(--s)*2px);font-size:max(13px,calc(var(--s)*6px))}
+    #dlg::after{content:"▼";position:absolute;right:calc(var(--s)*6px);bottom:calc(var(--s)*3px);color:#e5503e;font-size:max(12px,calc(var(--s)*5px));opacity:0}
+    #dlg.done::after{opacity:1;animation:blink .7s steps(2) infinite}
+    @keyframes blink{50%{opacity:0}}
+    #fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .22s}
+    #fade.on{opacity:1}
+    #flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}
+    #flash.on{animation:flash .7s steps(1)}
+    @keyframes flash{0%,28%,56%{opacity:1}14%,42%,70%,100%{opacity:0}}
+    </style>
+    <div id="sbox">
+      <canvas id="screen" width="240" height="160" aria-label="Mundo del juego"></canvas>
+      <div id="banner"></div>
+      <div id="dlg" aria-live="polite"><span id="dlgName"></span><span id="dlgText"></span></div>
+      <style>
+      #story{position:absolute;inset:0;background:#120e1c;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(var(--s)*10px);text-align:center;cursor:pointer}
+      #story[hidden]{display:none}
+      #stText{max-width:30em;font-size:max(19px,calc(var(--s)*9px));line-height:1.4;color:#f6f0ff;text-wrap:balance;margin:0}
+      #stText.in{animation:rise .6s ease-out}
+      @keyframes rise{from{opacity:0;transform:translateY(10px)}}
+      #stMore{margin-top:calc(var(--s)*8px);color:#ffd84a;animation:blink 1.2s steps(2) infinite}
+      #create{width:min(420px,100%);display:flex;flex-direction:column;gap:12px;cursor:default;text-align:left}
+      #create[hidden]{display:none}
+      #create h2{margin:0;font-size:max(24px,calc(var(--s)*11px));color:#fff6d8;line-height:1.1}
+      #create label{font-size:17px;color:#e8e0ff}
+      #cName{font:inherit;font-size:20px;padding:10px 12px;border-radius:10px;border:3px solid #5a8ad8;background:#fdfdf8;color:#2a2230;width:100%}
+      #cLooks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+      #cLooks button{background:#2b2440;border:3px solid #4a4068;border-radius:12px;padding:8px;min-height:64px}
+      #cLooks button.sel{border-color:#ffd84a;background:#3a3156}
+      #cLooks canvas{width:100%;max-width:64px;image-rendering:pixelated;display:block;margin:auto}
+      #cGo{background:#e5503e;color:#fff;font-weight:700;font-size:20px;border-radius:12px;padding:10px;min-height:48px;box-shadow:0 4px 0 #9a3226}
+      </style>
+      <div id="story" hidden>
+        <p id="stText"></p>
+        <div id="stMore">▼ Pulsa A</div>
+        <form id="create" hidden onsubmit="return false">
+          <h2>¿Quién eres?</h2>
+          <label for="cName">Escribe tu nombre (o un apodo)</label>
+          <input id="cName" maxlength="14" autocomplete="off" placeholder="Tu nombre">
+          <label>Elige tu personaje</label>
+          <div id="cLooks"></div>
+          <button id="cGo" type="button">¡Empezar la aventura!</button>
+        </form>
+      </div>
+
+      <style>
+      #battle{position:absolute;inset:0;display:none;flex-direction:column;background:linear-gradient(180deg,#bfe6ff 0%,#e8f6ff 38%,#9fd87a 38.2%,#7cc85c 100%);overflow:hidden}
+      #battle.on{display:flex;animation:bIn .5s steps(6)}
+      @keyframes bIn{from{clip-path:inset(50% 0 50% 0)}to{clip-path:inset(0 0 0 0)}}
+      .arena{position:relative;flex:1;min-height:0}
+      .side2{position:absolute;display:flex;align-items:flex-end;gap:calc(var(--s)*6px)}
+      #bFoe{right:4%;top:6%;flex-direction:row-reverse}
+      #bMe{left:4%;bottom:4%}
+      .mon{position:relative;display:flex;justify-content:center}
+      .mon::before{content:"";position:absolute;bottom:calc(var(--s)*-3px);left:50%;transform:translateX(-50%);width:150%;height:calc(var(--s)*9px);border-radius:50%;background:#5aa845;box-shadow:inset 0 calc(var(--s)*-2px) 0 #3f8a3a}
+      .mon canvas{position:relative;width:calc(var(--s)*36px);height:calc(var(--s)*36px);image-rendering:pixelated}
+      .mon canvas.big{width:calc(var(--s)*44px);height:calc(var(--s)*44px)}
+      #bMe .mon canvas{width:calc(var(--s)*42px);height:calc(var(--s)*42px)}
+      .side2.hit .mon canvas{animation:hit .45s steps(2) 1}
+      @keyframes hit{0%,50%{opacity:.2;transform:translateX(calc(var(--s)*3px))}25%,75%{opacity:1;transform:translateX(calc(var(--s)*-3px))}}
+      #bFoe.gone .mon canvas{transition:transform .5s, opacity .5s;transform:translateY(40%) scaleY(.2);opacity:0}
+      .hpb{background:#fdfdf8;color:#2a2230;border:calc(var(--s)*1px) solid #2a2230;border-radius:calc(var(--s)*3px);padding:calc(var(--s)*2px) calc(var(--s)*4px);min-width:calc(var(--s)*80px);box-shadow:0 calc(var(--s)*1.5px) 0 rgba(0,0,0,.25);margin-bottom:calc(var(--s)*10px)}
+      .hpb .nm{display:flex;justify-content:space-between;gap:8px;font-weight:700;font-size:max(14px,calc(var(--s)*6.5px))}
+      .hpb .bar{display:flex;align-items:center;gap:4px;margin-top:2px;font-size:max(11px,calc(var(--s)*4.5px));font-weight:700;color:#e0a020}
+      .hpb .track{flex:1;height:calc(var(--s)*3px);background:#4a4450;border-radius:4px;overflow:hidden;border:1px solid #2a2230}
+      .hpb .track i{display:block;height:100%;background:#4ccf6a;transition:width .5s}
+      .hpb .track i.mid{background:#f0c040}.hpb .track i.low{background:#e5503e}
+      .hpb .num{text-align:right;font-size:max(13px,calc(var(--s)*5.5px));font-weight:700}
+      .panel{background:#2b2440;border-top:calc(var(--s)*1.5px) solid #1a1528;padding:calc(var(--s)*3px);display:flex;flex-direction:column;gap:calc(var(--s)*3px)}
+      #bMsg{background:#fdfdf8;color:#2a2230;border-radius:calc(var(--s)*3px);box-shadow:inset 0 0 0 calc(var(--s)*1.5px) #5a8ad8;padding:calc(var(--s)*4px) calc(var(--s)*6px);font-size:max(17px,calc(var(--s)*7.5px));line-height:1.3;min-height:calc(var(--s)*24px);position:relative;cursor:pointer}
+      #bMsg.more::after{content:"▼";position:absolute;right:calc(var(--s)*5px);bottom:calc(var(--s)*2px);color:#e5503e;animation:blink .7s steps(2) infinite;font-size:max(12px,calc(var(--s)*5px))}
+      #bOpts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--s)*2.5px)}
+      #bOpts[hidden]{display:none}
+      #bOpts button{background:#fdfdf8;color:#2a2230;border-radius:calc(var(--s)*3px);padding:calc(var(--s)*3px) calc(var(--s)*4px);font-size:max(17px,calc(var(--s)*7.5px));font-weight:700;min-height:48px;text-align:left;display:flex;align-items:center;gap:8px;box-shadow:0 calc(var(--s)*1.5px) 0 #1a1528;letter-spacing:.3px}
+      #bOpts button b{display:inline-flex;align-items:center;justify-content:center;min-width:1.5em;height:1.5em;border-radius:50%;background:#e8e4f4;color:#5a5070;font-size:.7em}
+      #bOpts button.sel{outline:calc(var(--s)*1px) solid #ffd84a;outline-offset:2px}
+      #bOpts button.ok{background:#4ccf6a;color:#fff}#bOpts button.ok b{background:#2f9e4b;color:#fff}
+      #bOpts button.ko{background:#e5503e;color:#fff}#bOpts button.ko b{background:#a8302a;color:#fff}
+      </style>
+      <div id="battle" role="dialog" aria-label="Duelo de sabiduría">
+        <div class="arena">
+          <div class="side2" id="bFoe">
+            <div class="mon"><canvas id="bFoeSpr"></canvas></div>
+            <div class="hpb"><div class="nm"><span id="bFoeName"></span><span id="bFoeLv"></span></div><div class="bar">PS<div class="track"><i id="bFoeBar"></i></div></div></div>
+          </div>
+          <div class="side2" id="bMe">
+            <div class="mon"><canvas id="bMeSpr"></canvas></div>
+            <div class="hpb"><div class="nm"><span id="bMeName"></span><span id="bMeLv"></span></div><div class="bar">PS<div class="track"><i id="bMeBar"></i></div></div><div class="num" id="bMeHp"></div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <div id="bMsg" aria-live="polite"></div>
+          <div id="bOpts" hidden></div>
+        </div>
+      </div>
+      <div id="flash"></div>
+      <div id="fade"></div>
+
+      <style>
+      #menu{position:absolute;right:calc(var(--s)*4px);top:calc(var(--s)*4px);background:#fdfdf8;color:#2a2230;border:calc(var(--s)*1px) solid #2a2230;box-shadow:inset 0 0 0 calc(var(--s)*1.5px) #5a8ad8;border-radius:calc(var(--s)*3px);padding:calc(var(--s)*4px);display:none;flex-direction:column;gap:6px;min-width:min(260px,70%)}
+      #menu.on{display:flex}
+      #menu b{font-size:max(16px,calc(var(--s)*7px));padding:0 6px}
+      #menu button{background:#eef0fa;border-radius:8px;padding:8px 12px;text-align:left;font-size:17px;min-height:44px;color:#2a2230}
+      #menu small{opacity:.7;padding:0 6px;font-size:14px}
+      #menu{max-height:calc(100% - var(--s)*8px);overflow:auto}
+      #mStats{display:grid;gap:2px;padding:4px 6px 8px;font-size:16px;border-bottom:2px dashed #c8cce0;margin-bottom:4px}
+      #mStats div{display:flex;justify-content:space-between;gap:12px}
+      #mStats span{opacity:.7}
+      #mStats b{font-size:16px;padding:0;text-align:right}
+      #mSave{background:#4ccf6a!important;color:#fff!important;font-weight:700}
+      #mSave.done{background:#2f9e4b!important}
+      #mStats .goal{margin:6px 0 0;padding:6px 8px;background:#fff4cc;border-radius:6px;font-weight:600}
+      </style>
+      <div id="menu" role="dialog" aria-label="Menú">
+        <b>Menú</b>
+        <div id="mStats"></div>
+        <button id="mSave">Guardar partida</button>
+        <button id="mClose">Cerrar</button>
+        <button id="mHome">Volver a casa</button>
+        <button id="mCoords">Coordenadas: no</button>
+        <button id="mNew">Nueva partida</button>
+        <small>Mochila, atributos y tienda llegarán en próximos pasos.</small>
+      </div>
+
+      <style>
+      #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*4px);background:linear-gradient(180deg,rgba(28,24,48,.25),rgba(28,24,48,.85));text-align:center;cursor:pointer}
+      #title[hidden]{display:none}
+      #title h1{margin:0;font-size:max(34px,calc(var(--s)*20px));line-height:1.05;font-weight:700;color:#fff6d8;text-shadow:0 calc(var(--s)*2px) 0 #e5503e,0 calc(var(--s)*4px) 0 #2a2230;text-wrap:balance}
+      #title p{margin:0;font-size:max(15px,calc(var(--s)*7px));color:#e8e0ff}
+      #title .go{margin-top:calc(var(--s)*6px);font-weight:700;color:#ffd84a;animation:blink 1.2s steps(2) infinite}
+      </style>
+      <div id="title">
+        <h1>Aventura en el Cole</h1>
+        <p>Capítulo 1 · El Reino de Saberia</p>
+        <p class="go" id="tGo">Pulsa A para empezar</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="side r">
+    <style>
+    .ab{display:grid;grid-template-columns:auto auto;gap:14px;align-items:center;transform:rotate(-18deg)}
+    .ab button{width:74px;height:74px;border-radius:50%;font-size:26px;font-weight:700;touch-action:none;box-shadow:0 6px 0 rgba(0,0,0,.45),inset 0 3px 0 rgba(255,255,255,.25)}
+    .ab button:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.45)}
+    #bA{background:var(--a);margin-top:-34px}
+    #bB{background:var(--b);color:#3a2a10;margin-top:34px}
+    .ab span{display:block;transform:rotate(18deg)}
+    .help{font-size:14px;opacity:.65;text-align:center;line-height:1.3}
+    @media (orientation:portrait),(max-width:700px){.ab{gap:10px}.ab button{width:min(20vw,84px);height:min(20vw,84px);font-size:28px}#bA{margin-top:-30px}#bB{margin-top:30px}.help{display:none}}
+    @media (hover:none){.help{display:none}}
+    </style>
+    <div class="ab">
+      <button id="bB" aria-label="Botón B: correr"><span>B</span></button>
+      <button id="bA" aria-label="Botón A: hablar o aceptar"><span>A</span></button>
+    </div>
+    <div class="help">Teclado: flechas · ESPACIO = A<br>X = B (correr) · M = menú</div>
+  </div>
+</div>
+
+<script src="js/pixel.js"></script>
+<script src="js/world.js"></script>
+<script src="js/content-3.js"></script>
+<script src="js/battle.js"></script>
+<script src="js/engine.js"></script>
+</body>
+</html>

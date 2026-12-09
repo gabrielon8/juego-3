@@ -1,0 +1,391 @@
+/* =========================================================
+   MOTOR: mapas, cámara, movimiento, colisiones, puertas,
+   NPC y aprendices que retan, historia, guardado y controles.
+   ========================================================= */
+(() => {
+const TS = 16, $ = id => document.getElementById(id);
+const cv = $('screen'), ctx = cv.getContext('2d');
+let VW = 15, VH = 11;
+
+/* ---------- sprites con caché ---------- */
+const sprCache = {};
+const spr = look => { const k = JSON.stringify(look); return sprCache[k] || (sprCache[k] = PX.makeSprite(look)); };
+const tallTiles = [0, 1, 2].map(f => { const c = document.createElement('canvas'); c.width = c.height = TS; PX.tall(c.getContext('2d'), 0, 0, 0, 0, f); return c; });
+
+/* ---------- compilar mapas ---------- */
+const compiled = {};
+function compile(id) {
+  if (compiled[id]) return compiled[id];
+  const def = WORLD.MAPS[id], { w, h, g } = def;
+  const solid = new Uint8Array(w * h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (PX.SOLID_GROUND.includes(g[y][x])) solid[y * w + x] = 1;
+  const objs = def.objs.map(o => { const s = PX.OBJ[o.type]; return { ...o, w: o.w || s.w || 1, h: o.h || s.h || 1, pass: !!s.pass }; });
+  for (const o of objs) if (!o.pass) for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const X = o.x + i, Y = o.y + j; if (X >= 0 && Y >= 0 && X < w && Y < h) solid[Y * w + X] = 1; }
+  for (const wp of def.warps) solid[wp.y * w + wp.x] = 0;
+  const frames = [0, 1, 2].map(f => {
+    const c = document.createElement('canvas'); c.width = w * TS; c.height = h * TS; const x = c.getContext('2d');
+    for (let ty = 0; ty < h; ty++) for (let tx = 0; tx < w; tx++) {
+      const nb = (dx, dy) => { const X = tx + dx, Y = ty + dy; return (X < 0 || Y < 0 || X >= w || Y >= h) ? g[ty][tx] : g[Y][X]; };
+      (PX.GROUND[g[ty][tx]] || PX.GROUND['.'])(x, tx * TS, ty * TS, tx, ty, f, nb);
+    }
+    for (const o of objs.slice().sort((a, b) => (a.y + a.h) - (b.y + b.h))) PX.OBJ[o.type].draw(x, o.x * TS, o.y * TS, o);
+    return c;
+  });
+  const signs = {}; for (const o of objs) if (o.type == 'sign') signs[o.x + ',' + o.y] = o.lines;
+  const warps = {}; for (const wp of def.warps) warps[wp.x + ',' + wp.y] = wp;
+  const npcs = def.npcs.map(n => ({ ...n, px: n.x * TS, py: n.y * TS, fx: n.x, fy: n.y, hx: n.x, hy: n.y, moving: false, t: 0, step: 0, timer: 1 + Math.random() * 3, alert: 0, approach: false }));
+  return compiled[id] = { def, w, h, g, solid, frames, signs, warps, npcs };
+}
+
+/* ---------- partida ---------- */
+const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
+const KEY = 'aventura_save_v1';
+let S = null;
+const P = { x: 0, y: 0, fx: 0, fy: 0, px: 0, py: 0, dir: 'down', moving: false, t: 0, dur: .2, step: 0, look: WORLD.PLAYERS[0] };
+let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
+
+function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
+function save() { if (!S || !MAP) return; Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+const fmt = t => t.replace(/\{nombre\}/g, S ? S.name : '');
+const beaten = id => S && S.defeated.includes(id);
+
+function enter(id, x, y, dir, quiet) {
+  MAP = compile(id);
+  Object.assign(P, { x, y, fx: x, fy: y, px: x * TS, py: y * TS, dir: dir || P.dir, moving: false });
+  for (const n of MAP.npcs) { n.alert = 0; n.approach = false; }
+  if (!quiet) { banner(MAP.def.name); save(); }
+}
+
+/* ---------- colisiones ---------- */
+const npcAt = (x, y) => MAP.npcs.find(n => n.x == x && n.y == y);
+function free(x, y, self) {
+  if (x < 0 || y < 0 || x >= MAP.w || y >= MAP.h) return false;
+  if (MAP.solid[y * MAP.w + x]) return false;
+  if (self !== P && P.x == x && P.y == y) return false;
+  const n = npcAt(x, y); return !n || n === self;
+}
+
+/* ---------- entrada ---------- */
+const held = []; let touchDir = null, runHeld = false;
+const heldDir = () => held[held.length - 1] || touchDir;
+const KEYDIR = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right' };
+addEventListener('keydown', e => {
+  if (e.target.tagName == 'INPUT') { if (e.key == 'Enter') { e.preventDefault(); $('cGo').click(); } return; }
+  const d = KEYDIR[e.key];
+  if (BATTLE.on) {
+    if (d) { e.preventDefault(); return BATTLE.nav(d); }
+    if (/^[1-4]$/.test(e.key)) return BATTLE.num(+e.key);
+  }
+  if (d) { e.preventDefault(); if (!held.includes(d)) held.push(d); return; }
+  if (e.repeat) return;
+  if ([' ', 'Enter', 'z', 'Z'].includes(e.key)) { e.preventDefault(); pressA(); }
+  else if (['x', 'X', 'Shift'].includes(e.key)) { runHeld = true; pressB(); }
+  else if (['Escape', 'm', 'M'].includes(e.key)) toggleMenu();
+  else if (e.key == 'c' || e.key == 'C') debug = !debug;
+});
+addEventListener('keyup', e => { const d = KEYDIR[e.key]; if (d && held.includes(d)) held.splice(held.indexOf(d), 1); if (['x', 'X', 'Shift'].includes(e.key)) runHeld = false; });
+addEventListener('blur', () => { held.length = 0; touchDir = null; runHeld = false; });
+
+const pad = $('dpad');
+function padDir(e) {
+  const r = pad.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+  if (Math.hypot(dx, dy) < r.width * .12) return null;
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+}
+const showPad = d => pad.dataset.dir = d || '';
+pad.addEventListener('pointerdown', e => {
+  e.preventDefault(); pad.setPointerCapture(e.pointerId); unlockAudio();
+  const d = padDir(e); if (BATTLE.on) { d && BATTLE.nav(d); return; } touchDir = d; showPad(d);
+});
+pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId) && !BATTLE.on) { touchDir = padDir(e); showPad(touchDir); } });
+for (const t of ['pointerup', 'pointercancel']) pad.addEventListener(t, () => { touchDir = null; showPad(null); });
+$('bA').addEventListener('pointerdown', e => { e.preventDefault(); unlockAudio(); pressA(); });
+$('bB').addEventListener('pointerdown', e => { e.preventDefault(); runHeld = true; pressB(); });
+for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('bB').addEventListener(t, () => runHeld = false);
+$('bStart').addEventListener('click', () => toggleMenu());
+
+function pressA() {
+  if (mode == 'title') return titleGo();
+  if (mode == 'story') return storyNext();
+  if (mode == 'create') return;
+  if (BATTLE.on) return BATTLE.a();
+  if ($('menu').classList.contains('on')) return;
+  if (DLG.on) return DLG.next();
+  if (busy || P.moving) return;
+  const [dx, dy] = DIRS[P.dir], x = P.x + dx, y = P.y + dy;
+  const n = npcAt(x, y);
+  if (n && !n.moving) { n.dir = OPP[P.dir]; blip(520); return talk(n); }
+  const s = MAP.signs[x + ',' + y];
+  if (s && P.dir != 'down') { blip(520); return say('', s); }
+}
+function pressB() { if (BATTLE.on) return; if (DLG.on) DLG.next(); }
+
+/* ---------- diálogos ---------- */
+const DLG = { on: false, lines: [], i: 0, shown: 0, cb: null,
+  next() {
+    const full = this.lines[this.i];
+    if (this.shown < full.length) { this.shown = full.length; return; }
+    this.i++; blip(660);
+    if (this.i >= this.lines.length) { this.on = false; $('dlg').classList.remove('on'); busy = false; const cb = this.cb; this.cb = null; cb && cb(); return; }
+    this.shown = 0;
+  } };
+function say(name, lines, cb) {
+  Object.assign(DLG, { on: true, lines: lines.map(fmt), i: 0, shown: 0, cb }); busy = true;
+  $('dlgName').textContent = name; $('dlgName').hidden = !name; $('dlg').classList.add('on');
+}
+function updDlg(dt) {
+  if (!DLG.on) return;
+  const full = DLG.lines[DLG.i];
+  if (DLG.shown < full.length) DLG.shown = Math.min(full.length, DLG.shown + dt * 60);
+  $('dlgText').textContent = full.slice(0, DLG.shown | 0);
+  $('dlg').classList.toggle('done', DLG.shown >= full.length);
+}
+function talk(n) {
+  if (n.trainer && !beaten(n.id)) return challenge(n);
+  if (n.id == 'profe' && !S.tut) return tutorial(n);
+  if (n.id == 'mama') return say(n.name, n.lines, () => { S.hp = BATTLE.maxHp(S); save(); blip(990, .2); });
+  say(n.name, n.lines);
+}
+
+/* ---------- tutorial con la Profe Luna ---------- */
+function tutorial(n) {
+  const T = WORLD.STORY;
+  say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 10, atk: 0, practice: true }, 'silabas', () =>
+    say(n.name, T.tutorial2, () => { S.tut = 1; S.coins += 20; save(); blip(990, .2); banner('Objetivo: Bosque de las Sílabas'); })));
+}
+function goal() {
+  if (!S.tut) return 'Ve al colegio y habla con la Profe Luna.';
+  const order = [['leo', 'Sal del pueblo por el norte y supera al aprendiz Leo.'], ['clara', 'Cruza el puente del Bosque de las Sílabas.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
+  for (const [id, t] of order) if (!beaten(id)) return t;
+  return 'La guarida del Trol se abrirá muy pronto…';
+}
+function gate() {
+  if (S.tut || MAP.def.id != 'pueblo' || P.y > 3 || P.x < 13 || P.x > 16) return false;
+  busy = true; P.dir = 'down';
+  say('Aprendiz Leo', WORLD.STORY.gate, () => moveEnt(P, 'down', .2));
+  return true;
+}
+
+/* ---------- aprendices que retan ---------- */
+function checkSight() {
+  for (const n of MAP.npcs) {
+    if (!n.trainer || beaten(n.id) || n.moving) continue;
+    const [dx, dy] = DIRS[n.dir];
+    for (let k = 1; k <= n.trainer.range; k++) {
+      const x = n.x + dx * k, y = n.y + dy * k;
+      if (P.x == x && P.y == y) { spotted(n); return true; }
+      if (x < 0 || y < 0 || x >= MAP.w || y >= MAP.h || MAP.solid[y * MAP.w + x] || npcAt(x, y)) break;
+    }
+  }
+  return false;
+}
+function spotted(n) {
+  busy = true; held.length = 0; touchDir = null; n.alert = time; blip(1040, .12);
+  setTimeout(() => { n.alert = 0; n.approach = true; }, 750);
+}
+function challenge(n) {
+  busy = true;
+  say(n.name, n.trainer.intro, () => fight({ name: n.name, look: n.look, level: n.trainer.level, hp: n.trainer.hp, atk: n.trainer.atk }, n.trainer.topic,
+    won => { if (won) { S.defeated.push(n.id); save(); say(n.name, n.trainer.win); } else lost(); }));
+}
+function fight(foe, topic, done) {
+  busy = true; blip(880, .25);
+  const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+  setTimeout(() => BATTLE.start({ foe, S, me: P.look, topic, onEnd: won => { busy = false; save(); done(won); } }), 650);
+}
+const MCOL = ['#8ac85a', '#e8a040', '#6aa8e8', '#d87ad0', '#e86a6a'];
+function encounter() {
+  const lv = 1 + (Math.random() < .35 ? 1 : 0);
+  fight({ name: 'Silabón', level: lv, hp: 8 + lv * 2, atk: 2 + lv, wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'silabas', won => { if (!won) lost(); });
+}
+function lost() {
+  say('', WORLD.STORY.lose, () => warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }, () => { S.hp = BATTLE.maxHp(S); save(); say('Mamá', WORLD.STORY.home); }));
+}
+
+/* ---------- cartel con el nombre del lugar ---------- */
+let bnT;
+function banner(t) { const b = $('banner'); b.textContent = t; b.classList.remove('on'); void b.offsetWidth; b.classList.add('on'); clearTimeout(bnT); bnT = setTimeout(() => b.classList.remove('on'), 2200); }
+
+/* ---------- transiciones ---------- */
+function warp(wp, after) {
+  busy = true; blip(300, .12); $('fade').classList.add('on');
+  setTimeout(() => { enter(wp.to, wp.tx, wp.ty, wp.dir); setTimeout(() => { $('fade').classList.remove('on'); busy = false; after && after(); }, 80); }, 240);
+}
+
+/* ---------- actualización ---------- */
+function moveEnt(e, d, dur) {
+  const [dx, dy] = DIRS[d]; e.dir = d;
+  if (!free(e.x + dx, e.y + dy, e)) return false;
+  e.fx = e.x; e.fy = e.y; e.x += dx; e.y += dy; e.moving = true; e.t = 0; e.dur = dur; e.step++;
+  return true;
+}
+function stepEnt(e, dt) {
+  if (!e.moving) return false;
+  e.t += dt / e.dur;
+  if (e.t >= 1) { e.t = 1; e.moving = false; }
+  e.px = (e.fx + (e.x - e.fx) * e.t) * TS; e.py = (e.fy + (e.y - e.fy) * e.t) * TS;
+  return !e.moving;
+}
+function update(dt) {
+  time += dt; updDlg(dt);
+  if (!MAP) return;
+  if (stepEnt(P, dt)) arrive();
+  if (!busy && !P.moving && mode == 'play') {
+    const d = heldDir();
+    if (d && !moveEnt(P, d, runHeld ? .11 : .2) && time - bumpT > .35) { bumpT = time; blip(140, .06); }
+  }
+  for (const n of MAP.npcs) {
+    stepEnt(n, dt);
+    if (n.approach && !n.moving) {
+      const [dx, dy] = DIRS[n.dir];
+      if ((n.x + dx == P.x && n.y + dy == P.y) || !moveEnt(n, n.dir, .2)) { n.approach = false; P.dir = OPP[n.dir]; challenge(n); }
+      continue;
+    }
+    if (!n.wander || n.moving || DLG.on || busy) continue;
+    n.timer -= dt;
+    if (n.timer <= 0) {
+      n.timer = 1.5 + Math.random() * 2.5;
+      const d = Object.keys(DIRS)[Math.random() * 4 | 0], [dx, dy] = DIRS[d];
+      if (Math.abs(n.x + dx - n.hx) <= n.wander && Math.abs(n.y + dy - n.hy) <= n.wander) moveEnt(n, d, .3); else n.dir = d;
+    }
+  }
+}
+function arrive() {
+  save();
+  const wp = MAP.warps[P.x + ',' + P.y];
+  if (wp) return warp(wp);
+  if (gate()) return;
+  if (checkSight()) return;
+  encCool--;
+  const enc = MAP.def.enc;
+  if (enc && MAP.g[P.y][P.x] == '"' && encCool <= 0 && Math.random() < enc.rate) { encCool = 5; encounter(); }
+}
+
+/* ---------- dibujo ---------- */
+function draw() {
+  ctx.fillStyle = '#1c1820'; ctx.fillRect(0, 0, cv.width, cv.height);
+  if (!MAP) return;
+  const mw = MAP.w * TS, mh = MAP.h * TS, vw = VW * TS, vh = VH * TS;
+  const cx = mw <= vw ? (mw - vw) / 2 : Math.max(0, Math.min(mw - vw, P.px + 8 - vw / 2));
+  const cy = mh <= vh ? (mh - vh) / 2 : Math.max(0, Math.min(mh - vh, P.py + 8 - vh / 2));
+  const camX = Math.round(cx), camY = Math.round(cy);
+  const wf = [0, 1, 2, 1][(time / .4 | 0) % 4];
+  ctx.drawImage(MAP.frames[wf], -camX, -camY);
+  const ents = (mode == 'play' || mode == 'cut' ? [P, ...MAP.npcs] : MAP.npcs).slice().sort((a, b) => a.py - b.py);
+  for (const e of ents) {
+    const x = Math.round(e.px) - camX, y = Math.round(e.py) - camY;
+    if (x < -16 || y < -32 || x > vw || y > vh) continue;
+    ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.fillRect(x + 3, y + 13, 10, 2); ctx.fillRect(x + 4, y + 15, 8, 1);
+    const seq = PX.ANIM[e.dir], fi = e.moving && e.t < .6 ? seq[e.step % 2 ? 1 : 3] : seq[0];
+    const bob = e.moving && e.t < .6 ? -1 : 0;
+    ctx.drawImage(spr(e.look), fi * 16, 0, 16, 16, x, y - 3 + bob, 16, 16);
+    const tx = Math.round(e.px / TS), ty = Math.round(e.py / TS);
+    if (MAP.g[ty] && MAP.g[ty][tx] == '"') ctx.drawImage(tallTiles[wf], 0, 9, 16, 7, tx * TS - camX, ty * TS - camY + 9, 16, 7);
+    if (e.alert) { // bocadillo «!»
+      const by = y - 17 - Math.max(0, 3 - (time - e.alert) * 20);
+      ctx.fillStyle = '#2a2230'; ctx.fillRect(x + 3, by, 10, 12); ctx.fillRect(x + 7, by + 12, 2, 2);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 4, by + 1, 8, 10);
+      ctx.fillStyle = '#e5503e'; ctx.fillRect(x + 7, by + 2, 2, 5); ctx.fillRect(x + 7, by + 8, 2, 2);
+    }
+  }
+  if (debug) {
+    ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(2, 2, 96, 11);
+    ctx.fillStyle = '#fff'; ctx.font = '8px monospace'; ctx.fillText(`${MAP.def.id} x:${P.x} y:${P.y}`, 5, 10);
+  }
+}
+
+/* ---------- tamaño de pantalla ---------- */
+function resize() {
+  const wrap = $('screenWrap'), cw = wrap.clientWidth, ch = wrap.clientHeight;
+  if (!cw || !ch) return;
+  const s = Math.max(2, Math.round(Math.min(cw, ch) / (11 * TS)));
+  VW = Math.ceil(cw / (TS * s)) | 1; VH = Math.ceil(ch / (TS * s)) | 1;
+  cv.width = VW * TS; cv.height = VH * TS;
+  cv.style.width = cv.width * s + 'px'; cv.style.height = cv.height * s + 'px';
+  cv.style.left = (cw - cv.width * s) / 2 + 'px'; cv.style.top = (ch - cv.height * s) / 2 + 'px';
+  $('sbox').style.setProperty('--s', Math.max(2, Math.min(s, 4))); ctx.imageSmoothingEnabled = false;
+}
+new ResizeObserver(resize).observe($('screenWrap'));
+
+/* ---------- menú ---------- */
+function toggleMenu() {
+  if (mode != 'play' || DLG.on || BATTLE.on) return;
+  const m = $('menu'), on = !m.classList.contains('on');
+  if (on && (busy || P.moving)) return;
+  m.classList.toggle('on', on); busy = on;
+  if (on) {
+    const lv = BATTLE.lvlOf(S.xp), next = lv * 50;
+    $('mStats').innerHTML = `<div><span>Nombre</span><b></b></div><div><span>Nivel</span><b>${lv}</b></div>
+      <div><span>Energía</span><b>${S.hp}/${BATTLE.maxHp(S)}</b></div><div><span>Experiencia</span><b>${S.xp} (próximo nivel: ${next})</b></div>
+      <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div><p class="goal">Objetivo: ${goal()}</p>`;
+    $('mStats').querySelector('b').textContent = S.name;
+    $('mNew').textContent = 'Nueva partida';
+    $('mClose').focus();
+  }
+}
+$('mClose').onclick = () => toggleMenu();
+$('mSave').onclick = () => {
+  save(); blip(880, .08); setTimeout(() => blip(1175, .12), 90);
+  const b = $('mSave'); b.textContent = '¡Partida guardada!'; b.classList.add('done');
+  setTimeout(() => { b.textContent = 'Guardar partida'; b.classList.remove('done'); }, 1800);
+};
+$('mCoords').onclick = () => { debug = !debug; $('mCoords').textContent = 'Coordenadas: ' + (debug ? 'sí' : 'no'); };
+$('mHome').onclick = () => { toggleMenu(); warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }); };
+$('mNew').onclick = () => {
+  if ($('mNew').dataset.sure) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); return; }
+  $('mNew').dataset.sure = 1; $('mNew').textContent = '¿Seguro? Se borrará todo. Pulsa otra vez';
+};
+
+/* ---------- sonido ---------- */
+let ac = null;
+function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch (e) {} }
+function blip(freq, len = .05) {
+  if (!ac) return;
+  try { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(.04, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + len); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + len); } catch (e) {}
+}
+
+/* ---------- título, historia y creación de personaje ---------- */
+const saved = loadSave();
+$('tGo').textContent = saved ? `Pulsa A para continuar (${saved.name})` : 'Pulsa A para empezar';
+function titleGo() {
+  unlockAudio(); blip(660, .08); $('title').hidden = true;
+  if (saved && WORLD.MAPS[saved.map]) { S = saved; P.look = WORLD.PLAYERS[S.look] || WORLD.PLAYERS[0]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
+  mode = 'story'; storyI = -1; $('story').hidden = false; storyNext();
+}
+let storyI = 0;
+function storyNext() {
+  const L = WORLD.STORY.intro;
+  storyI++; blip(520, .04);
+  if (storyI < L.length) { const t = $('stText'); t.classList.remove('in'); void t.offsetWidth; t.textContent = L[storyI]; t.classList.add('in'); return; }
+  mode = 'create'; $('stText').hidden = true; $('stMore').hidden = true; $('create').hidden = false;
+  setTimeout(() => $('cName').focus(), 60);
+}
+let lookI = 0;
+$('cLooks').innerHTML = WORLD.PLAYERS.map((_, i) => `<button data-i="${i}" aria-label="Personaje ${i + 1}" class="${i ? '' : 'sel'}"><canvas width="16" height="16"></canvas></button>`).join('');
+$('cLooks').querySelectorAll('button').forEach((b, i) => {
+  const c = b.querySelector('canvas').getContext('2d'); c.drawImage(PX.makeSprite(WORLD.PLAYERS[i]), 0, 0, 16, 16, 0, 0, 16, 16);
+  b.onclick = () => { lookI = i; $('cLooks').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); };
+});
+$('cGo').onclick = () => {
+  const nm = $('cName').value.trim().replace(/\s+/g, ' ');
+  if (!nm) { $('cName').focus(); $('cName').placeholder = '¡Escribe tu nombre!'; return; }
+  S = { v: 1, name: nm.charAt(0).toUpperCase() + nm.slice(1, 14), look: lookI, hp: 20, xp: 0, coins: 0, defeated: [] };
+  P.look = WORLD.PLAYERS[lookI]; $('cName').blur();
+  $('fade').classList.add('on');
+  setTimeout(() => {
+    $('story').hidden = true; mode = 'play'; const s = WORLD.START; enter(s.map, s.x, s.y, s.dir);
+    setTimeout(() => { $('fade').classList.remove('on'); setTimeout(() => say('Mamá', WORLD.STORY.mama), 500); }, 300);
+  }, 300);
+};
+$('story').addEventListener('click', e => { if (mode == 'story') storyNext(); });
+$('title').addEventListener('click', () => { if (mode == 'title') titleGo(); });
+
+/* fondo del título: el pueblo */
+enter('pueblo', 14, 10, 'down', true);
+resize();
+let last = performance.now();
+function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
+requestAnimationFrame(loop);
+window.GAME = { P, get MAP() { return MAP; }, get S() { return S; }, enter, say, sfx: blip };
+})();
