@@ -11,4 +11,15 @@ Juego de rol educativo en pixel art para 3.º de Primaria: el Reino de Saberia, 
 2. Rama de producción: `main`. Comando de compilación: *(vacío)*. Carpeta de salida: `/`.
 3. A partir de ahí, cada cambio que entre en `main` se publica solo en `https://<proyecto>.pages.dev`.
 
+## Códigos de partida y panel del profe (Cloudflare D1)
+Con esto los alumnos tienen un código tipo `LUNA-4827` para seguir su partida en cualquier dispositivo, y tú ves el progreso de todos en `https://<proyecto>.pages.dev/profe.html`. Si no se hace, el juego funciona igual (solo se guarda en el navegador).
+
+1. Cloudflare → **Storage & Databases** → **D1 SQL database** → **Create** (nombre: `aventura`). No hay que crear tablas: se crean solas.
+2. Proyecto de Pages → **Settings** → **Bindings** → **Add** → **D1 database** → nombre de variable `DB`, base de datos `aventura`. Guardar.
+3. Mismo sitio → **Variables and Secrets** → **Add** → tipo *Secret*, nombre `TEACHER_KEY`, valor: la clave que quieras para entrar al panel.
+4. **Deployments** → los tres puntos del último despliegue → **Retry deployment** (para que coja el enlace y la clave).
+5. Abre `/profe.html` y entra con tu clave.
+
+Solo se guardan el apodo, el código y la partida: nada de nombres reales ni correos. Código en `functions/api/[[route]].js` (API) y `profe.html` (panel).
+
 El juego no tiene compilación ni dependencias: son `index.html` y la carpeta `js/`. Las partidas se guardan en el navegador de cada jugador y se conservan al actualizar.

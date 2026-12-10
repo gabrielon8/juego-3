@@ -102,8 +102,8 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <div id="stMore">▼ Pulsa A</div>
         <form id="create" hidden onsubmit="return false">
           <h2>¿Quién eres?</h2>
-          <label for="cName">Escribe tu nombre (o un apodo)</label>
-          <input id="cName" maxlength="14" autocomplete="off" placeholder="Tu nombre">
+          <label for="cName">Escribe un apodo (no tu nombre real)</label>
+          <input id="cName" maxlength="14" autocomplete="off" placeholder="Tu apodo">
           <label>Elige tu personaje</label>
           <div id="cLooks"></div>
           <button id="cGo" type="button">¡Empezar la aventura!</button>
@@ -295,9 +295,15 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
       #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*4px);background:linear-gradient(180deg,rgba(28,24,48,.25),rgba(28,24,48,.85));text-align:center;cursor:pointer}
       #title[hidden]{display:none}
       #title h1,#banner,#shTitle,#create h2,#wmap h2{font-family:"Pixelify Sans",system-ui,sans-serif}
+      #tCodeBtn{margin-top:calc(var(--s)*3px);background:#fdfdf8;color:#2a2230;font-weight:700;border-radius:10px;padding:8px 16px;min-height:44px;font-size:max(15px,calc(var(--s)*5.5px));box-shadow:0 3px 0 #1a1528}
+      #codeBox{position:absolute;inset:0;margin:auto;width:min(340px,92%);height:fit-content;background:#fdfdf8;color:#2a2230;border:3px solid #2a2230;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+      #codeBox[hidden]{display:none}#codeBox h2{margin:0;font-size:22px;font-family:"Pixelify Sans",system-ui,sans-serif}
+      #kCode{background:#fff;color:#2a2230;font:inherit;font-size:22px;padding:8px 10px;border:3px solid #5a8ad8;border-radius:8px;text-transform:uppercase;letter-spacing:1px}
+      #kErr{margin:0;color:#c0392b;min-height:1.2em}#kWarn{margin:0;background:#fff4cc;border-radius:8px;padding:6px 10px;font-size:15px}
+      #codeBox div{display:flex;gap:8px}#codeBox div button{flex:1;min-height:44px;border-radius:8px;background:#eef0fa;font-weight:700}#kOk{background:#4ccf6a!important;color:#fff}
       #profeBox{position:absolute;inset:0;margin:auto;width:min(320px,90%);height:fit-content;background:#fdfdf8;color:#2a2230;border:3px solid #2a2230;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
       #profeBox[hidden]{display:none}#profeBox h2{margin:0;font-size:22px}
-      #pCode{font:inherit;font-size:20px;padding:8px 10px;border:3px solid #5a8ad8;border-radius:8px}
+      #pCode{background:#fff;color:#2a2230;font:inherit;font-size:20px;padding:8px 10px;border:3px solid #5a8ad8;border-radius:8px}
       #pErr{margin:0;color:#c0392b;min-height:1.2em}
       #profeBox div{display:flex;gap:8px}#profeBox div button{flex:1;min-height:44px;border-radius:8px;background:#eef0fa;font-weight:700}#pOk{background:#4ccf6a!important;color:#fff}
       #title h1{margin:0;font-size:max(34px,calc(var(--s)*20px));line-height:1.05;font-weight:700;color:#fff6d8;text-shadow:0 calc(var(--s)*2px) 0 #e5503e,0 calc(var(--s)*4px) 0 #2a2230;text-wrap:balance}
@@ -308,6 +314,15 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <h1>Aventura en el Cole</h1>
         <p>Capítulo 1 · El Reino de Saberia</p>
         <p class="go" id="tGo">Pulsa A para empezar</p>
+        <button id="tCodeBtn" hidden>Tengo un código de partida</button>
+      </div>
+      <div id="codeBox" hidden>
+        <h2>Tu código de partida</h2>
+        <label for="kCode">Escribe el código (por ejemplo LUNA-4827)</label>
+        <input id="kCode" autocomplete="off" autocapitalize="characters" maxlength="14">
+        <p id="kWarn" hidden>En este dispositivo ya hay una partida: se cambiará por la del código.</p>
+        <p id="kErr"></p>
+        <div><button id="kCancel">Cancelar</button><button id="kOk">Entrar</button></div>
       </div>
       <div id="profeBox" hidden>
         <h2>Modo profe</h2>
@@ -340,14 +355,14 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 </div>
 
 <!-- ?v= evita que el navegador use copias antiguas: súbelo al publicar cambios -->
-<script src="js/pixel.js?v=9"></script>
-<script src="js/world.js?v=9"></script>
-<script src="js/content-3.js?v=9"></script>
-<script src="js/items.js?v=9"></script>
-<script src="js/battle.js?v=9"></script>
-<script src="js/shop.js?v=9"></script>
-<script src="js/quests.js?v=9"></script>
-<script src="js/engine.js?v=9"></script>
+<script src="js/pixel.js?v=10"></script>
+<script src="js/world.js?v=10"></script>
+<script src="js/content-3.js?v=10"></script>
+<script src="js/items.js?v=10"></script>
+<script src="js/battle.js?v=10"></script>
+<script src="js/shop.js?v=10"></script>
+<script src="js/quests.js?v=10"></script>
+<script src="js/engine.js?v=10"></script>
 <script>
 /* si falta algún archivo del juego, avisarlo en el título en vez de quedarse parado */
 (() => {

@@ -55,7 +55,7 @@ const restyle = () => { if (S) P.look = ITEMS.look(WORLD.PLAYERS[S.look] || WORL
 let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
 
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
-function save(force) { if (!S || !MAP) return; Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); }
+function save(force) { if (!S || !MAP) return; Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); syncSave(force === true); }
 
 /* ---------- progreso de los testers en la nube ----------
    Solo funciona en el enlace de Claude con la sesión iniciada (capacidad «db»).
@@ -81,6 +81,42 @@ function cloudSave(force) {
   const off = () => { CLOUD.fails = (CLOUD.fails || 0) + 1; CLOUD.last = ''; if (CLOUD.fails >= 3) CLOUD.id = null; };
   try { CLOUD.db.doc('testers/' + CLOUD.id).set({ ...p, at: now }).then(() => CLOUD.fails = 0, off); } catch (e) { off(); }
 }
+/* ---------- códigos de partida (Cloudflare Pages + D1) ----------
+   Si el sitio tiene la API (/api/ping responde), cada partida recibe un código tipo LUNA-4827,
+   se copia al servidor mientras juegas y se puede recuperar en otro dispositivo.
+   Si no la tiene (archivo local, enlace de Claude…), todo sigue igual que antes. */
+const SYNC = { on: false, code: '', t: 0, last: '', busy: false };
+try { SYNC.code = localStorage.getItem('aventura_code') || ''; } catch (e) {}
+const syncFetch = (path, opt) => fetch(path, { cache: 'no-store', ...opt });
+(async () => { try { const r = await syncFetch('/api/ping'); const j = r.ok && await r.json(); if (j && j.ok) { SYNC.on = true; $('tCodeBtn').hidden = false; } } catch (e) {} })();
+async function syncSave(force) {
+  if (!SYNC.on || !S || profe || SYNC.busy) return;
+  const now = Date.now(); if (!force && now - SYNC.t < 15000) return;
+  const k = JSON.stringify(S); if (!force && k == SYNC.last && SYNC.code) return;
+  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, defeated: S.defeated.length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
+  SYNC.busy = true; SYNC.t = now; let again = false;
+  try {
+    const r = await syncFetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: SYNC.code, nick: S.name, save: S, sum }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.code) {
+      SYNC.last = k;
+      if (j.code != SYNC.code) { SYNC.code = j.code; try { localStorage.setItem('aventura_code', j.code); } catch (e) {} announceCode(); }
+    } else if (r.status == 404) { SYNC.code = ''; SYNC.t = 0; try { localStorage.removeItem('aventura_code'); } catch (e) {} again = true; } // el profe borró ese código: se crea otro
+  } catch (e) {}
+  SYNC.busy = false;
+  if (again) syncSave(true);
+}
+/* cuando se crea el código, se avisa en cuanto no haya nada más en pantalla */
+function announceCode() {
+  const t = setInterval(() => {
+    if (mode == 'play' && !DLG.on && !busy && !BATTLE.on && !SHOP.on && !P.moving) {
+      clearInterval(t);
+      say('', [`Tu código de partida es ${SYNC.code}.`, 'Apúntalo: con él puedes seguir jugando en otra tableta o en otro ordenador. También lo ves siempre en el menú.']);
+    }
+  }, 700);
+}
+addEventListener('visibilitychange', () => { if (document.hidden) syncSave(true); });
+
 async function cloudList() {
   if (!CLOUD.db) return null;
   const q = CLOUD.db.collection('testers').get();
@@ -130,7 +166,7 @@ addEventListener('keydown', e => {
     if (['x', 'X', 'Shift', 'Escape', 'm', 'M'].includes(e.key)) return toggleMenu();
     return;
   }
-  if (mode == 'profeCode') return;
+  if (mode == 'profeCode' || mode == 'codeBox') return;
   if (mode == 'title' && (e.key == 'p' || e.key == 'P')) return profeAsk();
   if (SHOP.on) {
     if (d) { e.preventDefault(); return SHOP.nav(d); }
@@ -513,7 +549,7 @@ function toggleMenu() {
     const lv = BATTLE.lvlOf(S.xp), next = lv * 50;
     $('mStats').innerHTML = `<div><span>Nombre</span><b></b></div><div><span>Nivel</span><b>${lv}</b></div>
       <div><span>Energía</span><b>${S.hp}/${BATTLE.maxHp(S)}</b></div><div><span>Experiencia</span><b>${S.xp} (próximo nivel: ${next})</b></div>
-      <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div><p class="goal">Objetivo: ${goal()}</p>`;
+      <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div>${SYNC.code ? `<div><span>Código de partida</span><b>${SYNC.code}</b></div>` : ''}<p class="goal">Objetivo: ${goal()}</p>`;
     $('mStats').querySelector('b').textContent = S.name;
     $('mNew').textContent = 'Nueva partida'; delete $('mNew').dataset.sure;
     $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
@@ -604,6 +640,25 @@ $('cGo').onclick = () => {
 };
 $('story').addEventListener('click', e => { if (mode == 'story') storyNext(); });
 $('title').addEventListener('click', () => { if (mode == 'title' && !lpDone) titleGo(); lpDone = false; });
+
+/* escribir un código para seguir una partida en este dispositivo */
+$('tCodeBtn').addEventListener('click', e => {
+  e.stopPropagation(); if (mode != 'title') return;
+  mode = 'codeBox'; $('codeBox').hidden = false; $('kCode').value = ''; $('kErr').textContent = ''; $('kWarn').hidden = !loadSave(); setTimeout(() => $('kCode').focus(), 50);
+});
+$('kCancel').onclick = () => { $('codeBox').hidden = true; mode = 'title'; };
+$('kCode').addEventListener('keydown', e => { if (e.key == 'Enter') { e.preventDefault(); e.stopPropagation(); $('kOk').click(); } });
+$('kOk').onclick = async () => {
+  let c = $('kCode').value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!/^[A-Z]{2,8}-?\d{4}$/.test(c)) { $('kErr').textContent = 'Escribe el código, por ejemplo LUNA-4827.'; return; }
+  if (!c.includes('-')) c = c.replace(/(\d{4})$/, '-$1');
+  $('kErr').textContent = 'Buscando…';
+  try {
+    const r = await syncFetch('/api/load?code=' + encodeURIComponent(c)), j = await r.json().catch(() => ({}));
+    if (!r.ok) { $('kErr').textContent = j.error || 'No se ha podido recuperar.'; return; }
+    localStorage.setItem(KEY, JSON.stringify(j.save)); localStorage.setItem('aventura_code', c); location.reload();
+  } catch (e) { $('kErr').textContent = 'No hay conexión. Inténtalo otra vez.'; }
+};
 
 /* ---------- MODO PROFE: probar cualquier parte sin empezar de cero ----------
    Mantén pulsado el título 3 segundos (o tecla P) y escribe el código.

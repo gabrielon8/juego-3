@@ -56,6 +56,13 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 - El menú se recorre con la cruceta/flechas y A; en táctil se desliza.
 - **Progreso de los testers** (Modo profe → Progreso de los testers): solo en el artifact de Claude, que declara la capacidad `db` con las reglas `testers` (lee solo el dueño) y `testers/{self}` (cada uno escribe el suyo, nivel «interact»). El juego sube un resumen (apodo, nivel, misión, duelos, monedas, Plumo, obras, lugar, objetivo) como mucho cada 20 s, y al pulsar «Guardar partida». Quien entra por el enlace público sin invitación (nivel «view») no puede escribir: juega igual, pero no aparece. Para que salga, el profe le invita con permiso para interactuar. En el modo profe no se sube nada. No sirve para alumnos: para ellos, el plan de Cloudflare.
 
+## Códigos de partida y panel del profe (Cloudflare Pages Functions + D1)
+- `functions/api/[[route]].js`: API (`/api/ping`, `/api/save` POST, `/api/load?code=`, `/api/teacher` GET/DELETE con cabecera `X-Teacher-Key`). Necesita el binding D1 `DB` y el secreto `TEACHER_KEY`. Crea la tabla `players` sola. Guarda solo apodo, código y la partida (**nada de nombres reales ni correos de menores**; la creación de personaje pide un apodo).
+- Código = palabra + 4 cifras (`LUNA-4827`, 40 palabras × 9000). Quien conoce el código puede cargar y sobrescribir esa partida: no es secreto (no hay datos personales) pero tampoco debe publicarse.
+- Cliente (`engine.js`, objeto `SYNC`): si `/api/ping` responde, la primera vez que se guarda se crea el código (se avisa con un diálogo y sale en el menú), se sube la partida cada ≥15 s si cambió, al pulsar «Guardar partida» y al ocultar la pestaña. En el título aparece «Tengo un código de partida» (recupera la partida en este dispositivo). Si el profe borra un código, el juego crea otro. En modo profe no se sube nada. Sin API (archivo local, enlace de Claude) no hace nada.
+- `profe.html`: panel con clave (guardada solo en `sessionStorage`), alumnos con barra de 5 etapas (tutorial, misión 1, aprendices, misión 2, misión 3), buscador, borrar alumno. **Al añadir misiones, ampliar `STEPS`/`done` en `profe.html` y el resumen `sum` en `syncSave`.**
+- Probado en local con un servidor de pruebas que imita Pages + D1 (SQLite): crear, cargar en otro «dispositivo», panel, borrar y recrear; y sin base de datos (el juego sigue igual).
+
 ## Guardado
 - Ahora mismo se guarda solo en el navegador (`localStorage`, clave `aventura_save_v1`) en cada paso; hay botón «Guardar partida» en el menú (tranquiliza a los niños).
 - Campos: `name, look, hp, xp, coins, defeated, tut, mq, map, x, y, dir, attr{sab,esc,con,sue}, pts, bag{id:n}, owned[], up{id:nivel}, wear{slot:id}, town[], classes, owl{xp}, pq, pqF, pqRef, xq, msgs[]` (los objetos clave, como `recado` y `mapamundi`, van en `owned`). Si se añaden campos, completarlos en `ITEMS.migrate`.
@@ -63,7 +70,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 ## Pendiente (en este orden aproximado)
 1. ~~Tienda del Saber y atributos~~ (hecho; equilibrado en diciembre de 2026, revisar al añadir capítulos).
 2. **Guarida del Trol Trocapalabras** (jefe final del capítulo 1; ahora la tapan unas rocas al norte del bosque).
-3. **Códigos de partida** (tipo `LUNA-4827`) para jugar en cualquier dispositivo, y **panel del profe** para ver el progreso de cada alumno. Plan: Cloudflare (Pages + Functions/Workers + D1). Guardar solo apodo y código: **nada de nombres reales ni correos de menores**.
+3. ~~Códigos de partida y panel del profe~~ (hecho, ver «Códigos de partida y panel del profe»; falta que el profe cree la base D1 en Cloudflare, pasos en `README.md`).
 4. Siguientes capítulos según avance el curso, y luego otros cursos reutilizando el motor.
 
 ## Cómo trabajar
