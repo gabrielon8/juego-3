@@ -201,8 +201,20 @@ function repasoQ(level) {
   }
   const tot = FUENTES.reduce((s, f) => s + f[2], 0); let r = Math.random() * tot, f = FUENTES[0];
   for (const x of FUENTES) { if ((r -= x[2]) < 0) { f = x; break; } }
-  const e = pick(f[1]), q = typeof e == 'function' ? e() : e;
+  const e = pick(porNivel(f, level)), q = typeof e == 'function' ? e() : e;
   return { ...q, opts: shuf(q.opts) };
+}
+/* dificultad por nivel del rival: nivel 1 (tutorial, Leo) casi todo fácil · 2 (Clara, Bruno) fácil y medio ·
+   3 (Elvira, Abuelo) medio y difícil · 4 o más sobre todo difíciles. Los índices son los de cada banco. */
+const FACIL = { len: [0, 1, 2, 6, 9, 14, 17, 22, 23, 24, 25, 26, 27], mat: [3, 9, 10, 11, 12, 15, 16, 17], nat: [2, 6, 7, 8, 9, 10, 14, 15, 16, 17], soc: [0, 1, 2, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21], ing: [0, 1, 2, 3, 4, 10, 12, 13] };
+const DIFIC = { len: [3, 4, 5, 11, 12, 13, 19, 21], mat: [0, 5, 6, 14, 18], nat: [1, 3, 5, 11], soc: [6, 8, 17, 18, 19], ing: [5, 6] };
+const PESOS = [[.75, .25, 0], [.35, .5, .15], [.15, .5, .35], [.05, .4, .55]];
+function porNivel(f, level) {
+  const key = f[0], bank = f[1], w = PESOS[Math.min(Math.max((level | 0) || 1, 1), 4) - 1];
+  const tier = i => FACIL[key].includes(i) ? 0 : DIFIC[key].includes(i) ? 2 : 1;
+  let t = Math.random() < w[0] ? 0 : Math.random() < w[1] / (1 - w[0] || 1) ? 1 : 2;
+  for (const k of [t, 1, 0, 2]) { const c = bank.filter((_, i) => tier(i) == k); if (c.length) return c; }
+  return bank;
 }
 CONTENT.challenge = (topic, level) => topic == 'repaso' ? repasoQ(level) : orig(topic, level);
 CONTENT.repasoStats = () => ({ preguntas: asked, arte });

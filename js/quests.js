@@ -20,7 +20,7 @@
    0 sin dar (al pisar la ciudad, la Guía Lía avisa de las elecciones) · 1 ve a la comisaría y
    supera a los 3 agentes (pol1-3, duelos 'ciudad1-3'); la Inspectora Marta te inscribe ·
    2 inscrito: ve al ayuntamiento · 3 el alcalde habla: las concejalías están reunidas
-   (PENDIENTE: abrirlas en orden, probar cada una, proceso electoral, el gruñón y el búho).
+   (PENDIENTE: abrirlas en orden, probar cada una, proceso electoral, el gruñón y el búho: al final el alcalde da a Plumo con G.giveOwl(nombre, T().cqOwl); hasta entonces nadie lo regala).
    ========================================================= */
 const QUESTS = (() => {
 const ANDRA_HOUSE = 36;

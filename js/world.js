@@ -365,7 +365,7 @@ const STORY = {
     'Es decir: en su pueblo cuentan que un Trol roba las palabras y las mezcla, y entonces nadie entiende a nadie. ¡Justo como el Trol Trocapalabras!',
     'Tom sigue: «Words are bridges between people. You speak Spanish, I speak English… together we have two bridges!»',
     '(«Las palabras son puentes entre las personas. Tú hablas español, yo hablo inglés… ¡juntos tenemos dos puentes!»)',
-    'Tom saca de la mochila una bolsa de galletas: «Biscuits for you, and for your owl!». (Galletas para ti… y para tu búho.)',
+    'Tom saca de la mochila una bolsa de galletas: «Biscuits for you!». (¡Galletas para ti! Guárdalas: seguro que algún día alguien las agradecerá.)',
     'Has conseguido 2 galletas de Tom. ¡Y has practicado inglés sin darte cuenta!'
   ],
   msgTom: [
@@ -473,10 +473,11 @@ const STORY = {
   ],
   call: ['¡Hola, cariño! ¿Qué tal vas?', 'Lo siguiente que tienes que hacer es esto: {goal}', '¡Ánimo, que tú puedes!'],
   /* Plumo, la alcaldesa, el mercadillo y la fuente */
-  rosaOwl: [
-    '¡Ah, eres tú, {nombre}! Mira quién se ha colado esta mañana por la ventana: un búho bebé.',
-    'Se pasa el día mirando los libros… Creo que quiere aprender, como tú.',
-    'Aquí no puede quedarse. ¿Lo cuidarías? Se llama Plumo.'
+  /* el alcalde regala a Plumo al acabar la Misión 5 (aún sin enlazar: la misión está a medias) */
+  cqOwl: [
+    '{nombre}, has ayudado a que Concordia vote con seguridad. En agradecimiento, el ayuntamiento quiere hacerte un regalo.',
+    'El búho es el símbolo de la sabiduría. Este es un búho bebé que se coló una mañana por la ventana del ayuntamiento: se pasa el día mirando los libros.',
+    'Creo que quiere aprender, como tú. ¿Lo cuidarías? Se llama Plumo.'
   ],
   owlGot: [
     '¡Plumo se posa en tu hombro! Desde hoy te acompañará a todas partes.',

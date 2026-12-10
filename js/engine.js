@@ -266,7 +266,6 @@ function talk(n) {
   const T = WORLD.STORY;
   if (n.id == 'alcaldesa' && ITEMS.WORKS.some(w => !S.town.includes(w.id))) return say(n.name, T.alcaldesa, () => sheet('works'));
   if (n.id == 'lola') return say(n.name, T.lola, () => sheet('market'));
-  if (n.id == 'biblio' && S.tut && !S.owl) return say(n.name, T.rosaOwl, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', T.owlGot); });
   if (n.id == 'biblio' && S.town.includes('aula')) return say(n.name, T.rosaClass, () => sheet('classes'));
   if (!n.trainer && n.id != 'tom' && Math.random() < .4) return say(n.name, tip());
   say(n.name, n.lines);
@@ -750,7 +749,11 @@ let last = performance.now();
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 /* lo que usan las misiones */
-const API = { get S() { return S; }, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, panel, lost, recompile, msg: phoneMsg,
+/* Plumo: lo regala el alcalde al final de la Misión 5 (todavía no se consigue en ningún otro sitio) */
+function giveOwl(name, lines, after) {
+  say(name, lines, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', WORLD.STORY.owlGot, after); });
+}
+const API = { get S() { return S; }, giveOwl, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, panel, lost, recompile, msg: phoneMsg,
   face: d => { P.dir = d; }, phone: () => sheet('phone') };
-window.GAME = { fmt, tip, call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
+window.GAME = { fmt, tip, giveOwl, call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();
