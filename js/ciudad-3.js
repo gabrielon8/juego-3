@@ -124,4 +124,57 @@ const CONC = {
 };
 CONTENT.conc = id => CONC[id]();
 
+/* ---- Misión 5 · proceso electoral y pistas del gruñón: enigmas sin castigo (CONTENT.elec) ---- */
+const ELEC = {
+  campana: () => [
+    Q('Paso 1 de 4: la campaña electoral es el tiempo en que los candidatos…', 'explican sus propuestas a los vecinos', ['cuentan los votos', 'abren la urna', 'eligen al alcalde'], 'En la campaña los candidatos cuentan qué harían por la ciudad, para que los vecinos decidan.', 'Es antes de votar.'),
+    Q('Paso 2 de 4: el cartel de un candidato debe describir su barrio. ¿Qué frase tiene más adjetivos?', 'Un barrio tranquilo, limpio y verde', ['Un barrio con casas', 'El barrio que está en la ciudad', 'Mi barrio y tu barrio'], 'Tranquilo, limpio y verde dicen cómo es el barrio: son adjetivos.', 'Los adjetivos dicen cómo es algo.'),
+    Q('Paso 3 de 4: ¿qué eslogan de campaña está bien escrito?', 'Hagamos una ciudad hermosa', ['Agamos una ciudad hermosa', 'Hagamos una ciudad ermosa', 'Agamos una ciudad ermosa'], 'Hacer y hermosa llevan h.', 'Hacer y hermosa llevan h.'),
+    Q('Paso 4 de 4: en un cartel pone «We can vote». ¿Qué significa?', 'Podemos votar', ['No podemos votar', 'Queremos ganar', 'Vamos a la urna'], '«We can vote» significa «podemos votar». Can indica que se puede o se sabe hacer algo.', 'Can significa poder.')
+  ],
+  pista1: () => {
+    const d = R(4, 7), q = R(5, 9), T = d * q;
+    return [
+      Q('Paso 1 de 3: junto al cartel hay huellas de un animal que nace de la tripa de su madre y toma leche. ¿Cuál puede ser?', 'un perro', ['una gallina', 'un pato', 'una tortuga'], 'Los vivíparos, como el perro, nacen de la tripa de su madre. Los ovíparos nacen de huevos.', 'Vivíparo: no nace de un huevo.'),
+      Q('Paso 2 de 3: las huellas llevan a una calle estrecha con casas bajas y antiguas. ¿En qué barrio estás?', 'el Barrio Viejo', ['el Barrio Nuevo', 'la Plaza del Ayuntamiento', 'la estación'], 'Las calles estrechas y las casas bajas son típicas de los barrios antiguos.', 'Antiguo = viejo.'),
+      N(`Paso 3 de 3: el cartel roto se ha hecho ${T} trozos. Los repartes en ${d} montones iguales para recomponerlo. ¿Cuántos trozos hay en cada montón? ${T} ÷ ${d} = ?`, q, [q + 1, q - 1, q + 2], `${T} ÷ ${d} = ${q}, porque ${d} × ${q} = ${T}.`, 'Piensa en la tabla del ' + d + '.')
+    ];
+  },
+  votacion: () => [
+    Q('Paso 1 de 4: pueden votar las personas que…', 'son mayores de edad y están en el censo', ['tienen más de 8 años', 'tienen coche', 'viven cerca del ayuntamiento'], 'Para votar hay que ser mayor de edad y estar en el censo electoral.', 'No basta con vivir en la ciudad.'),
+    Q('Paso 2 de 4: el voto es secreto. Eso significa que…', 'nadie tiene por qué saber a quién votas', ['solo votan los mayores', 'se vota en voz alta', 'el alcalde cuenta tu voto en casa'], 'El voto secreto protege la libertad de cada persona. Por eso se vota en una cabina.', 'Secreto: no se cuenta.'),
+    Q('Paso 3 de 4: ¿dónde se mete el sobre con la papeleta?', 'en la urna', ['en la cabina', 'en el buzón del vecino', 'en el bolsillo del alcalde'], 'El sobre con tu voto se deposita en la urna.', 'Es una caja transparente.'),
+    Q('Paso 4 de 4: ¿cuál es el orden correcto para votar?', 'DNI, cabina, sobre y urna', ['urna, cabina, DNI y sobre', 'sobre, DNI, urna y cabina', 'cabina, urna, sobre y DNI'], 'Primero te identificas con el DNI, eliges la papeleta en la cabina, la metes en el sobre y el sobre en la urna.', 'Primero te identificas.')
+  ]
+};
+CONTENT.elec = id => ELEC[id]();
+
+/* banco «ciudadDif»: preguntas más difíciles para el minijefe (testigo). Mezcla con 'ciudad'. */
+const DIF = [
+  () => { const d = R(4, 9), q = R(6, 12), r = R(1, d - 1), T = d * q + r; return N(`Al dividir ${T} entre ${d}, ¿cuál es el cociente?`, q, [q + 1, q - 1, q + 2], `${T} ÷ ${d}: cociente ${q} y resto ${r}.`, `Busca cuántas veces cabe ${d} en ${T}.`); },
+  () => { const d = R(4, 9), q = R(6, 12), r = R(1, d - 1), T = d * q + r; return N(`¿Cuál es el resto de ${T} ÷ ${d}?`, r, [q, r + 1, d, r + 2], `${T} ÷ ${d}: cociente ${q} y resto ${r}, porque ${d} × ${q} + ${r} = ${T}.`, 'El resto es lo que sobra.'); },
+  () => { const d = R(3, 7), q = R(12, 19), T = d * q; return N(`Reparto ${T} papeletas en ${d} mesas por igual. ¿Cuántas van en cada mesa?`, q, [q + 1, q - 1, q + 10], `${T} ÷ ${d} = ${q}.`, 'Descompón el número: decenas y unidades.'); },
+  Q('En «El parque está muy limpio», ¿qué palabra es el adjetivo?', 'limpio', ['parque', 'está', 'muy'], 'Limpio dice cómo es el parque.', 'Dice cómo es el parque.'),
+  Q('¿En qué frase concuerdan bien el nombre y el adjetivo?', 'Las calles estrechas', ['Las calles estrecho', 'Los calles estrechas', 'La calles estrechos'], 'El adjetivo concuerda con el nombre en género y número.', 'Femenino plural.'),
+  Q('¿Qué pareja de palabras son antónimos?', 'antiguo – moderno', ['grande – enorme', 'feliz – contento', 'rápido – veloz'], 'Antiguo y moderno significan lo contrario.', 'Antónimos: contrarios.'),
+  Q('¿Qué pareja de palabras son sinónimos?', 'enorme – gigante', ['alto – bajo', 'frío – caliente', 'día – noche'], 'Enorme y gigante significan algo parecido.', 'Sinónimos: parecidos.'),
+  Q('¿Cómo se escribe bien?', 'deshacer', ['desacer', 'dezhacer', 'deshazer'], 'Los verbos derivados de hacer llevan h: deshacer, rehacer…', 'Viene de hacer.'),
+  Q('Completa: She can ___ the guitar.', 'play', ['plays', 'playing', 'to play'], 'Después de can se usa el verbo sin cambiar: can play.', 'Tras can, el verbo no cambia.'),
+  Q('«I can\'t use the tablet» significa…', 'No puedo usar la tableta', ['Puedo usar la tableta', 'Quiero una tableta', 'No tengo tableta'], 'Can\'t es la forma negativa de can: no puedo.', 'Can\'t = no puedo.'),
+  Q('¿Cuál de estos animales es invertebrado?', 'la araña', ['el gato', 'el pez', 'la rana'], 'Los invertebrados no tienen columna vertebral.', 'Sin esqueleto con columna.'),
+  Q('Los animales omnívoros comen…', 'plantas y otros animales', ['solo plantas', 'solo carne', 'solo insectos'], 'Omnívoro: come de todo.', 'Omni = todo.'),
+  Q('Los ovíparos y los vivíparos se diferencian en que los ovíparos…', 'nacen de huevos', ['nacen de la tripa', 'no necesitan comida', 'viven solo en el agua'], 'Ovíparos: nacen de huevos. Vivíparos: de la tripa de su madre.', 'Ovo = huevo.'),
+  Q('El ayuntamiento está formado por…', 'el alcalde y los concejales', ['solo el alcalde', 'la policía y los bomberos', 'los vecinos del barrio'], 'El alcalde y los concejales gobiernan la ciudad.', 'Alcalde y concejales.'),
+  Q('Los concejales se eligen cada…', 'cuatro años', ['un año', 'diez años', 'cada día'], 'En España las elecciones municipales son cada cuatro años.', 'Cuatro años.'),
+  Q('Calles anchas, bloques altos y parques nuevos son típicos de un…', 'barrio nuevo', ['barrio antiguo', 'pueblo pequeño', 'puerto'], 'Los barrios nuevos tienen calles anchas y edificios altos.', 'Moderno = nuevo.')
+];
+BANKS.ciudadDif = DIF;
+const origCh = CONTENT.challenge;
+CONTENT.challenge = (topic, level) => {
+  if (topic != 'ciudadDif') return origCh(topic, level);
+  if (Math.random() < .6) { const e = pick(DIF), q = typeof e == 'function' ? e() : e; return { ...q, opts: shuf(q.opts) }; }
+  return origCh('ciudad', level);
+};
+
+
 })();

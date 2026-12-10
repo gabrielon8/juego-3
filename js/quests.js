@@ -37,6 +37,7 @@ const fillPQ = (lines, S) => lines.map(l => l.replace(/\{F\}/g, S.pqF).replace(/
 function talk(n, G) {
   const S = G.S;
   if (n.id == 'inspectora' && (S.sq | 0) >= LEY) { inspectora(n, G); return true; }
+  if (n.id == 'testigo') { testigo(n, G); return true; }
   if (n.id == 'andra2') { G.say(n.name, T().cqAndra); return true; }
   if (n.id == 'alcalde' && S.cq >= 2) { alcalde(n, G); return true; }
   if (n.id == 'guarda') { G.say(n.name, (S.sq | 0) >= LEY ? T().guardaWait : T().guarda); return true; }
@@ -148,9 +149,41 @@ function inspectora(n, G) {
 function alcalde(n, G) {
   const S = G.S;
   if (S.cq == 2) return G.say(n.name, T().cqAlcalde, () => { S.cq = 3; G.refresh(); G.save(); G.sfx(990, .2); G.banner('Misión: Alcalde por un día'); });
-  if (S.cq >= 9) return G.say(n.name, T().cqAlcalde9);
+  if (S.cq >= 9) return elecAlcalde(n, G);
   const c = CONCS[S.cq - 3], t = T().conc[c];
   G.say(n.name, T().cqAlcaldeNext.map(l => l.replace('{conc}', `Ahora toca la concejalía de ${t.name}. Está abierta: ¡ve a comprobar que funciona!`)));
+}
+/* Misión 5 · proceso electoral (cq 9-19): fases con el alcalde + pistas por la ciudad.
+   9 campaña (alcalde) → 10 cartel arrancado (Plaza Vieja) → 11 votación (alcalde) → 12 testigo (duelo) → 13 …(recuento, pendiente) */
+const eFoe = (name, ic, id) => ({ name, icon: PX.makeIcon(ic[0], ic[1]), level: 0, hp: 1, atk: 0, puzzle: CONTENT.elec(id), intro: [T().concPz], done: T().concDoneMsg });
+function elecPay(G, c) { const S = G.S; S.coins += c; G.refresh(); G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130); }
+function elecAlcalde(n, G) {
+  const S = G.S;
+  if (S.cq == 9) return G.say(n.name, T().elecIntro, () => G.fight(eFoe('La campaña electoral', ['poster', '#e8a83a'], 'campana'), 'cuentas', () => {
+    S.cq = 10; elecPay(G, 8); G.recompile(); G.say(n.name, T().elecCampanaWin, () => G.banner('Pista 1: el cartel arrancado'));
+  }));
+  if (S.cq == 10) return G.say(n.name, T().elecPista1);
+  if (S.cq == 11) return G.say(n.name, T().elecVotacionIntro, () => G.fight(eFoe('La votación', ['scroll', '#4a8ae8'], 'votacion'), 'cuentas', () => {
+    S.cq = 12; elecPay(G, 8); G.say(n.name, T().elecVotacionWin, () => G.banner('Testigo: Doña Remedios'));
+  }));
+  if (S.cq == 12) return G.say(n.name, T().elecTestigo);
+  G.say(n.name, T().elecFin1);
+}
+function cartel(G) {
+  const S = G.S;
+  if (S.cq != 10) return G.say('', T().cartelDone);
+  G.say('', T().cartelHello, () => G.fight(eFoe('El cartel roto', ['poster', '#c8502a'], 'pista1'), 'cuentas', () => {
+    S.cq = 11; elecPay(G, 10); G.say('', T().cartelWin, () => G.banner('Pista 1 conseguida: vuelve con el alcalde'));
+  }));
+}
+function testigo(n, G) {
+  const S = G.S;
+  if (S.cq != 12) return G.say(n.name, T().testigoDone);
+  G.say(n.name, T().testigoIntro, () => G.fight({ name: n.name, look: n.look, level: 3, hp: 36, atk: 4 }, 'ciudadDif', won => {
+    if (!won) return G.lost();
+    S.cq = 13; G.refresh(); G.save(); G.sfx(784, .12);
+    G.say(n.name, T().testigoWin, () => G.banner('Pista conseguida: vuelve con el alcalde'));
+  }));
 }
 /* al cruzar una puerta: si le dijo que no a mamá, lo piensa al salir de casa */
 function enter(from, to, G) {
@@ -239,6 +272,7 @@ function act(a, G) {
     return true;
   }
   if (a == 'arbol') { G.say('', T().arbol); return true; }
+  if (a == 'clue:1') { cartel(G); return true; }
   if (a.startsWith('conc:')) { concejalia(a.slice(5), G); return true; }
   if (a == 'piedras') {
     if (S.sq == 4) G.say('', T().sqStones, () => stones(G));
@@ -349,7 +383,11 @@ function goalEnd(S) {
   if (S.xq >= 2 && S.cq == 1) return polisBeaten(S) ? 'Habla con la Inspectora Marta, en la comisaría, para inscribirte.' : `Ve a la comisaría (al sur de la plaza de Concordia) y supera a los 3 agentes (${POLIS.filter(id => S.defeated.includes(id)).length}/3).`;
   if (S.xq >= 2 && S.cq == 2) return 'Ve al ayuntamiento de Concordia y habla con el alcalde Rafael.';
   if (S.xq >= 2 && S.cq >= 3 && S.cq < 9) return `Ve a la concejalía de ${T().conc[CONCS[S.cq - 3]].name}, en el ayuntamiento, y comprueba que funciona.`;
-  if (S.xq >= 2 && S.cq >= 9) return 'Habla con el alcalde Rafael: prepara las pruebas de las elecciones.';
+  if (S.xq >= 2 && S.cq == 9) return 'Habla con el alcalde Rafael: ¡empieza la campaña electoral!';
+  if (S.xq >= 2 && S.cq == 10) return 'Examina el cartel arrancado de la Plaza Vieja (Barrio Viejo, al noroeste de la ciudad).';
+  if (S.xq >= 2 && S.cq == 11) return 'Vuelve con el alcalde Rafael: toca la fase de la votación.';
+  if (S.xq >= 2 && S.cq == 12) return 'Doña Remedios, en la plaza del ayuntamiento, vio algo raro. ¡Gánale en un duelo para que te lo cuente!';
+  if (S.xq >= 2 && S.cq >= 13) return 'Habla con el alcalde Rafael: prepara el recuento de votos.';
   if (S.xq >= 2 && !WORLD.cityOpen(S)) return 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, practica y mejora tu equipo!';
   if (S.xq >= 2) return 'El camino del este se ha abierto: visita la Ciudad de Concordia, a la derecha del pueblo.';
   return null;

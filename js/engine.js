@@ -18,7 +18,7 @@ const compiled = {};
 function needOk(need) {
   if (need[0] == '!') return !needOk(need.slice(1));
   if (need == 'ciudad') return WORLD.cityOpen(S);
-  return !!S && (need.startsWith('town:') ? S.town.includes(need.slice(5)) : need.startsWith('sq:') ? (S.sq | 0) >= +need.slice(3) : ITEMS.has(S, need));
+  return !!S && (need.startsWith('town:') ? S.town.includes(need.slice(5)) : need.startsWith('sq:') ? (S.sq | 0) >= +need.slice(3) : need.startsWith('cq:') ? (S.cq | 0) >= +need.slice(3) : ITEMS.has(S, need));
 }
 function compile(id) {
   if (compiled[id]) return compiled[id];
@@ -37,7 +37,7 @@ function compile(id) {
     for (const o of objs.slice().sort((a, b) => (a.y + a.h) - (b.y + b.h))) PX.OBJ[o.type].draw(x, o.x * TS, o.y * TS, o);
     return c;
   });
-  const signs = {}; for (const o of objs) if (o.type == 'sign') signs[o.x + ',' + o.y] = o.lines;
+  const signs = {}; for (const o of objs) if (o.type == 'sign' && !o.act) signs[o.x + ',' + o.y] = o.lines;
   const counters = new Set(); for (const o of objs) if (o.type == 'counter') for (let i = 0; i < o.w; i++) counters.add((o.x + i) + ',' + o.y);
   const acts = {}; for (const o of objs) if (o.act) for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) acts[(o.x + i) + ',' + (o.y + j)] = o.act;
   const warps = {}; for (const wp of def.warps) warps[wp.x + ',' + wp.y] = wp;
@@ -717,6 +717,7 @@ const CHECKPOINTS = [
   { name: 'Ciudad · comisaría (Alcalde por un día)', desc: 'En la Ciudad de Concordia, ya avisado de las elecciones: ve a la comisaría y supera a los 3 agentes.', map: 'ciudad', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 1, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Ciudad · al ayuntamiento', desc: 'Inscrito en la comisaría: delante del ayuntamiento, a hablar con el alcalde.', map: 'ciudad', x: 22, y: 9, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 2, coins: 80, xp: 110, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Ciudad · concejalías (en orden)', desc: 'Dentro del ayuntamiento, con el alcalde ya hablado: la 1.ª concejalía (Servicios Sociales) está abierta; al acabar se abre la siguiente.', map: 'ayto', x: 8, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 3, coins: 80, xp: 110, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · proceso electoral', desc: 'Con las 6 concejalías revisadas: habla con el alcalde para empezar la campaña, la votación y las pistas del gruñón.', map: 'ayto', x: 8, y: 6, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 9, coins: 120, xp: 110, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · entrada de la cueva', desc: 'Junto a las rocas de la guarida, con las misiones 1 a 3 hechas: lee la placa.', map: 'bosque', x: 10, y: 2, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
   { name: 'Leyenda · pista 2 (zorro)', desc: 'En el bosque, junto a la hierba alta: sale seguro el Zorro Pergamino. Código 4827.', map: 'bosque', x: 9, y: 27, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 2, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · pista 3 (Abuelo)', desc: 'En el pueblo, delante del Abuelo Tomás (duelo de repaso). Código 4827.', map: 'pueblo', x: 10, y: 8, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 3, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },

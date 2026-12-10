@@ -65,6 +65,7 @@ const LOOK = {
   poli2: { hair: '#7a3a1a', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230', skin: '#f6d0b0' },
   poli3: { hair: '#c0702a', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230' },
   guia: { hair: '#2a2230', cap: '#3a7ad8', shirt: '#f0b43a', pants: '#2a3448', skin: '#e8b088' },
+  testigo: { hair: '#8a8a98', shirt: '#7a5ab0', pants: '#4a3a5a', skin: '#e8b088', glasses: true },
   obrero: { hair: '#4a3020', cap: '#f0c040', shirt: '#e8782a', pants: '#3a4a8a', shoes: '#5a3418' }
 };
 
@@ -174,6 +175,7 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .decor('oldA', 2, 6, 4, 3, 1).decor('oldB', 7, 6, 5, 3, 2).decor('oldB', 2, 10, 4, 3, 2).decor('oldA', 7, 10, 5, 3, 1)
   .obj('monument', 9, 15).obj('lamp', 7, 14).obj('lamp', 12, 14).obj('lamp', 1, 9).obj('lamp', 13, 12)
   .obj('tree', 4, 2).obj('tree', 12, 2).obj('bush', 8, 4).obj('bush', 13, 5).obj('bush', 1, 12)
+  .obj('sign', 11, 16, { need: 'cq:10', act: 'clue:1', lines: ['Un cartel de campaña arrancado.'] })
   .sign(13, 10, ['BARRIO VIEJO', 'Es un barrio antiguo: se construyó hace mucho tiempo.', 'Tiene calles estrechas, casas bajas y monumentos.'])
   /* Plaza del Ayuntamiento */
   .building('town', 18, 2, 10, 6, 4, 'ayto', 7, 9)
@@ -201,6 +203,7 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .sign(21, 31, ['CARRETERA A OTRAS CIUDADES', 'Cerrada por obras. Todavía no se puede pasar.'])
   /* vecinos */
   .npc('guia', 'Guía Lía', 3, 17, LOOK.guia, ['¡Bienvenido a Concordia, {nombre}! Es una ciudad grande, no un pueblo como el tuyo.', 'Al noroeste está el Barrio Viejo, al este el Barrio Nuevo y en el centro, el Ayuntamiento.', 'La estación y el palacio, al sur, están cerrados por ahora.'], { dir: 'down' })
+  .npc('testigo', 'Doña Remedios', 21, 14, LOOK.testigo, ['…'], { dir: 'right', show: S => S && S.cq >= 12 && S.cq <= 13 })
   .npc('policia', 'Policía Gonzalo', 24, 17, LOOK.policia, ['En el paso de cebra, ¡mira siempre a ambos lados!', 'Y si hay semáforo, espera a que se ponga verde para peatones.'], { dir: 'left' })
   .npc('vieja', 'Doña Remedios', 9, 9, LOOK.pilar, ['Yo vivo en el Barrio Viejo desde niña. Aquí las calles son estrechas y las casas, antiguas.', 'En el Barrio Nuevo todo es más grande y más moderno.'], { wander: 1 })
   .npc('nueva', 'Sofía', 36, 10, LOOK.nina1, ['Yo vivo en un bloque de pisos del Barrio Nuevo. ¡Desde mi ventana veo todo el bulevar!', 'Aquí las calles son anchas y hay mucho espacio para pasear.'], { wander: 2 })
@@ -529,7 +532,20 @@ const STORY = {
   cqAndra: ['¡{nombre}! ¡Tú por aquí! Me he inscrito antes que tú, ¿eh?', 'Yo también quiero ayudar a que las elecciones salgan bien… ¡y ser la más sabia de Saberia!', 'Pero no te preocupes: somos amigos. ¡Que gane el mejor… o la mejor!'],
   cqAlcalde: ['¡Ah, {nombre}! La Inspectora Marta me ha hablado de ti. ¡Bienvenido al ayuntamiento!', 'Dentro de poco los vecinos de Concordia votarán y elegirán a quienes les gobernarán durante cuatro años.', 'Pero alguien anda enredando para que las elecciones salgan mal. Todavía no sé quién es… ¡pero lo descubriremos!', 'Antes de nada, quiero comprobar que cada concejalía funciona bien: Servicios Sociales, Sanidad, Educación, Movilidad, Urbanismo y Limpieza.', 'Las concejalías están reunidas, gestionando asuntos urgentes, y se abrirán de una en una.', 'La primera, Servicios Sociales, ya está abierta: ve a comprobarla. Cuando termines, se abrirá la siguiente.'],
   cqAlcaldeNext: ['{conc}', 'Las demás siguen reunidas, gestionando asuntos urgentes. Se abrirán de una en una, a medida que compruebes que la anterior funciona.'],
-  cqAlcalde9: ['¡Las seis concejalías funcionan perfectamente, {nombre}! Gracias a ti, Concordia está lista.', 'Ahora toca lo más importante: las elecciones. Voy a preparar las pruebas del proceso electoral: campaña, votación, recuento y formación de gobierno.', 'Vuelve a verme pronto. Y mientras, ¡fíjate bien en quién anda por la ciudad quejándose de todo…!'],
+  elecIntro: ['¡Ahí estás, {nombre}! Gracias a ti las concejalías funcionan.', 'Ahora toca lo más importante: las elecciones. Un proceso electoral tiene cuatro fases: la campaña, la votación, el recuento y la formación del gobierno.', 'Y alguien está enredando para que salgan mal… Iremos fase a fase y buscaremos pistas por el camino.', 'Empezamos por la campaña: ayúdame a preparar los carteles de los candidatos.'],
+  elecCampanaWin: ['¡Carteles listos! Las mejores campañas explican bien sus propuestas y no tienen faltas.', 'Pero acaban de avisarme: ¡un cartel ha aparecido arrancado en la Plaza Vieja, en el Barrio Viejo! Ve a examinarlo, a ver si hay alguna pista.'],
+  elecPista1: ['Un cartel de campaña ha aparecido arrancado en la Plaza Vieja, en el Barrio Viejo.', '¡Ve a examinarlo! Puede que quien lo arrancó haya dejado alguna pista.'],
+  cartelHello: ['Es un cartel de campaña roto en mil pedazos. Hay huellas y trocitos por el suelo.', 'Vamos a investigar paso a paso.'],
+  cartelWin: ['Has recompuesto el cartel. Detrás hay una nota pegada, con letra pequeña y apretada:', '«VOTAR NO SIRVE PARA NADA. NADIE ME ESCUCHA.»', 'Quien la escribió se siente ignorado… ¡y le gusta mucho quejarse! Cuéntaselo al alcalde.'],
+  cartelDone: ['El cartel roto sigue aquí. La nota decía: «Votar no sirve para nada. Nadie me escucha.»'],
+  cartelMsg: ['He encontrado una nota detrás de un cartel roto: «Votar no sirve para nada». Ven, que seguimos con la votación.'],
+  elecVotacionIntro: ['¡Buen trabajo, {nombre}! «Votar no sirve para nada»… ¡qué cosas! Pues vamos a demostrar que sí sirve.', 'Segunda fase: la votación. Ayúdame a montar la mesa electoral y a dejar claras las normas.'],
+  elecVotacionWin: ['¡Mesa lista! Cada persona se identifica, elige su papeleta en la cabina, la mete en un sobre y el sobre en la urna.', 'Y el voto es secreto: nadie tiene por qué saber a quién votas.', 'Una vecina de la plaza, Doña Remedios, dice que vio algo raro esta mañana. Pero solo se lo cuenta a quien demuestre que es muy sabio… ¡Ve a hablar con ella!'],
+  elecTestigo: ['Doña Remedios, en la plaza, vio algo raro. Solo habla con quien le gane en un duelo de sabiduría.'],
+  testigoIntro: ['¡Ah, eres el ayudante del alcalde! Vi algo esta mañana, sí… pero no se lo cuento a cualquiera.', 'Antes tienes que demostrarme que sabes mucho. ¡Un duelo de sabiduría, jovencito! Y no te lo pondré fácil.'],
+  testigoWin: ['¡Vaya, qué listo eres! Está bien, te lo cuento.', 'Vi a un hombre refunfuñando junto a las urnas. Llevaba una bolsa llena de papeletas y decía: «¡Total, para qué votar!».', 'Se marchó hacia el Barrio Viejo con la gorra calada… y sus zapatos hacían «clic, clic» al andar.', '¡Cuéntaselo al alcalde!'],
+  testigoDone: ['Ya te lo he contado todo, {nombre}. ¡Ve con el alcalde!'],
+  elecFin1: ['¡Con el testimonio de Doña Remedios ya sabemos algo del saboteador!', 'Prepararé el recuento de votos. Vuelve a verme pronto, {nombre}.'],
   concClosed: ['Está cerrada: los concejales están reunidos, gestionando asuntos urgentes.', 'Vuelve más tarde. El alcalde te avisará cuando se abra.'],
   concDone: ['Ya has comprobado que esta concejalía funciona. ¡Gracias por tu ayuda!'],
   concNo: ['La puerta está cerrada y no se oye nada. Habla primero con el alcalde Rafael.'],
