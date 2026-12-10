@@ -190,7 +190,7 @@ const ARTE = [
 ];
 
 /* ---------- el tema 'repaso' de los duelos ---------- */
-const FUENTES = [['len', LEN, 3], ['mat', MAT, 3], ['nat', NAT, 2], ['soc', SOC, 2], ['ing', ING, 2], ['sil', null, 1]]; // el último: sílabas (capítulo 1 del juego)
+const FUENTES = [['len', LEN, 3], ['mat', MAT, 3], ['nat', NAT, 2], ['soc', SOC, 2], ['ing', ING, 2]]; // las 5 asignaturas principales
 const orig = CONTENT.challenge;
 let asked = 0, arte = 0;
 function repasoQ(level) {
@@ -201,7 +201,6 @@ function repasoQ(level) {
   }
   const tot = FUENTES.reduce((s, f) => s + f[2], 0); let r = Math.random() * tot, f = FUENTES[0];
   for (const x of FUENTES) { if ((r -= x[2]) < 0) { f = x; break; } }
-  if (!f[1]) return orig('silabas', Math.max(2, level || 2));
   const e = pick(f[1]), q = typeof e == 'function' ? e() : e;
   return { ...q, opts: shuf(q.opts) };
 }

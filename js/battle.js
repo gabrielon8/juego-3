@@ -185,7 +185,7 @@ function start(o) {
   $('bOpts').hidden = true; $('bBag').hidden = true; $('bMsg').textContent = ''; $('bMsg').classList.remove('more');
   if (o.foe.intro) { const L = o.foe.intro, nx = i => i < L.length ? msg(L[i], () => nx(i + 1)) : ask(); setTimeout(() => nx(0), 700); return; }
   setTimeout(() => msg(o.foe.wild ? `¡Un ${o.foe.name} salvaje salta de la hierba!` : o.foe.practice ? `¡Duelo de práctica con ${o.foe.name}!` : `¡${o.foe.name} te reta a un duelo de sabiduría!`,
-    () => msg(o.foe.practice ? 'Elige la respuesta tocándola (o con los números 1-4). ¡Adelante!' : o.foe.wild ? 'Los Silabones rompen las palabras. ¡Demuestra que sabes separarlas bien!' : '¡Responde bien para lanzar Golpes de Sabiduría!', ask)), 700);
+    () => msg(o.foe.practice ? 'Elige la respuesta tocándola (o con los números 1-4). ¡Adelante!' : o.foe.wild ? 'Los Saberones te ponen a prueba con todo lo aprendido. ¡Demuestra lo que sabes!' : '¡Responde bien para lanzar Golpes de Sabiduría!', ask)), 700);
 }
 function a() {
   if (!st) return;

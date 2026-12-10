@@ -14,7 +14,7 @@ function map(id, name, w, h, fill, opt = {}) {
   m.obj = (type, x, y, extra = {}) => { m.objs.push({ type, x, y, ...extra }); return m; };
   m.sign = (x, y, lines) => m.obj('sign', x, y, { lines });
   m.npc = (id, name, x, y, look, lines, extra = {}) => { m.npcs.push({ id, name, x, y, look, lines, dir: extra.dir || 'down', wander: extra.wander || 0, show: extra.show }); return m; };
-  m.trainer = (id, name, x, y, look, dir, range, o) => { m.npcs.push({ id, name, x, y, look, dir, wander: 0, lines: o.after, trainer: { range, topic: 'silabas', ...o } }); return m; };
+  m.trainer = (id, name, x, y, look, dir, range, o) => { m.npcs.push({ id, name, x, y, look, dir, wander: 0, lines: o.after, trainer: { range, topic: 'repaso', ...o } }); return m; };
   m.warp = (x, y, to, tx, ty, dir = 'down') => { m.warps.push({ x, y, to, tx, ty, dir }); return m; };
   m.building = (kind, x, y, w2, h2, door, to, tx, ty, num) => { m.obj('building', x, y, { kind, w: w2, h: h2, door, num }); return m.warp(x + door, y + h2 - 1, to, tx, ty, 'up'); };
   m.decor = (kind, x, y, w2, h2, door, extra = {}) => m.obj('building', x, y, { kind, w: w2, h: h2, door, ...extra }); // edificio que no se puede abrir
@@ -99,11 +99,11 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .npc('lola', 'Lola', 22, 17, LOOK.lola, ['¡Vuelve cuando quieras!'], { show: S => S && S.town.includes('mercado') })
   .trainer('leo', 'Aprendiz Leo', 16, 2, LOOK.nino1, 'left', 3, {
     level: 1, hp: 26, atk: 4,
-    intro: ['¡Alto ahí! Nadie sale del pueblo sin demostrar lo que sabe.', '¡Te reto a un duelo de sílabas!'],
-    win: ['¡Vaya! Sabes contar sílabas mejor que yo.', 'Puedes pasar. El Bosque de las Sílabas está al norte.'],
-    after: ['Dicen que en la hierba alta se esconden los Silabones…', '¡Practica con ellos para hacerte más sabio!'] })
+    intro: ['¡Alto ahí! Nadie sale del pueblo sin demostrar lo que sabe.', '¡Te reto a un duelo de sabiduría con todo lo que hemos aprendido este trimestre!'],
+    win: ['¡Vaya! Sabes más de lo que parece.', 'Puedes pasar. El Bosque del Saber está al norte.'],
+    after: ['Dicen que en la hierba alta se esconden los Saberones…', '¡Practica con ellos para hacerte más sabio!'] })
   .npc('vecina', 'Marta', 11, 5, LOOK.vecina, ['¡Buenos días! Hoy hace un día perfecto para aprender algo nuevo.'], { wander: 2 })
-  .npc('abuelo', 'Abuelo Tomás', 10, 9, LOOK.abuelo, ['Cuando yo iba al colegio, separábamos las sílabas dando palmadas.', 'Ma-ri-po-sa. ¡Cuatro palmadas! ¿Lo ves?'])
+  .npc('abuelo', 'Abuelo Tomás', 10, 9, LOOK.abuelo, ['Cuando yo iba al colegio, aprendíamos de todo un poco: letras, cuentas, plantas, mapas…', 'Lo importante es repasar un poquito cada día. ¡Así no se olvida nada!'])
   .npc('nina', 'Sara', 18, 12, LOOK.nina1, ['La biblioteca está a la derecha, con el tejado verde.', '¡La bibliotecaria sabe muchísimas cosas!'], { wander: 2 });
 for (const x of [17, 18, 19, 20, 21, 22, 23, 24, 25, 26]) M.pueblo.obj('fence', x, 9);
 M.pueblo.warp(14, 0, 'bosque', 10, 34, 'up').warp(15, 0, 'bosque', 11, 34, 'up')
@@ -123,7 +123,7 @@ M.casa36 = abaco(36, ['andra', 'Andra', 5, 4, LOOK.andra, ['…'], { show: S => 
 M.casa52 = abaco(52, ['fermin', 'Don Fermín', 5, 4, LOOK.fermin, ['¿Andra? Sí, la conozco: siempre va con un libro debajo del brazo.', 'Pero aquí no vive, no. Busca bien en el recado del Decano.']]);
 
 /* ---------- BOSQUE DE LAS SÍLABAS ---------- */
-M.bosque = map('bosque', 'Bosque de las Sílabas', 24, 36, '.', { enc: { rate: .12 } })
+M.bosque = map('bosque', 'Bosque del Saber', 24, 36, '.', { enc: { rate: .12 } })
   .rect(':', 10, 28, 2, 8).rect(':', 10, 28, 8, 2).rect(':', 16, 16, 2, 14)
   .rect(':', 6, 14, 12, 2).rect(':', 6, 4, 2, 12).rect(':', 6, 4, 6, 2).rect(':', 10, 0, 2, 6)
   .rect('~', 2, 20, 20, 2).rect('=', 16, 20, 2, 2)
@@ -134,24 +134,24 @@ M.bosque = map('bosque', 'Bosque de las Sílabas', 24, 36, '.', { enc: { rate: .
   .obj('tree', 14, 2).obj('tree', 18, 6).obj('tree', 2, 16).obj('tree', 10, 17).obj('tree', 19, 24).obj('tree', 13, 31).obj('tree', 17, 32)
   .obj('rock', 10, 1, { act: 'cueva' }).obj('rock', 11, 1, { act: 'cueva' })
   .obj('runestone', 17, 3, { need: 'sq:4', act: 'piedras' }).obj('runestone', 19, 3, { need: 'sq:4', act: 'piedras' }).obj('runestone', 18, 5, { need: 'sq:4', act: 'piedras' }).obj('rock', 13, 6).obj('rock', 20, 12).obj('bush', 5, 33).obj('bush', 19, 28)
-  .sign(12, 33, ['BOSQUE DE LAS SÍLABAS', '¡Cuidado con la hierba alta!'])
-  .sign(12, 3, ['GUARIDA DEL TROL TROCAPALABRAS', '¡Peligro! Solo para quien domine las sílabas.'])
+  .sign(12, 33, ['BOSQUE DEL SABER', '¡Cuidado con la hierba alta!'])
+  .sign(12, 3, ['GUARIDA DEL TROL TROCAPALABRAS', '¡Peligro! Solo para quien domine todo lo aprendido.'])
   .trainer('clara', 'Estudiante Clara', 18, 25, LOOK.nina1, 'left', 2, {
     level: 2, hp: 30, atk: 4,
     intro: ['¡Eh, tú! Este puente lo vigilo yo.', 'Si quieres cruzar, tendrás que ganarme.'],
-    win: ['¡Qué rapidez! Me has dejado sin palabras… ¡y sin sílabas!'],
+    win: ['¡Qué rapidez! Me has dejado sin palabras…'],
     after: ['Al otro lado del río los retos son más difíciles. ¡Ánimo!'] })
   .trainer('bruno', 'Erudito Bruno', 12, 13, LOOK.nino2, 'down', 2, {
     level: 2, hp: 36, atk: 5,
-    intro: ['Llevo años estudiando las palabras largas.', '¿Sabrás separarlas tan bien como yo?'],
-    win: ['Increíble… Hasta «bi-blio-te-ca» la separas sin dudar.'],
+    intro: ['Llevo años estudiando de todo: lengua, mates, naturales, sociales e inglés.', '¿Sabrás tanto como yo?'],
+    win: ['Increíble… No se te escapa ni una.'],
     after: ['Sigue hacia el norte. La Sabia Elvira te espera.'] })
   .trainer('elvira', 'Sabia Elvira', 8, 11, LOOK.vecina, 'left', 2, {
     level: 3, hp: 42, atk: 5,
     intro: ['Soy la última prueba antes de la guarida del Trol.', 'Muéstrame toda tu sabiduría.'],
     win: ['Lo has conseguido. Eres digno de enfrentarte al Trol Trocapalabras.', 'Cuando la guarida se abra, estarás preparado.'],
     after: ['La sabiduría no se gana en un día: se gana paso a paso.'] })
-  .npc('explora', 'Exploradora Nuria', 18, 23, LOOK.explora, ['Llevo días estudiando a los Silabones.', 'Rompen las palabras en trozos… ¡pero mal!'])
+  .npc('explora', 'Exploradora Nuria', 18, 23, LOOK.explora, ['Llevo días estudiando a los Saberones.', 'Te ponen a prueba con preguntas de todas las asignaturas. ¡Cuidado!'])
   .npc('nino2', 'Hugo', 12, 16, LOOK.nino2, ['Me he perdido… ¿El pueblo estaba al sur?'], { wander: 1 })
   .npc('decano', 'Decano Augusto', 13, 30, LOOK.decano, ['Sigue el camino al norte y cruza el puente. Los grandes sabios te esperan.'], { dir: 'up' })
   .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando estés preparado, volverás a por él.']);
@@ -256,8 +256,8 @@ M.colegio = room('colegio', 'Colegio Abecedario', 14, 11, 'w')
   .obj('board', 5, 1, { w: 4 }).obj('winIn', 2, 1).obj('winIn', 10, 1).obj('shelf', 12, 1)
   .obj('table', 6, 3, { w: 2, items: true }).obj('plant', 1, 3).obj('plant', 12, 3)
   .npc('profe', 'Profe Luna', 9, 3, LOOK.profe, ['Recuerda: la sabiduría se gana paso a paso.', 'Si te atascas, vuelve a hablar conmigo o mira el menú.'])
-  .npc('alu1', 'Irene', 5, 6, LOOK.nina1, ['¿Sabías que «sol» tiene una sola sílaba? Es monosílaba.'], { dir: 'up' })
-  .npc('alu2', 'Pablo', 10, 8, LOOK.nino1, ['Yo quiero ser el mejor separando sílabas de toda la clase.'], { dir: 'up' })
+  .npc('alu1', 'Irene', 5, 6, LOOK.nina1, ['¿Sabías que dividir es repartir en partes iguales? ¡Estoy repasando mates!'], { dir: 'up' })
+  .npc('alu2', 'Pablo', 10, 8, LOOK.nino1, ['Yo quiero ser el que más sabe de toda la clase. ¡Estoy repasando todo el trimestre!'], { dir: 'up' })
   .warp(6, 9, 'pueblo', 7, 15, 'down');
 for (const [x, y] of [[3, 5], [5, 5], [8, 5], [10, 5], [3, 7], [5, 7], [8, 7], [10, 7]]) M.colegio.obj('desk', x, y);
 
@@ -300,7 +300,7 @@ const STORY = {
     '¡{nombre}! Te estaba esperando. Antes de salir de viaje, tienes que aprender cómo funciona el mundo de Saberia.',
     'MOVERTE: usa la cruceta (o las flechas del teclado). Si mantienes pulsado B, correrás.',
     'HABLAR: ponte delante de una persona o de un cartel y pulsa A.',
-    'LA HIERBA ALTA: ahí se esconden los Silabones, criaturas que rompen las palabras. Si caminas por ella, ¡pueden saltar sobre ti!',
+    'LA HIERBA ALTA: ahí se esconden los Saberones, criaturas que te ponen a prueba con preguntas de todas las asignaturas. Si caminas por ella, ¡pueden saltar sobre ti!',
     'LOS DUELOS: en cada turno te haré una pregunta. Si aciertas, lanzas un Golpe de Sabiduría. Si fallas, el rival te quita energía.',
     'Lo mejor es practicar. ¡Te reto a un duelo de prueba! Tranquilo: en este no pierdes energía.'
   ],
@@ -317,14 +317,14 @@ const STORY = {
   mqGive: [
     'Y ahora, tu primera misión de verdad.',
     'Para recorrer el Reino de Saberia necesitarás un MAPAMUNDI: el mapa de toda la región.',
-    'El Decano de la Universidad tiene uno. Hoy está de visita en el Bosque de las Sílabas, junto al camino.',
+    'El Decano de la Universidad tiene uno. Hoy está de visita en el Bosque del Saber, junto al camino.',
     'Sal del pueblo por el norte. ¡El aprendiz Leo te espera en la salida! Y luego busca al Decano.'
   ],
   mqDecano: [
     '¡Hola! Soy el Decano Augusto, de la Universidad de Saberia.',
     '¿Te envía la Profe Luna? ¿Buscas un Mapamundi? Tengo uno aquí mismo.',
     'Te lo daré encantado… si antes me haces un favor.',
-    'Mi hija Andra vive en el Pueblo Abecedario y tengo que darle un recado muy importante. Pero hoy no puedo moverme de aquí: estoy estudiando a los Silabones.',
+    'Mi hija Andra vive en el Pueblo Abecedario y tengo que darle un recado muy importante. Pero hoy no puedo moverme de aquí: estoy estudiando a los Saberones.',
     'Toma, llévaselo tú. Lo escribí en clave, por si se perdía: el número de su casa está escondido en unas cuentas.',
     'Ábrelo y resuelve las sumas y restas. Puedes hacerlo desde la mochila (Menú → Mochila → Leer) o hablando otra vez conmigo.'
   ],
@@ -544,18 +544,6 @@ const PLAYERS = [
    Una entrada = lo que dice el personaje. Se elige según lo que estés haciendo. */
 const TIPS = {
   intro: ['¿Sabes una cosa? Te cuento un truco:', 'Mi profe siempre decía esto:', 'Escucha, que esto te vendrá bien:', '¡Ah! Una cosa que aprendí en el cole:'],
-  silabas: [
-    ['Una sílaba es cada golpe de voz al decir una palabra.', 'Da palmadas: «ca-sa» son dos palmadas, así que tiene dos sílabas.'],
-    ['Truco: pon la mano debajo de la barbilla y di la palabra despacio.', 'Cada vez que la barbilla baja, es una sílaba. «Pe-lo-ta»: ¡tres!'],
-    ['Según sus sílabas, las palabras pueden ser:', 'monosílabas, con una (sol, pan); bisílabas, con dos (me-sa);', 'trisílabas, con tres (pe-lo-ta); y polisílabas, con cuatro o más (ma-ri-po-sa).'],
-    ['¿Te lías con los nombres? Fíjate en el principio:', '«mono» es uno, «bi» es dos, «tri» es tres y «poli» quiere decir muchos.'],
-    ['En cada sílaba hay siempre, por lo menos, una vocal.', '¡Sin vocal no hay sílaba! Cuenta las vocales separadas y tendrás una pista.'],
-    ['Las letras ch, ll y rr nunca se separan: van juntas en la misma sílaba.', 'Mira: co-che, ca-lle, pe-rro.'],
-    ['Si una consonante está entre dos vocales, se va con la vocal de detrás.', 'Por eso es «pa-to» y «lu-na», y no «pat-o».'],
-    ['Las parejas pl, pr, bl, br, cl, cr, fl, fr, gl, gr, tr y dr van siempre juntas.', 'Por ejemplo: pla-to, li-bro, ca-bra, glo-bo.'],
-    ['Si hay dos consonantes entre vocales (y no son pareja), se separan.', 'Así: al-to, can-ta, ár-bol.'],
-    ['Cuando una palabra no cabe al final de la línea, se corta por sus sílabas con un guion.', '«Mari-» en una línea y «posa» en la siguiente. ¡Nunca partas una sílaba!']
-  ],
   ciudad: [
     ['Una localidad es una división del territorio donde vive una población con identidad propia.', 'Hay dos tipos: las ciudades, que son grandes, y los pueblos, que son pequeños.'],
     ['Un municipio está formado por una o varias localidades, y se gobierna desde un ayuntamiento.'],

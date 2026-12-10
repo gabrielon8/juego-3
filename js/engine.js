@@ -271,10 +271,10 @@ function talk(n) {
   if (!n.trainer && n.id != 'tom' && Math.random() < .4) return say(n.name, tip());
   say(n.name, n.lines);
 }
-/* teoría útil para lo que estás haciendo: cuentas con el recado, sílabas el resto del capítulo 1 */
+/* teoría útil para lo que estás haciendo: cuentas con el recado; el resto del capítulo 1, repaso de todas las asignaturas */
 let tipLast = {};
 function tip() {
-  const X = WORLD.TIPS; let topic = MAP && (MAP.def.id == 'ciudad' || MAP.def.id == 'ayto') ? 'ciudad' : S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : S.xq >= 2 && (S.sq | 0) < 6 ? 'repaso' : 'silabas';
+  const X = WORLD.TIPS; let topic = MAP && (MAP.def.id == 'ciudad' || MAP.def.id == 'ayto') ? 'ciudad' : S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : 'repaso';
   /* en la ciudad la teoría se reparte entre las 5 asignaturas de la unidad */
   if (topic == 'ciudad') topic += ['', 'Lengua', 'Mates', 'Ingles', 'Nat'][Math.random() * 5 | 0];
   const L = X[topic];
@@ -311,7 +311,7 @@ function phoneMsg(id, from, text) {
 /* ---------- tutorial con la Profe Luna ---------- */
 function tutorial(n) {
   const T = WORLD.STORY;
-  say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 23, atk: 0, practice: true }, 'silabas', () =>
+  say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 23, atk: 0, practice: true }, 'repaso', () =>
     say(n.name, T.tutorial2, () => { S.tut = 1; S.coins += 10; save(); blip(990, .2); QUESTS.talk(n, API); }))); // y da la misión del Mapamundi
 }
 function goal() {
@@ -319,7 +319,7 @@ function goal() {
   if (!S.mq) return 'Vuelve al colegio: la Profe Luna tiene una misión para ti.';
   if (!beaten('leo')) return 'Sal del pueblo por el norte y supera al aprendiz Leo.';
   const q = QUESTS.goal(S); if (q) return q;
-  const order = [['clara', 'Cruza el puente del Bosque de las Sílabas.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
+  const order = [['clara', 'Cruza el puente del Bosque del Saber.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
   for (const [id, t] of order) if (!beaten(id)) return t;
   return QUESTS.goalEnd(S) || 'La guarida del Trol se abrirá muy pronto…';
 }
@@ -361,7 +361,7 @@ const MCOL = ['#8ac85a', '#e8a040', '#6aa8e8', '#d87ad0', '#e86a6a'];
 function encounter() {
   if (QUESTS.wildSpecial(S, MAP.def.id)) return QUESTS.animal(API); // pista 2 de la leyenda: sale el Zorro Pergamino
   const lv = 1 + (Math.random() < .35 ? 1 : 0);
-  fight({ name: 'Silabón', level: lv, hp: 19 + lv * 4, atk: 2 + lv, wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'silabas', won => { if (!won) lost(); });
+  fight({ name: 'Saberón', level: lv, hp: 19 + lv * 4, atk: 2 + lv, wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'repaso', won => { if (!won) lost(); });
 }
 function lost() {
   say('', WORLD.STORY.lose, () => warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }, () => { S.hp = BATTLE.maxHp(S); save(); say('Mamá', WORLD.STORY.home); }));

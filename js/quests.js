@@ -334,7 +334,7 @@ function goalEnd(S) {
 /* objetivo para el menú (null = lo decide el motor) */
 function goal(S) {
   return [null,
-    'Busca al Decano de la Universidad en el Bosque de las Sílabas, junto al camino.',
+    'Busca al Decano de la Universidad en el Bosque del Saber, junto al camino.',
     'Abre el recado del Decano (Menú → Mochila → Leer) y resuelve las cuentas.',
     `Lleva el recado a Andra: casa n.º ${ANDRA_HOUSE}, en la Calle del Ábaco (sur del pueblo).`,
     'Vuelve con el Decano, en el bosque, para recoger el Mapamundi.'][S.mq] || null;

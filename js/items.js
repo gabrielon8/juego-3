@@ -50,7 +50,7 @@ const LIST = [
     desc: 'Plumo aprende leyéndolo contigo. Le da 35 puntos de crecimiento.' },
   /* ropa (Mercadillo): cambia el aspecto, se pone en el Armario */
   { id: 'gorraAzul', cat: 'ropa', slot: 'cap', val: '#3f7ad8', name: 'Gorra azul', price: 40, perm: true, icon: ['cap', '#3f7ad8'], desc: 'Para los días de sol.' },
-  { id: 'gorraVerde', cat: 'ropa', slot: 'cap', val: '#2fa860', name: 'Gorra verde', price: 40, perm: true, icon: ['cap', '#2fa860'], desc: 'Del color del Bosque de las Sílabas.' },
+  { id: 'gorraVerde', cat: 'ropa', slot: 'cap', val: '#2fa860', name: 'Gorra verde', price: 40, perm: true, icon: ['cap', '#2fa860'], desc: 'Del color del Bosque del Saber.' },
   { id: 'birrete', cat: 'ropa', slot: 'cap', val: '#2a2230', name: 'Birrete de graduado', price: 150, perm: true, icon: ['cap', '#2a2230'], desc: 'El gorro de los sabios de la Universidad.' },
   { id: 'camMorada', cat: 'ropa', slot: 'shirt', val: '#8a5ad0', name: 'Camiseta morada', price: 50, perm: true, icon: ['shirt', '#8a5ad0'], desc: 'Morada como las tapas del diccionario.' },
   { id: 'camRoja', cat: 'ropa', slot: 'shirt', val: '#e03c3c', name: 'Camiseta roja', price: 50, perm: true, icon: ['shirt', '#e03c3c'], desc: 'Para que te vean de lejos.' },
