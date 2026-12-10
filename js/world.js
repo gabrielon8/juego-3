@@ -17,6 +17,8 @@ function map(id, name, w, h, fill, opt = {}) {
   m.trainer = (id, name, x, y, look, dir, range, o) => { m.npcs.push({ id, name, x, y, look, dir, wander: 0, lines: o.after, trainer: { range, topic: 'silabas', ...o } }); return m; };
   m.warp = (x, y, to, tx, ty, dir = 'down') => { m.warps.push({ x, y, to, tx, ty, dir }); return m; };
   m.building = (kind, x, y, w2, h2, door, to, tx, ty, num) => { m.obj('building', x, y, { kind, w: w2, h: h2, door, num }); return m.warp(x + door, y + h2 - 1, to, tx, ty, 'up'); };
+  m.decor = (kind, x, y, w2, h2, door, extra = {}) => m.obj('building', x, y, { kind, w: w2, h: h2, door, ...extra }); // edificio que no se puede abrir
+  m.gap = (x, y) => { m.objs = m.objs.filter(o => !(o.type == 'tree' && o.x == x && o.y == y)); return m; }; // abre un hueco en el borde de árboles
   m.lock = key => { m.warps[m.warps.length - 1].lock = key; return m; }; // puerta cerrada según la historia (engine/quests)
   m.border = (top = [], bottom = []) => {
     for (let x = 0; x < w; x += 2) { if (!top.includes(x)) m.obj('tree', x, 0); if (!bottom.includes(x)) m.obj('tree', x, h - 2); }
@@ -51,7 +53,12 @@ const LOOK = {
   mateo: { hair: '#2a1a14', cap: '#3f7ad8', shirt: '#e03c3c', pants: '#3a3a48', skin: '#c88a5a' },
   fermin: { hair: '#e8e8ec', shirt: '#6a8a5a', pants: '#4a4a52', glasses: true },
   alcaldesa: { hair: '#3a2a20', shirt: '#c0392b', pants: '#2a2a3a', skin: '#e8b088', glasses: true },
-  lola: { hair: '#f0c040', cap: '#e85a8a', shirt: '#4ab0c0', pants: '#5a4a7a' }
+  lola: { hair: '#f0c040', cap: '#e85a8a', shirt: '#4ab0c0', pants: '#5a4a7a' },
+  guarda: { hair: '#6a4a2a', cap: '#3a7a3a', shirt: '#4a8a4a', pants: '#5a4a30', shoes: '#3a2a1a' },
+  policia: { hair: '#2a2230', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230' },
+  alcalde: { hair: '#c8c8d0', shirt: '#2a2a3a', pants: '#2a2a3a', shoes: '#1a1a22', glasses: true },
+  guia: { hair: '#2a2230', cap: '#3a7ad8', shirt: '#f0b43a', pants: '#2a3448', skin: '#e8b088' },
+  obrero: { hair: '#4a3020', cap: '#f0c040', shirt: '#e8782a', pants: '#3a4a8a', shoes: '#5a3418' }
 };
 
 const M = {};
@@ -61,7 +68,7 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .rect(':', 14, 0, 2, 26).rect(':', 3, 7, 24, 2).rect(':', 3, 15, 24, 2).rect(':', 3, 26, 24, 2)
   .rect('s', 3, 17, 8, 5).rect('~', 4, 18, 6, 3)
   .rect('*', 11, 18, 2, 2).rect('*', 20, 20, 3, 1).rect('*', 8, 4, 2, 1).rect('*', 17, 3, 3, 1)
-  .border([14])
+  .border([14]).gap(28, 14).gap(28, 16).rect(':', 27, 15, 3, 2)
   .building('house', 3, 3, 5, 4, 2, 'casa', 4, 6)
   .building('library', 21, 3, 6, 4, 3, 'biblioteca', 5, 7)
   .building('school', 3, 10, 9, 5, 4, 'colegio', 6, 8)
@@ -80,6 +87,10 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   /* obras del pueblo: aparecen cuando se pagan (need 'town:…') */
   .obj('fountain', 24, 11, { need: 'town:fuente', act: 'fuente' })
   .obj('stall', 19, 17, { w: 3, need: 'town:mercado', act: 'lola' })
+  /* camino al este (a la Ciudad de Concordia): cortado por un árbol caído hasta acabar la leyenda del Trol */
+  .obj('fallen', 27, 15, { need: '!sq:6', act: 'arbol' }).obj('cone', 27, 14, { need: '!sq:6' }).obj('cone', 27, 17, { need: '!sq:6' })
+  .npc('guarda', 'Guarda Olmo', 26, 16, LOOK.guarda, ['…'], { dir: 'right', show: S => !(S && (S.sq | 0) >= 6) })
+  .npc('guarda2', 'Guarda Olmo', 26, 14, LOOK.guarda, ['…'], { dir: 'down', show: S => !!(S && (S.sq | 0) >= 6) })
   .npc('alcaldesa', 'Alcaldesa Carmen', 16, 13, LOOK.alcaldesa, ['¡Gracias a ti el pueblo está precioso! Pronto tendré nuevos proyectos.'], { dir: 'left' })
   .npc('lola', 'Lola', 22, 17, LOOK.lola, ['¡Vuelve cuando quieras!'], { show: S => S && S.town.includes('mercado') })
   .trainer('leo', 'Aprendiz Leo', 16, 2, LOOK.nino1, 'left', 3, {
@@ -91,7 +102,8 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .npc('abuelo', 'Abuelo Tomás', 10, 9, LOOK.abuelo, ['Cuando yo iba al colegio, separábamos las sílabas dando palmadas.', 'Ma-ri-po-sa. ¡Cuatro palmadas! ¿Lo ves?'])
   .npc('nina', 'Sara', 18, 12, LOOK.nina1, ['La biblioteca está a la derecha, con el tejado verde.', '¡La bibliotecaria sabe muchísimas cosas!'], { wander: 2 });
 for (const x of [17, 18, 19, 20, 21, 22, 23, 24, 25, 26]) M.pueblo.obj('fence', x, 9);
-M.pueblo.warp(14, 0, 'bosque', 10, 34, 'up').warp(15, 0, 'bosque', 11, 34, 'up');
+M.pueblo.warp(14, 0, 'bosque', 10, 34, 'up').warp(15, 0, 'bosque', 11, 34, 'up')
+  .warp(29, 15, 'ciudad', 1, 18, 'right').lock('ciudad').warp(29, 16, 'ciudad', 1, 19, 'right').lock('ciudad');
 
 /* casas de la Calle del Ábaco (todas con la misma planta) */
 function abaco(num, who) {
@@ -140,6 +152,61 @@ M.bosque = map('bosque', 'Bosque de las Sílabas', 24, 36, '.', { enc: { rate: .
   .npc('decano', 'Decano Augusto', 13, 30, LOOK.decano, ['Sigue el camino al norte y cruza el puente. Los grandes sabios te esperan.'], { dir: 'up' })
   .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando estés preparado, volverás a por él.']);
 M.bosque.warp(10, 35, 'pueblo', 14, 1, 'down').warp(11, 35, 'pueblo', 15, 1, 'down');
+
+/* ---------- CIUDAD DE CONCORDIA (Sociales, unidad 3: la localidad) ---------- */
+M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
+  /* calles y plazas */
+  .rect(':', 0, 18, 44, 2).rect(':', 22, 20, 2, 8).rect('q', 14, 8, 18, 10).rect('q', 8, 28, 30, 3).rect(':', 22, 31, 2, 2)
+  /* Barrio Viejo: callejones estrechos (1 casilla), casas bajas y plaza con monumento */
+  .rect(':', 2, 9, 12, 1).rect(':', 2, 13, 12, 1).rect(':', 6, 2, 1, 16).rect('q', 8, 14, 5, 4)
+  .rect('*', 2, 3, 3, 2).rect('*', 9, 3, 3, 2)
+  /* Barrio Nuevo: bulevar de 4 casillas, bloques altos y un parque */
+  .rect(':', 35, 2, 4, 16).rect(':', 32, 8, 3, 3).rect(':', 32, 16, 3, 1).rect(':', 39, 8, 4, 1).rect(':', 39, 17, 4, 1).rect('*', 39, 9, 4, 2)
+  .border().gap(0, 16).gap(0, 18)
+  /* Barrio Viejo */
+  .decor('oldA', 2, 6, 4, 3, 1).decor('oldB', 7, 6, 5, 3, 2).decor('oldB', 2, 10, 4, 3, 2).decor('oldA', 7, 10, 5, 3, 1)
+  .obj('monument', 9, 15).obj('lamp', 7, 14).obj('lamp', 12, 14).obj('lamp', 1, 9).obj('lamp', 13, 12)
+  .obj('tree', 4, 2).obj('tree', 12, 2).obj('bush', 8, 4).obj('bush', 13, 5).obj('bush', 1, 12)
+  .sign(13, 10, ['BARRIO VIEJO', 'Es un barrio antiguo: se construyó hace mucho tiempo.', 'Tiene calles estrechas, casas bajas y monumentos.'])
+  /* Plaza del Ayuntamiento */
+  .building('town', 18, 2, 10, 6, 4, 'ayto', 7, 9)
+  .obj('monument', 19, 12).obj('fountain', 25, 12)
+  .obj('lamp', 15, 9).obj('lamp', 30, 9).obj('lamp', 15, 16).obj('lamp', 30, 16)
+  .obj('bench', 17, 9).obj('bench', 28, 9).obj('bench', 17, 16).obj('bench', 28, 16)
+  .obj('zebra', 22, 18, { w: 2, h: 2 }).obj('traffic', 21, 17).obj('traffic', 24, 20)
+  .sign(21, 8, ['AYUNTAMIENTO DE CONCORDIA', 'Aquí trabajan el alcalde y los concejales.'])
+  /* Barrio Nuevo */
+  .obj('tower', 32, 3, { w: 3, h: 5, door: 1 }).obj('tower', 32, 11, { w: 3, h: 5, door: 1 })
+  .obj('tower', 39, 2, { w: 4, h: 6, door: 1 }).obj('tower', 39, 11, { w: 4, h: 6, door: 2 })
+  .obj('lamp', 35, 5).obj('lamp', 38, 5).obj('lamp', 35, 13).obj('lamp', 38, 13).obj('bench', 40, 10).obj('lamp', 41, 9)
+  .obj('bush', 43, 9).obj('tree', 29, 3)
+  .sign(34, 17, ['BARRIO NUEVO', 'Es un barrio moderno: se construyó hace poco tiempo.', 'Tiene calles anchas y grandes bloques de pisos.'])
+  /* Sur: lo que todavía está cerrado (se abrirá en otros temas) */
+  .decor('station', 8, 22, 8, 6, 4, { closed: true }).decor('palace', 30, 22, 10, 6, 5, { closed: true })
+  .sign(11, 28, ['ESTACIÓN DE EUROPA', 'Cerrada por obras. ¡Muy pronto abrirá!', 'De aquí saldrán los trenes hacia otras provincias y países.'])
+  .sign(34, 28, ['PALACIO DE LA ASAMBLEA', 'Cerrado por reformas. ¡Muy pronto abrirá!'])
+  .obj('lamp', 21, 21).obj('lamp', 24, 21).obj('lamp', 21, 26).obj('lamp', 24, 26)
+  .obj('tree', 18, 22).obj('tree', 18, 25).obj('tree', 26, 22).obj('tree', 26, 25).obj('bush', 17, 21).obj('bush', 27, 27)
+  .obj('fence', 22, 33).obj('fence', 23, 33).obj('cone', 21, 32).obj('cone', 24, 32)
+  .sign(21, 31, ['CARRETERA A OTRAS CIUDADES', 'Cerrada por obras. Todavía no se puede pasar.'])
+  /* vecinos */
+  .npc('guia', 'Guía Lía', 3, 17, LOOK.guia, ['¡Bienvenido a Concordia, {nombre}! Es una ciudad grande, no un pueblo como el tuyo.', 'Al noroeste está el Barrio Viejo, al este el Barrio Nuevo y en el centro, el Ayuntamiento.', 'La estación y el palacio, al sur, están cerrados por ahora.'], { dir: 'down' })
+  .npc('policia', 'Policía Gonzalo', 24, 17, LOOK.policia, ['En el paso de cebra, ¡mira siempre a ambos lados!', 'Y si hay semáforo, espera a que se ponga verde para peatones.'], { dir: 'left' })
+  .npc('vieja', 'Doña Remedios', 9, 9, LOOK.pilar, ['Yo vivo en el Barrio Viejo desde niña. Aquí las calles son estrechas y las casas, antiguas.', 'En el Barrio Nuevo todo es más grande y más moderno.'], { wander: 1 })
+  .npc('nueva', 'Sofía', 36, 10, LOOK.nina1, ['Yo vivo en un bloque de pisos del Barrio Nuevo. ¡Desde mi ventana veo todo el bulevar!', 'Aquí las calles son anchas y hay mucho espacio para pasear.'], { wander: 2 })
+  .npc('chico', 'Pablo', 18, 14, LOOK.nino1, ['Me encanta la plaza del Ayuntamiento. ¡Hay fuente, bancos y monumentos!'], { wander: 2 })
+  .npc('obrero', 'Obrero Anselmo', 12, 29, LOOK.obrero, ['Estamos arreglando la estación. Cuando acabemos, saldrán trenes a otras provincias y comunidades.', 'Falta poco… ¡pero hoy está cerrada!'], { dir: 'up' });
+M.ciudad.warp(0, 18, 'pueblo', 27, 15, 'left').warp(0, 19, 'pueblo', 27, 16, 'left');
+
+M.ayto = room('ayto', 'Ayuntamiento de Concordia', 16, 12, 'c').rect('r', 5, 4, 6, 5).rect('m', 7, 10, 1, 1)
+  .obj('board', 6, 1, { w: 4 })
+  .obj('doorc', 1, 1, { col: '#e86a8a', act: 'conc:sociales' }).obj('doorc', 3, 1, { col: '#4ac8a0', act: 'conc:sanidad' }).obj('doorc', 5, 1, { col: '#e8a030', act: 'conc:educacion' })
+  .obj('doorc', 10, 1, { col: '#4a8ae8', act: 'conc:movilidad' }).obj('doorc', 12, 1, { col: '#8a6a40', act: 'conc:urbanismo' }).obj('doorc', 14, 1, { col: '#5aa84a', act: 'conc:limpieza' })
+  .obj('plant', 1, 4).obj('plant', 14, 4).obj('plant', 1, 9).obj('plant', 14, 9)
+  .obj('desk', 3, 7).obj('desk', 4, 7).obj('desk', 11, 7).obj('desk', 12, 7)
+  .npc('alcalde', 'Alcalde Rafael', 8, 5, LOOK.alcalde, ['Soy el alcalde de Concordia. El ayuntamiento lo formamos el alcalde y los concejales, y nos eligen los vecinos cada cuatro años.', 'Cada concejalía cuida un servicio de la ciudad. Hoy las seis están cerradas, pero pronto necesitaré a alguien con sabiduría para ayudarme…'], { dir: 'down' })
+  .npc('bedel', 'Conserje Marcos', 3, 9, LOOK.fermin, ['Buenos días. Las puertas de los despachos están cerradas por ahora.', 'Lee los carteles de colores: cada uno dice qué servicio municipal hay detrás.'], { wander: 1 })
+  .warp(7, 10, 'ciudad', 22, 8, 'down');
 
 /* ---------- CASA ---------- */
 M.casa = room('casa', 'Tu casa', 10, 9, 'w').rect('r', 3, 4, 3, 2).rect('m', 4, 7, 1, 1)
@@ -392,6 +459,34 @@ const STORY = {
     'Si me ayudas con tus monedas, ¡lo disfrutaremos todos!'
   ],
   lola: ['¡Hola, hola! Te doy la bienvenida al Mercadillo de Lola.', 'Ropa para ir a la moda y cosas bonitas para tu cuarto. ¡Mira, mira!'],
+  /* camino cortado al este y Ciudad de Concordia */
+  arbol: ['Un enorme árbol caído cierra el camino hacia el este. Está lleno de ramas rotas y lo han rodeado con una cinta de peligro.', 'Es muy peligroso acercarse. Habla con el guarda.'],
+  guarda: [
+    '¡Alto ahí, {nombre}! No puedes pasar por aquí.',
+    'Anoche, con la tormenta, se cayó este árbol enorme sobre el camino. ¡Podría haberte caído encima!',
+    'Está todo cortado y es muy peligroso. Hasta que no se calme la tormenta, nadie pasa.',
+    'Dicen en el pueblo que no parará hasta que se resuelva la vieja leyenda del Trol, ¡qué cosas!',
+    'Termina lo que tengas pendiente y vuelve: en cuanto los leñadores retiren el árbol, abriremos el paso.'
+  ],
+  guardaOpen: [
+    '¡Ya hemos retirado el árbol! El camino está libre.',
+    'Al este está la Ciudad de Concordia. Allí las calles son largas, hay barrios antiguos y modernos y hasta un ayuntamiento.',
+    '¡Disfruta de la visita, {nombre}!'
+  ],
+  ciudadLock: ['Un enorme árbol caído cierra el camino al este.', 'Es peligroso pasar. Habla con el guarda.'],
+  msgCiudad: [
+    '{nombre}, ¡buenas noticias! Los leñadores han retirado el árbol que cortaba el camino del este.',
+    'Allí está la Ciudad de Concordia, con su ayuntamiento, sus barrios… Es muy distinta de nuestro pueblo.',
+    'Ve a verla con calma y observa: fíjate en cómo son las calles, los edificios y los servicios.'
+  ],
+  conc: {
+    sociales: ['CONCEJALÍA DE SERVICIOS SOCIALES', 'Cerrada por ahora.', 'Ayuda y atiende a todas las personas que lo necesitan.'],
+    sanidad: ['CONCEJALÍA DE SANIDAD Y CONSUMO', 'Cerrada por ahora.', 'Se ocupa de cuidar nuestra salud y de controlar los productos que consumimos.'],
+    educacion: ['CONCEJALÍA DE EDUCACIÓN, CULTURA Y DEPORTE', 'Cerrada por ahora.', 'Organiza cursos, fiestas y actividades deportivas y culturales.'],
+    movilidad: ['CONCEJALÍA DE MOVILIDAD, TRANSPORTE Y SEGURIDAD', 'Cerrada por ahora.', 'Organiza el tráfico y el transporte, y garantiza la seguridad en las calles.'],
+    urbanismo: ['CONCEJALÍA DE URBANISMO Y CONSERVACIÓN', 'Cerrada por ahora.', 'Mantiene los parques, los jardines y el mobiliario urbano.'],
+    limpieza: ['CONCEJALÍA DE LIMPIEZA', 'Cerrada por ahora.', 'Mantiene limpias las calles y recoge las basuras.']
+  },
   fuente: ['Bebes agua fresca de la Fuente de las Palabras.', '¡Recuperas toda tu energía!'],
   shopBye: ['¡Gracias por tu visita! Vuelve cuando quieras.'],
   gate: ['¡Eh, espera! La Profe Luna te está buscando.', 'Ve primero al colegio: es el edificio del tejado naranja.'],
@@ -420,6 +515,24 @@ const TIPS = {
     ['Las parejas pl, pr, bl, br, cl, cr, fl, fr, gl, gr, tr y dr van siempre juntas.', 'Por ejemplo: pla-to, li-bro, ca-bra, glo-bo.'],
     ['Si hay dos consonantes entre vocales (y no son pareja), se separan.', 'Así: al-to, can-ta, ár-bol.'],
     ['Cuando una palabra no cabe al final de la línea, se corta por sus sílabas con un guion.', '«Mari-» en una línea y «posa» en la siguiente. ¡Nunca partas una sílaba!']
+  ],
+  ciudad: [
+    ['Una localidad es una división del territorio donde vive una población con identidad propia.', 'Hay dos tipos: las ciudades, que son grandes, y los pueblos, que son pequeños.'],
+    ['Un municipio está formado por una o varias localidades, y se gobierna desde un ayuntamiento.'],
+    ['En una ciudad las casas son bloques de pisos altos y hay transporte individual y colectivo.', 'En un pueblo las casas son bajas y la gente suele trabajar en el campo, en el mar o en tiendas pequeñas.'],
+    ['Un barrio es cada una de las zonas en que se divide una localidad grande.', 'Hay barrios antiguos y barrios modernos.'],
+    ['Los barrios antiguos están en el centro: tienen calles estrechas, edificios antiguos y monumentos.', 'Los modernos están en las afueras: calles anchas y grandes bloques de pisos.'],
+    ['En las calles hay elementos visibles (farolas, bancos, papeleras, semáforos, buzones) y no visibles (tuberías de gas, cables de electricidad, alcantarillado).'],
+    ['La educación vial son normas y hábitos para reducir los accidentes.', 'Según cómo nos movamos, somos peatones (a pie), pasajeros (viajamos sin conducir) o conductores.'],
+    ['Para cruzar la calle: busca un paso de cebra, espera a que el semáforo esté verde para peatones, mira a ambos lados y cruza.'],
+    ['Las señales de tráfico son de advertencia (avisan de un peligro), de reglamentación (prohíben u obligan) y de indicación (informan).'],
+    ['El ayuntamiento lo forman el alcalde o la alcaldesa y los concejales. Los vecinos los eligen cada cuatro años.'],
+    ['Las elecciones tienen cuatro fases: campaña electoral, votación, recuento de votos y formación del gobierno.'],
+    ['Las concejalías son los departamentos del ayuntamiento: servicios sociales, sanidad y consumo, educación, cultura y deporte, movilidad y seguridad, urbanismo y limpieza.'],
+    ['Una provincia es un territorio formado por varios municipios. En España hay 50.', 'Una comunidad autónoma agrupa una o varias provincias: hay 17, y además las ciudades autónomas de Ceuta y Melilla.'],
+    ['La Constitución de 1978 es la ley general del Estado español.', 'Las Cortes Generales las forman el Congreso y el Senado.'],
+    ['La Comunidad de Madrid tiene una sola provincia (es uniprovincial), 179 municipios y su capital es Madrid.'],
+    ['Europa es un continente con 50 países. Veintisiete forman la Unión Europea y comparten normas económicas y políticas.']
   ],
   repaso: [
     ['En el diccionario las palabras van por orden alfabético: primero por la primera letra y, si coinciden, por la segunda.'],

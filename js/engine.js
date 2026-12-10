@@ -14,12 +14,17 @@ const tallTiles = [0, 1, 2].map(f => { const c = document.createElement('canvas'
 
 /* ---------- compilar mapas ---------- */
 const compiled = {};
+/* ¿se cumple la condición de un objeto del mapa? ('!' delante = al revés) */
+function needOk(need) {
+  if (need[0] == '!') return !needOk(need.slice(1));
+  return !!S && (need.startsWith('town:') ? S.town.includes(need.slice(5)) : need.startsWith('sq:') ? (S.sq | 0) >= +need.slice(3) : ITEMS.has(S, need));
+}
 function compile(id) {
   if (compiled[id]) return compiled[id];
   const def = WORLD.MAPS[id], { w, h, g } = def;
   const solid = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (PX.SOLID_GROUND.includes(g[y][x])) solid[y * w + x] = 1;
-  const objs = def.objs.filter(o => !o.need || (S && (o.need.startsWith('town:') ? S.town.includes(o.need.slice(5)) : o.need.startsWith('sq:') ? (S.sq | 0) >= +o.need.slice(3) : ITEMS.has(S, o.need)))).map(o => { const s = PX.OBJ[o.type]; return { ...o, w: o.w || s.w || 1, h: o.h || s.h || 1, pass: !!s.pass }; });
+  const objs = def.objs.filter(o => !o.need || needOk(o.need)).map(o => { const s = PX.OBJ[o.type]; return { ...o, w: o.w || s.w || 1, h: o.h || s.h || 1, pass: !!s.pass }; });
   for (const o of objs) if (!o.pass) for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const X = o.x + i, Y = o.y + j; if (X >= 0 && Y >= 0 && X < w && Y < h) solid[Y * w + X] = 1; }
   for (const wp of def.warps) solid[wp.y * w + wp.x] = 0;
   const frames = [0, 1, 2].map(f => {
@@ -269,7 +274,7 @@ function talk(n) {
 /* teoría útil para lo que estás haciendo: cuentas con el recado, sílabas el resto del capítulo 1 */
 let tipLast = {};
 function tip() {
-  const X = WORLD.TIPS, topic = S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : S.xq >= 2 && (S.sq | 0) < 6 ? 'repaso' : 'silabas', L = X[topic];
+  const X = WORLD.TIPS, topic = MAP && (MAP.def.id == 'ciudad' || MAP.def.id == 'ayto') ? 'ciudad' : S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : S.xq >= 2 && (S.sq | 0) < 6 ? 'repaso' : 'silabas', L = X[topic];
   let i; do i = Math.random() * L.length | 0; while (L.length > 1 && i == tipLast[topic]);
   tipLast[topic] = i;
   return [X.intro[Math.random() * X.intro.length | 0], ...L[i]];
@@ -392,11 +397,14 @@ function closeMap() {
 const mapOn = () => $('wmap').classList.contains('on');
 function drawMap(blink) {
   // la región: el bosque encima del pueblo, unidos por el camino del norte
+  const open = (S.sq | 0) >= 6; // con el camino del este abierto, el mapa incluye la Ciudad de Concordia
   const k = 6, pu = compile('pueblo'), bo = compile('bosque'), place = { bosque: [6, 5], pueblo: [2, 41] };
-  const cv = $('wmCv'), c = cv.getContext('2d'); cv.width = 34 * k; cv.height = 73 * k;
+  if (open) place.ciudad = [32, 38];
+  $('wmCity').hidden = !open;
+  const cv = $('wmCv'), c = cv.getContext('2d'); cv.width = (open ? 80 : 34) * k; cv.height = (open ? 75 : 73) * k;
   c.fillStyle = '#e9d6a4'; c.fillRect(0, 0, cv.width, cv.height);
   c.imageSmoothingEnabled = true;
-  for (const [m, id] of [[bo, 'bosque'], [pu, 'pueblo']]) {
+  for (const [m, id] of [[bo, 'bosque'], [pu, 'pueblo'], ...(open ? [[compile('ciudad'), 'ciudad']] : [])]) {
     const [tx, ty] = place[id];
     c.drawImage(m.frames[0], tx * k, ty * k, m.w * k, m.h * k);
   }
@@ -699,7 +707,9 @@ const CHECKPOINTS = [
   { name: 'Leyenda · pista 3 (Abuelo)', desc: 'En el pueblo, delante del Abuelo Tomás (duelo de repaso). Código 4827.', map: 'pueblo', x: 10, y: 8, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 3, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · puzzle del claro', desc: 'En el claro junto a la cueva, con las piedras brillando. Código 4827.', map: 'bosque', x: 17, y: 4, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 4, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · el código', desc: 'Delante de la roca gris del pueblo, con los 4 dígitos (4 · 8 · 2 · 7).', map: 'pueblo', x: 25, y: 13, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 5, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
-  { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 210, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], all: true } }
+  { name: 'Ciudad · camino cortado (árbol)', desc: 'En el pueblo, delante del árbol caído y del Guarda Olmo: no se puede pasar todavía.', map: 'pueblo', x: 25, y: 15, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 5, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad de Concordia', desc: 'Con la leyenda resuelta: el árbol ya no está y puedes entrar en la ciudad.', map: 'ciudad', x: 2, y: 18, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 210, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], xq: 2, sq: 6, sqCode: '4827', pq: 3, all: true } }
 ];
 function profePanel() {
   SHOP.open({ title: 'Modo profe', hello: 'Elige desde dónde quieres probar. Se guarda en una partida aparte: la tuya no se toca.',

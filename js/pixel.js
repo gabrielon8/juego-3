@@ -206,7 +206,13 @@ const BLD = {
   houseE: { roof: ['#5a7ad0', '#3a5498', '#8aa8f0'], wall: '#e8e0d0', line: '#cfc4ae', style: 'stone', chimney: true },
   shop: { roof: ['#3f82dc', '#2a5aa8', '#78b0f0'], wall: '#f4f6f8', line: '#d6dce4', style: 'planks' },
   library: { roof: ['#4a9a5a', '#2f6a3c', '#7cc88a'], wall: '#dcd2c0', line: '#bfb29a', style: 'stone' },
-  school: { roof: ['#e87a3a', '#b0521e', '#f8a868'], wall: '#f2dca8', line: '#d8b878', style: 'brick' }
+  school: { roof: ['#e87a3a', '#b0521e', '#f8a868'], wall: '#f2dca8', line: '#d8b878', style: 'brick' },
+  /* Ciudad de Concordia */
+  town: { roof: ['#4a5a9a', '#323f78', '#7a8ac8'], wall: '#f2ead6', line: '#ddd0b2', style: 'stone' },
+  station: { roof: ['#3a6ad0', '#264a9a', '#6a96ec'], wall: '#efe8d8', line: '#d8cfb8', style: 'brick' },
+  palace: { roof: ['#9298a8', '#6a7080', '#c0c6d4'], wall: '#ece6da', line: '#d4ccbc', style: 'stone' },
+  oldA: { roof: ['#b8643a', '#8a4422', '#d88a5e'], wall: '#eadcc0', line: '#d2c0a0', style: 'stone', chimney: true },
+  oldB: { roof: ['#7a6a5a', '#564a3e', '#a8987e'], wall: '#e4d6bc', line: '#cdbd9e', style: 'brick', chimney: true }
 };
 function building(c, ox, oy, o) {
   const k = BLD[o.kind] || BLD.house, Wp = o.w * 16, roofH = o.h >= 6 ? 48 : 32, Hp = o.h * 16;
@@ -222,7 +228,7 @@ function building(c, ox, oy, o) {
   // ventanas
   const wallRows = (Hp - roofH) / 16, doorX = o.door;
   for (let tx = 0; tx < o.w; tx++) {
-    if (tx == doorX || (o.kind == 'school' ? tx == 0 : tx % 2 == 0)) continue;
+    if (o.kind == 'palace' || tx == doorX || (o.kind == 'school' ? tx == 0 : tx % 2 == 0)) continue;
     for (let r = 0; r < Math.max(1, wallRows - 1); r++) win(c, ox + tx * 16 + 2, oy + roofH + 2 + r * 16);
   }
   // puerta
@@ -247,7 +253,27 @@ function building(c, ox, oy, o) {
     R(c, cx, cy - 5, 1, 6, OUT); R(c, cx, cy, 4, 1, OUT); P(c, cx, cy, '#e03c3c');
     R(c, ox + 6, oy + roofH + 2, 2, 22, '#808890'); R(c, ox + 8, oy + roofH + 2, 10, 7, '#e03c3c'); R(c, ox + 8, oy + roofH + 4, 10, 3, '#f6d040');
   }
+  if (o.kind == 'town') { // reloj en el centro y bandera a un lado
+    const cx = ox + Wp / 2, cy = oy + 15;
+    for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const r = Math.hypot(x, y); if (r <= 7) P(c, cx + x, cy + y, r > 6 ? OUT : '#fffaf0'); }
+    R(c, cx, cy - 5, 1, 6, OUT); R(c, cx, cy, 3, 1, OUT); P(c, cx, cy, '#e03c3c');
+    R(c, ox + 10, oy + roofH + 4, 2, 26, '#808890'); R(c, ox + 12, oy + roofH + 4, 11, 4, '#d8302a'); R(c, ox + 12, oy + roofH + 8, 11, 4, '#f6d040'); R(c, ox + 12, oy + roofH + 12, 11, 4, '#d8302a');
+    R(c, ox + Wp - 22, oy + roofH + 4, 2, 26, '#808890'); R(c, ox + Wp - 20, oy + roofH + 4, 11, 12, '#3a6ad0'); for (const [x, y] of [[3, 2], [6, 2], [9, 2], [2, 5], [10, 5], [3, 8], [6, 8], [9, 8]]) P(c, ox + Wp - 20 + x - 1, oy + roofH + 4 + y, '#f6d040');
+    R(c, dx - 3, dy - 14, 22, 3, '#c8b890'); R(c, dx - 3, dy - 14, 22, 1, '#f6ecd0');
+  }
+  if (o.kind == 'palace') { // columnas y bandera en lo alto
+    for (let tx = 0; tx < o.w; tx++) { if (tx == doorX) continue; const cx = ox + tx * 16 + 4; R(c, cx, oy + roofH, 8, Hp - roofH - 3, '#f8f4ec'); R(c, cx + 6, oy + roofH, 2, Hp - roofH - 3, '#cfc8b8'); R(c, cx - 1, oy + roofH, 10, 2, '#e0d8c6'); R(c, cx - 1, oy + Hp - 5, 10, 2, '#e0d8c6'); }
+    const fx = ox + Wp / 2 - 1; R(c, fx, oy - 12, 2, 14, '#808890'); R(c, fx + 2, oy - 12, 12, 3, '#d8302a'); R(c, fx + 2, oy - 9, 12, 3, '#f6d040'); R(c, fx + 2, oy - 6, 12, 3, '#d8302a');
+  }
+  if (o.kind == 'station') { // cartel azul con las estrellas de Europa
+    const bx = dx - 6, by = dy - 16; R(c, bx, by, 28, 13, OUT); R(c, bx + 1, by + 1, 26, 11, '#2a4cc0');
+    for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2; P(c, bx + 14 + Math.round(Math.cos(a) * 4.6), by + 6 + Math.round(Math.sin(a) * 4.2), '#f6d040'); }
+  }
   if (o.num != null) plaque(c, dx + 2, dy - 12, o.num);
+  if (o.closed) { // puerta tapiada con tablones y candado: todavía no se puede entrar
+    R(c, dx - 1, dy + 1, 18, 4, OUT); R(c, dx, dy + 2, 16, 2, '#b8864e'); R(c, dx - 1, dy + 9, 18, 4, OUT); R(c, dx, dy + 10, 16, 2, '#b8864e');
+    R(c, dx + 5, dy + 4, 6, 7, OUT); R(c, dx + 6, dy + 5, 4, 5, '#f0c040'); R(c, dx + 6, dy + 2, 4, 3, OUT); R(c, dx + 7, dy + 3, 2, 2, '#c8c8d0');
+  }
   if (o.kind == 'shop') { const sx = dx - 1, sy = dy - 11; R(c, sx, sy, 18, 8, OUT); R(c, sx + 1, sy + 1, 16, 6, '#fff6e0'); R(c, sx + 7, sy + 2, 4, 4, '#e0503e'); R(c, sx + 8, sy + 1, 2, 1, '#8a6a4a'); P(c, sx + 7, sy + 2, '#ff9a8a'); }
   if (o.kind == 'library') { const sx = dx - 1, sy = dy - 11; R(c, sx, sy, 18, 8, OUT); R(c, sx + 1, sy + 1, 16, 6, '#fff6e0'); R(c, sx + 3, sy + 2, 6, 4, '#3f7ad8'); R(c, sx + 9, sy + 2, 6, 4, '#3f7ad8'); R(c, sx + 9, sy + 2, 1, 4, OUT); R(c, sx + 4, sy + 3, 4, 1, '#cfe0ff'); R(c, sx + 10, sy + 3, 4, 1, '#cfe0ff'); }
 }
@@ -371,6 +397,71 @@ function telescope(c, ox, oy) {
   R(c, ox + 12, oy + 1, 3, 3, '#e8c060');
 }
 
+/* árbol caído que corta el camino, con cinta de peligro */
+function fallen(c, ox, oy) {
+  R(c, ox + 2, oy + 28, 28, 3, G.dark);
+  R(c, ox + 1, oy + 12, 26, 15, OUT); R(c, ox + 2, oy + 13, 24, 13, '#7a4a26');
+  R(c, ox + 2, oy + 13, 24, 3, '#9a6236'); R(c, ox + 2, oy + 23, 24, 3, '#55321a');
+  for (const x of [8, 13, 18, 23]) R(c, ox + x, oy + 15, 1, 8, '#55321a');
+  R(c, ox, oy + 12, 5, 15, OUT); R(c, ox + 1, oy + 13, 3, 13, '#e8c88a'); R(c, ox + 2, oy + 16, 1, 7, '#b88850'); // el corte
+  for (const [x, y, w] of [[0, 9, 3], [2, 7, 2], [4, 10, 2]]) { R(c, ox + x, oy + y, w, 3, OUT); P(c, ox + x + 1, oy + y + 1, '#e8c88a'); } // astillas
+  for (const [x, y, w, h] of [[20, 5, 12, 16], [24, 14, 8, 14], [18, 10, 10, 8]]) { R(c, ox + x, oy + y, w, h, '#1f5a2c'); R(c, ox + x + 1, oy + y + 1, w - 2, h - 2, '#2f7a3a'); }
+  for (const [x, y] of [[22, 8], [27, 11], [24, 17], [28, 21], [21, 13]]) R(c, ox + x, oy + y, 3, 2, '#6ac060');
+  R(c, ox + 15, oy + 8, 8, 4, OUT); R(c, ox + 16, oy + 9, 6, 2, '#7a4a26'); // rama rota
+  R(c, ox, oy + 2, 2, 22, '#808890'); R(c, ox + 29, oy + 2, 2, 22, '#808890'); // postes y cinta
+  for (let x = 2; x < 29; x += 4) { R(c, ox + x, oy + 4, 4, 3, (x / 4 | 0) % 2 ? '#fafafa' : '#e0302a'); }
+  R(c, ox + 2, oy + 3, 27, 1, OUT); R(c, ox + 2, oy + 7, 27, 1, OUT);
+}
+function cone(c, ox, oy) {
+  R(c, ox + 3, oy + 13, 10, 2, OUT); R(c, ox + 4, oy + 12, 8, 1, '#d8641a');
+  for (let r = 0; r < 10; r++) { const w = 2 + r, x = 8 - (w >> 1); R(c, ox + x - 1, oy + 2 + r, w + 2, 1, OUT); R(c, ox + x, oy + 2 + r, w, 1, r == 4 || r == 5 ? '#fafafa' : '#f07a24'); }
+}
+function lamp(c, ox, oy) {
+  R(c, ox + 5, oy + 14, 6, 2, '#3a3a48'); R(c, ox + 7, oy + 5, 2, 10, '#4a4a58'); R(c, ox + 7, oy + 5, 1, 10, '#6a6a7a');
+  R(c, ox + 4, oy + 1, 8, 5, OUT); R(c, ox + 5, oy + 2, 6, 3, '#ffe888'); P(c, ox + 5, oy + 2, '#fffbe0');
+}
+function bench(c, ox, oy) {
+  R(c, ox + 2, oy + 14, 12, 1, G.dark);
+  R(c, ox + 1, oy + 3, 14, 4, OUT); R(c, ox + 2, oy + 4, 12, 2, '#a8743e');
+  R(c, ox + 1, oy + 8, 14, 4, OUT); R(c, ox + 2, oy + 9, 12, 2, '#c98a4c'); R(c, ox + 2, oy + 9, 12, 1, '#e4aa6a');
+  R(c, ox + 2, oy + 12, 2, 3, OUT); R(c, ox + 12, oy + 12, 2, 3, OUT);
+}
+function monument(c, ox, oy) {
+  R(c, ox + 5, oy + 29, 22, 3, G.dark);
+  R(c, ox + 6, oy + 22, 20, 8, OUT); R(c, ox + 7, oy + 23, 18, 6, '#c8c2b4'); R(c, ox + 7, oy + 23, 18, 1, '#e8e4d8');
+  R(c, ox + 9, oy + 17, 14, 6, OUT); R(c, ox + 10, oy + 18, 12, 4, '#b4aea0');
+  R(c, ox + 12, oy + 7, 8, 11, OUT); R(c, ox + 13, oy + 8, 6, 9, '#8a96aa'); R(c, ox + 13, oy + 8, 2, 9, '#aab6c8');
+  R(c, ox + 12, oy + 1, 8, 7, OUT); R(c, ox + 13, oy + 2, 6, 5, '#a8b4c6');
+  R(c, ox + 9, oy + 10, 4, 5, OUT); R(c, ox + 10, oy + 11, 2, 3, '#d8b060'); // el libro del sabio
+}
+function traffic(c, ox, oy) {
+  R(c, ox + 5, oy + 14, 6, 2, '#3a3a48'); R(c, ox + 7, oy + 9, 2, 6, '#4a4a58');
+  R(c, ox + 4, oy + 0, 8, 10, OUT); R(c, ox + 5, oy + 1, 6, 8, '#2a2a34');
+  P(c, ox + 7, oy + 2, '#e0302a'); P(c, ox + 8, oy + 2, '#e0302a'); R(c, ox + 7, oy + 4, 2, 1, '#6a5a1a'); R(c, ox + 7, oy + 6, 2, 2, '#4ac860');
+}
+function zebra(c, ox, oy, o) {
+  const pw = o.w * 16, ph = o.h * 16;
+  if (ph >= pw) for (let y = 2; y < ph - 2; y += 6) R(c, ox + 2, oy + y, pw - 4, 3, 'rgba(255,255,255,.88)');
+  else for (let x = 2; x < pw - 2; x += 6) R(c, ox + x, oy + 2, 3, ph - 4, 'rgba(255,255,255,.88)');
+}
+/* bloque de pisos moderno */
+function tower(c, ox, oy, o) {
+  const Wp = o.w * 16, Hp = o.h * 16, face = ['#c6d2e6', '#e6d4bc', '#cfe2d2', '#e2ccd6'][(hash(o.x, o.y, 3) * 4) | 0];
+  R(c, ox, oy + 2, Wp, Hp - 2, OUT); R(c, ox + 1, oy + 3, Wp - 2, Hp - 5, face);
+  R(c, ox, oy, Wp, 6, OUT); R(c, ox + 1, oy + 1, Wp - 2, 4, '#7a8294'); R(c, ox + 1, oy + 1, Wp - 2, 1, '#a8b0c0');
+  R(c, ox + 4, oy - 3, 3, 4, '#a0a8b4'); R(c, ox + 4, oy - 4, 5, 1, '#6a7080'); // antena en la azotea
+  for (let y = 9; y < Hp - 22; y += 11) for (let x = 4; x < Wp - 8; x += 11) { R(c, ox + x, oy + y, 8, 8, OUT); R(c, ox + x + 1, oy + y + 1, 6, 6, '#8cc8f0'); R(c, ox + x + 1, oy + y + 1, 6, 2, '#c8e8fa'); R(c, ox + x + 3, oy + y + 1, 1, 6, OUT); }
+  R(c, ox + 1, oy + Hp - 17, Wp - 2, 15, '#9aa6bc'); R(c, ox + 1, oy + Hp - 17, Wp - 2, 1, '#c8d2e4');
+  const dx = ox + (o.door || 0) * 16 + 2; R(c, dx, oy + Hp - 16, 12, 14, OUT); R(c, dx + 1, oy + Hp - 15, 10, 13, '#5a8ab0'); R(c, dx + 5, oy + Hp - 15, 1, 13, OUT); R(c, dx + 1, oy + Hp - 15, 4, 3, '#a8d0ea');
+  R(c, ox, oy + Hp - 2, Wp, 2, '#6a6e7c');
+}
+/* puerta de un despacho del ayuntamiento (en la pared, 1×2) */
+function doorc(c, ox, oy, o) {
+  R(c, ox + 1, oy + 7, 14, 25, OUT); R(c, ox + 2, oy + 8, 12, 24, '#7a4a26'); R(c, ox + 2, oy + 8, 12, 2, '#9a6236');
+  R(c, ox + 4, oy + 11, 8, 8, '#8a5a30'); R(c, ox + 4, oy + 21, 8, 9, '#8a5a30');
+  R(c, ox + 2, oy + 1, 12, 5, OUT); R(c, ox + 3, oy + 2, 10, 3, o.col || '#4aa8c8');
+  R(c, ox + 10, oy + 21, 2, 2, '#f0c040');
+}
 const OBJ = {
   tree: { w: 2, h: 2, draw: tree }, bush: { w: 1, h: 1, draw: bush }, rock: { w: 1, h: 1, draw: rock }, runestone: { w: 1, h: 1, draw: runestone },
   fence: { w: 1, h: 1, draw: fence }, sign: { w: 1, h: 1, draw: sign },
@@ -379,7 +470,10 @@ const OBJ = {
   plant: { w: 1, h: 1, draw: plant }, bed: { w: 1, h: 2, draw: bed }, winIn: { w: 1, h: 1, draw: winIn, pass: true }, picture: { w: 1, h: 1, draw: picture, pass: true },
   fountain: { w: 2, h: 2, draw: fountain }, stall: { h: 2, draw: stall },
   poster: { w: 1, h: 1, draw: poster, pass: true }, frameArt: { w: 1, h: 1, draw: frameArt, pass: true },
-  globe: { w: 1, h: 1, draw: globeObj }, fishtank: { w: 1, h: 1, draw: fishtank }, telescope: { w: 1, h: 1, draw: telescope }
+  globe: { w: 1, h: 1, draw: globeObj }, fishtank: { w: 1, h: 1, draw: fishtank }, telescope: { w: 1, h: 1, draw: telescope },
+  fallen: { w: 2, h: 2, draw: fallen }, cone: { w: 1, h: 1, draw: cone }, lamp: { w: 1, h: 1, draw: lamp }, bench: { w: 1, h: 1, draw: bench },
+  monument: { w: 2, h: 2, draw: monument }, traffic: { w: 1, h: 1, draw: traffic }, zebra: { w: 1, h: 1, draw: zebra, pass: true },
+  tower: { draw: tower }, doorc: { w: 1, h: 2, draw: doorc, pass: true }
 };
 
 /* ---------- personajes ---------- */

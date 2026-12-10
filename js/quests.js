@@ -31,6 +31,8 @@ const fillPQ = (lines, S) => lines.map(l => l.replace(/\{F\}/g, S.pqF).replace(/
 /* hablar con alguien: devuelve true si la misión se encarga */
 function talk(n, G) {
   const S = G.S;
+  if (n.id == 'guarda') { G.say(n.name, T().guarda); return true; }
+  if (n.id == 'guarda2') { G.say(n.name, T().guardaOpen); return true; }
   if (n.id == 'guardian' && S.xq >= 2) { silvio(n, G); return true; }
   if (n.id == 'abuelo' && S.sq == 3) { abuelo(n, G); return true; }
   if (n.id == 'mama' && S.xq == 1) { S.hp = BATTLE.maxHp(S); G.save(); G.say(n.name, T().xqMama); return true; }
@@ -141,6 +143,7 @@ function endChat(G) {
 /* al andar: cerca de la guarida del Trol, mamá llama (una sola vez) */
 function step(mapId, P, G) {
   const S = G.S;
+  if (S.xq >= 2 && (S.sq | 0) >= LEY && !S.msgs.some(m => m.id == 'ciudad1')) G.msg('ciudad1', 'Profe Luna', T().msgCiudad); // el árbol ya no corta el camino
   if (S.xq >= 2 && !S.msgs.some(m => m.id == 'leyenda1')) G.msg('leyenda1', 'Profe Luna', T().msgLeyenda1); // la misión de la leyenda llega por el móvil
   if (mapId != 'bosque' || P.y > 8 || S.xq || S.pq < 3 || !allBeaten(S)) return false;
   G.sfx(1320, .08); setTimeout(() => G.sfx(1320, .08), 180);
@@ -180,6 +183,8 @@ function act(a, G) {
     else G.say('', T().sqRockOpen);
     return true;
   }
+  if (a == 'arbol') { G.say('', T().arbol); return true; }
+  if (a.startsWith('conc:')) { G.say('', T().conc[a.slice(5)]); return true; }
   if (a == 'piedras') {
     if (S.sq == 4) G.say('', T().sqStones, () => stones(G));
     else G.say('', T().sqStonesDone);
@@ -236,7 +241,7 @@ function codeLock(G) {
     ...d.map((v, i) => ({ badge: String(v), name: `Rueda ${i + 1}: ${v}`, desc: `Dígito ${i + 1} del código`, btn: { label: 'Girar', fn: () => { d[i] = (d[i] + 1) % 10; G.sfx(660, .04); return ''; } } })),
     { badge: 'OK', name: `Probar el código ${d.join(' ')}`, desc: 'Si es correcto, la roca se abre.', btn: { label: 'Probar', fn: () => {
       if (d.join('') != S.sqCode) { G.sfx(150, .15); return 'La roca no se mueve. Algún dígito no es el correcto: mira el Pergamino de la leyenda (Menú → Mochila).'; }
-      SHOP.close(() => { S.sq = LEY; G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
+      SHOP.close(() => { S.sq = LEY; G.save(); G.recompile(); // el árbol caído desaparece G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
         G.say('', T().sqOpen, () => { G.banner('Misión cumplida: la vieja leyenda'); setTimeout(() => G.msg('leyenda2', 'Profe Luna', T().msgLeyenda2), 2500); }); });
       return '';
     } } }
@@ -272,6 +277,7 @@ function useKey(id, G) {
 /* puertas cerradas: devuelve las frases o null si se puede pasar */
 function lock(wp, S) {
   if (wp.lock == 'andra' && S.mq < 3) return T().mqLocked;
+  if (wp.lock == 'ciudad' && (S.sq | 0) < LEY) return T().ciudadLock; // el árbol caído cierra el camino hasta acabar la leyenda
   return null;
 }
 
@@ -285,6 +291,7 @@ function goalEnd(S) {
   if (S.pq == 3 && !S.xq) return 'Acércate a la guarida del Trol, al norte del bosque.';
   if (S.xq == 1) return 'Vuelve a casa: mamá te ha llamado, ha llegado Tom, un amigo que solo habla inglés.';
   if (S.xq >= 2 && S.sq < LEY) return goalLey(S);
+  if (S.xq >= 2) return 'El camino del este se ha abierto: visita la Ciudad de Concordia, a la derecha del pueblo.';
   return null;
 }
 
