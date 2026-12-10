@@ -27,10 +27,13 @@ function msg(text, then) {
   $('bMsg').textContent = text; $('bMsg').classList.add('more');
 }
 function ask() {
-  const ch = st.ch = CONTENT.challenge(st.topic, st.foe.level);
   st.crossed = [];
-  // Suerte: a veces tacha sola una respuesta incorrecta
-  if (!st.foe.practice && Math.random() < .04 * ITEMS.stats(st.S).sue) {
+  if (st.foe.puzzle) { st.ch = st.foe.puzzle[st.step]; return showQ(); }
+  const ch = st.ch = CONTENT.challenge(st.topic, st.foe.level);
+  // Plumo (nivel 2): tras el primer fallo del duelo, tacha una incorrecta
+  if (st.owlHint) { st.owlHint = false; crossWrong(1); return msg('Plumo ulula bajito y tacha una respuesta incorrecta con el ala.', showQ); }
+  // Suerte: a partir de 2 puntos, a veces tacha sola una respuesta incorrecta
+  if (!st.foe.practice && Math.random() < .03 * (ITEMS.stats(st.S).sue - 1)) {
     crossWrong(1);
     return msg('¡Qué suerte! Una respuesta incorrecta se ha tachado sola.', showQ);
   }
@@ -47,7 +50,7 @@ function showQ() {
   const o = $('bOpts'); o.hidden = false;
   o.innerHTML = ch.opts.map((t, i) => `<button data-i="${i}"${st.crossed.includes(i) ? ' class="x" aria-disabled="true"' : ''}><b>${i + 1}</b>${t}</button>`).join('');
   o.querySelectorAll('button').forEach(b => b.onclick = () => answer(+b.dataset.i));
-  $('bBag').hidden = !!st.foe.practice;
+  $('bBag').hidden = !!(st.foe.practice || st.foe.puzzle);
   hl();
 }
 function hl() { $('bOpts').querySelectorAll('button').forEach((b, i) => b.classList.toggle('sel', i == st.sel)); }
@@ -55,12 +58,14 @@ function answer(i) {
   if (st.phase != 'q' || st.crossed.includes(i)) return;
   const v = st.ch.opts[i], S = st.S, A = ITEMS.stats(S), btn = $('bOpts').children[i];
   st.phase = 'wait'; $('bBag').hidden = true;
+  if (st.foe.puzzle) return puzzleAnswer(i, v == st.ch.ok, btn);
   if (v == st.ch.ok) {
     btn.classList.add('ok'); GAME.sfx(880, .08);
     st.streak++;
-    let dmg = 3 + lvlOf(S.xp) + A.sab + R(0, 2);
-    const combo = Math.min(st.streak - 1, 2) * A.con; dmg += combo;
-    const crit = Math.random() < .08 + .04 * A.sue; if (crit) dmg = Math.ceil(dmg * 1.5);
+    // equilibrio: con nivel 1 hacen falta al menos 4 aciertos (ver CLAUDE.md)
+    let dmg = 2 + lvlOf(S.xp) + A.sab + R(0, 1);
+    const combo = st.streak >= 3 ? A.con : 0; dmg += combo; // racha: desde el 3.er acierto seguido
+    const crit = Math.random() < .04 + .02 * A.sue; if (crit) dmg += 3;
     const boost = st.boost; st.boost = null;
     if (boost) dmg *= 2;
     let heal = 0;
@@ -75,15 +80,31 @@ function answer(i) {
   } else {
     btn.classList.add('ko'); GAME.sfx(150, .15);
     st.streak = 0;
+    const owl = st.foe.practice ? 0 : ITEMS.owlLevel(S);
+    if (owl >= 2 && !st.owlHintUsed) st.owlHint = st.owlHintUsed = true;
     $('bOpts').querySelectorAll('button').forEach(b => { if (b.textContent.slice(1) == st.ch.ok) b.classList.add('ok'); });
-    const raw = st.foe.atk + R(0, 1), blocked = Math.max(0, Math.min(A.esc - 1, raw - 1)), hurt = raw - blocked;
+    const raw = st.foe.atk + R(0, 1), blocked = Math.max(0, Math.min(A.esc - 1, raw - 1));
+    let hurt = raw - blocked, guard = false;
+    if (owl >= 4 && !st.owlGuard && hurt > 1) { st.owlGuard = guard = true; hurt = Math.ceil(hurt / 2); } // Plumo se pone delante
     const fail = `¡Uy! La respuesta correcta era «${st.ch.ok}». ${st.ch.exp}`;
     if (st.foe.practice) { setTimeout(() => msg(fail, () => msg('En el duelo de práctica no pierdes energía. ¡Sigue intentándolo!', ask)), 600); return; }
     if (st.ink) { st.ink = false; setTimeout(() => msg(fail, () => { shake('bMe'); msg(`${st.foe.name} contraataca… ¡pero tu Escudo de Tinta para el golpe! No pierdes energía.`, ask); }), 600); return; }
     setTimeout(() => msg(fail, () => {
       S.hp -= hurt; shake('bMe'); bars(); GAME.sfx(200, .1);
-      msg(`${st.foe.name} contraataca: pierdes ${hurt} PS.${blocked ? ` (Tu Escudo para ${blocked}).` : ''}`, () => S.hp <= 0 ? lose() : ask());
+      msg(`${st.foe.name} contraataca: pierdes ${hurt} PS.${guard ? ' ¡Plumo se pone delante y para la mitad!' : blocked ? ` (Tu Escudo para ${blocked}).` : ''}`, () => S.hp <= 0 ? lose() : ask());
     }), 600);
+  }
+}
+
+/* enigma (recados en clave…): sin daño; al fallar se tacha y se repite la cuenta */
+function puzzleAnswer(i, ok, btn) {
+  if (ok) {
+    btn.classList.add('ok'); GAME.sfx(880, .08);
+    st.step++; st.foe.hp--;
+    setTimeout(() => { shake('bFoe'); bars(); msg(`¡Correcto! ${st.ch.exp}`, () => st.step >= st.foe.puzzle.length ? win() : ask()); }, 350);
+  } else {
+    btn.classList.add('ko'); GAME.sfx(150, .15);
+    setTimeout(() => msg(`No es ${st.ch.opts[i]}. ${st.ch.hint || ''} ¡Inténtalo otra vez!`, () => { st.crossed.push(i); showQ(); }), 500);
   }
 }
 
@@ -92,18 +113,19 @@ function bag() {
   if (!st || st.phase != 'q' || st.foe.practice) return;
   const S = st.S, list = [];
   for (const it of ITEMS.LIST) {
-    if (it.cat == 'equipo') continue;
+    if (it.cat == 'equipo' || it.cat == 'clave') continue;
     if (it.perm ? !ITEMS.has(S, it.id) : !ITEMS.count(S, it.id)) continue;
     let off = '';
     if (it.heal && S.hp >= maxHp(S)) off = 'Ya tienes toda la energía.';
     if (it.id == 'pista' && st.ch.opts.length - st.crossed.length <= 2) off = 'Ya quedan pocas respuestas.';
     if (it.id == 'tinta' && st.ink) off = 'Tu Escudo de Tinta ya está activo.';
+    if (!it.perm && st.usedItem) off = 'Solo puedes usar una pócima o un conjuro por duelo.';
     if (it.perm && st.used.includes(it.id)) off = 'Ya lo has usado en este duelo.';
     if (it.perm && st.boost) off = 'Ya tienes un ataque preparado.';
     list.push({ it, off, n: it.perm ? '1 vez' : '×' + ITEMS.count(S, it.id) });
   }
   st.phase = 'bag'; st.bagList = list; st.sel = 0; $('bBag').hidden = true;
-  $('bMsg').textContent = list.length ? '¿Qué quieres usar? (No gasta tu turno).' : 'Tu mochila está vacía. Compra pócimas y conjuros en la Tienda del Saber.';
+  $('bMsg').textContent = list.length ? '¿Qué usas? Solo 1 pócima o conjuro por duelo (no gasta turno).' : 'Tu mochila está vacía. Compra pócimas y conjuros en la Tienda del Saber.';
   const o = $('bOpts');
   o.innerHTML = list.map((x, i) => `<button data-i="${i}"${x.off ? ' class="off"' : ''}>${x.it.name}<small>${x.n}</small></button>`).join('') + `<button class="back" data-i="${list.length}">Volver</button>`;
   o.querySelectorAll('button').forEach(b => b.onclick = () => { st.sel = +b.dataset.i; useSel(); });
@@ -117,7 +139,7 @@ function useSel() {
   const S = st.S, it = x.it;
   st.phase = 'wait'; GAME.sfx(990, .12);
   if (it.perm) { st.used.push(it.id); st.boost = it.id; return msg(`Preparas ${it.name}. ¡Acierta la pregunta para lanzarlo!`, showQ); }
-  ITEMS.take(S, it.id); GAME.save();
+  ITEMS.take(S, it.id); st.usedItem = true; GAME.save();
   if (it.heal) { const before = S.hp; S.hp = Math.min(maxHp(S), S.hp + it.heal); bars(); return msg(`Usas ${it.name}: recuperas ${S.hp - before} PS.`, showQ); }
   if (it.id == 'pista') { crossWrong(2); return msg('El Conjuro Pista tacha dos respuestas incorrectas.', showQ); }
   if (it.id == 'tinta') { st.ink = true; return msg('Te rodea un Escudo de Tinta: tu próximo fallo no te quitará energía.', showQ); }
@@ -125,12 +147,14 @@ function useSel() {
 }
 function win() {
   const S = st.S, f = st.foe, before = lvlOf(S.xp);
-  const xp = f.practice ? 5 : 8 + f.level * 7, coins = f.practice ? 0 : f.wild ? 5 + f.level * 3 : 10 + f.level * 10;
+  const xp = f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 4 : 10 + f.level * 8;
+  const coins = f.practice || f.puzzle ? 0 : f.wild ? 2 + f.level * 2 : 8 + f.level * 6;
   S.xp += xp; S.coins += coins;
+  const owlHeal = !f.practice && !f.puzzle && ITEMS.owlLevel(S) >= 3 ? Math.min(4, maxHp(S) - S.hp) : 0; S.hp += owlHeal;
   $('bFoe').classList.add('gone'); GAME.sfx(660, .1);
   const after = lvlOf(S.xp), up = after - before;
-  msg(f.wild ? `¡${f.name} se ha calmado y vuelve a la hierba!` : `¡Has ganado el duelo contra ${f.name}!`, () =>
-    msg(coins ? `Consigues ${xp} de experiencia y ${coins} monedas.` : `Consigues ${xp} de experiencia.`, () => {
+  msg(f.puzzle ? f.done : f.wild ? `¡${f.name} se ha calmado y vuelve a la hierba!` : `¡Has ganado el duelo contra ${f.name}!`, () =>
+    msg((coins ? `Consigues ${xp} de experiencia y ${coins} monedas.` : `Consigues ${xp} de experiencia.`) + (owlHeal ? ` Plumo te anima: recuperas ${owlHeal} PS.` : ''), () => {
       if (up > 0) {
         S.pts = (S.pts || 0) + up; S.hp = maxHp(S); bars(); GAME.sfx(990, .2);
         msg(`¡Subes al nivel ${after}! Tu energía máxima aumenta y te recuperas.`, () =>
@@ -146,17 +170,20 @@ function end(won) {
 
 /* arranque */
 function start(o) {
-  st = { ...o, good: 0, streak: 0, used: [], crossed: [], boost: null, ink: false, phase: 'intro' }; BATTLE.on = true;
+  st = { ...o, good: 0, step: 0, streak: 0, used: [], crossed: [], boost: null, ink: false, phase: 'intro' }; BATTLE.on = true;
   st.foe = { ...o.foe, max: o.foe.hp };
   const b = $('battle'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
   $('bFoe').classList.remove('gone', 'hit');
-  if (o.foe.monster) sprite($('bFoeSpr'), o.foe.monster, 0, 32); else sprite($('bFoeSpr'), PX.makeSprite(o.foe.look), 0, 16);
+  if (o.foe.icon) sprite($('bFoeSpr'), o.foe.icon, 0, 12);
+  else if (o.foe.monster) sprite($('bFoeSpr'), o.foe.monster, 0, 32); else sprite($('bFoeSpr'), PX.makeSprite(o.foe.look), 0, 16);
   sprite($('bMeSpr'), PX.makeSprite(o.me), 3, 16);
-  $('bFoeSpr').classList.toggle('big', !!o.foe.monster);
-  $('bFoeName').textContent = o.foe.name; $('bFoeLv').textContent = 'Nv. ' + o.foe.level;
+  $('bFoeSpr').classList.toggle('big', !!(o.foe.monster || o.foe.icon));
+  $('bFoeTag').textContent = o.foe.puzzle ? 'Clave' : 'PS';
+  $('bFoeName').textContent = o.foe.name; $('bFoeLv').textContent = o.foe.puzzle ? '' : 'Nv. ' + o.foe.level;
   $('bMeName').textContent = o.S.name; $('bMeLv').textContent = 'Nv. ' + lvlOf(o.S.xp);
   bars();
   $('bOpts').hidden = true; $('bBag').hidden = true; $('bMsg').textContent = ''; $('bMsg').classList.remove('more');
+  if (o.foe.intro) { const L = o.foe.intro, nx = i => i < L.length ? msg(L[i], () => nx(i + 1)) : ask(); setTimeout(() => nx(0), 700); return; }
   setTimeout(() => msg(o.foe.wild ? `¡Un ${o.foe.name} salvaje salta de la hierba!` : o.foe.practice ? `¡Duelo de práctica con ${o.foe.name}!` : `¡${o.foe.name} te reta a un duelo de sabiduría!`,
     () => msg(o.foe.practice ? 'Elige la respuesta tocándola (o con los números 1-4). ¡Adelante!' : o.foe.wild ? 'Los Silabones rompen las palabras. ¡Demuestra que sabes separarlas bien!' : '¡Responde bien para lanzar Golpes de Sabiduría!', ask)), 700);
 }

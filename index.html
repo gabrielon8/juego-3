@@ -6,7 +6,7 @@
 <title>Aventura en el Cole</title>
 <meta name="claude:search" content="Juego de rol educativo en pixel art 2D con vista cenital, al estilo de los clásicos de consola portátil: el alumno recorre un pueblo con colegio, biblioteca, tienda y casa, y un bosque con hierba alta, río y puente. Tiene NPC con diálogos, carteles, puertas a interiores, controles táctiles de cruceta y botones A/B para tableta, y teclado en ordenador. Es el motor de mapas del primer capítulo, dedicado a las sílabas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Pixelify+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: juego de aventuras para 8-9 años, cálido y con chispa.
    IDEA: una consola portátil; la pantalla es el mapa y el cuerpo de la consola son los mandos.
@@ -16,7 +16,7 @@
 :root{color-scheme:dark;--shell:#2b2440;--shell2:#3a3156;--edge:#1a1528;--a:#e5503e;--b:#f0b43a;--ink:#f6f0ff}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
-body{background:var(--shell);color:var(--ink);font:16px/1.4 "Pixelify Sans",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+body{background:var(--shell);color:var(--ink);font:16px/1.4 Andika,"Trebuchet MS",system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 button{font:inherit;color:inherit;border:0;cursor:pointer}
 button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -102,8 +102,8 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <div id="stMore">▼ Pulsa A</div>
         <form id="create" hidden onsubmit="return false">
           <h2>¿Quién eres?</h2>
-          <label for="cName">Escribe tu nombre (o un apodo)</label>
-          <input id="cName" maxlength="14" autocomplete="off" placeholder="Tu nombre">
+          <label for="cName">Escribe un apodo (no tu nombre real)</label>
+          <input id="cName" maxlength="14" autocomplete="off" placeholder="Tu apodo">
           <label>Elige tu personaje</label>
           <div id="cLooks"></div>
           <button id="cGo" type="button">¡Empezar la aventura!</button>
@@ -155,7 +155,7 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <div class="arena">
           <div class="side2" id="bFoe">
             <div class="mon"><canvas id="bFoeSpr"></canvas></div>
-            <div class="hpb"><div class="nm"><span id="bFoeName"></span><span id="bFoeLv"></span></div><div class="bar">PS<div class="track"><i id="bFoeBar"></i></div></div></div>
+            <div class="hpb"><div class="nm"><span id="bFoeName"></span><span id="bFoeLv"></span></div><div class="bar"><span id="bFoeTag">PS</span><div class="track"><i id="bFoeBar"></i></div></div></div>
           </div>
           <div class="side2" id="bMe">
             <div class="mon"><canvas id="bMeSpr"></canvas></div>
@@ -177,7 +177,10 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
       #menu b{font-size:max(16px,calc(var(--s)*7px));padding:0 6px}
       #menu button{background:#eef0fa;border-radius:8px;padding:8px 12px;text-align:left;font-size:17px;min-height:44px;color:#2a2230}
       #menu small{opacity:.7;padding:0 6px;font-size:14px}
-      #menu{max-height:calc(100% - var(--s)*8px);overflow:auto}
+      #menu{max-height:calc(100% - var(--s)*8px);overflow:auto;touch-action:pan-y;overscroll-behavior:contain}
+      #menu button.sel{outline:3px solid #e5503e;outline-offset:-3px;background:#fff1ec}
+      #mProfe{display:flex;flex-direction:column;gap:6px;border-top:2px dashed #c8cce0;padding-top:6px}#mProfe[hidden]{display:none}
+      #mProfe button{background:#fff4cc}
       #mStats{display:grid;gap:2px;padding:4px 6px 8px;font-size:16px;border-bottom:2px dashed #c8cce0;margin-bottom:4px}
       #mStats div{display:flex;justify-content:space-between;gap:12px}
       #mStats span{opacity:.7}
@@ -192,10 +195,20 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <button id="mSave">Guardar partida</button>
         <button id="mBag">Mochila</button>
         <button id="mAttr">Atributos</button>
+        <button id="mMap" hidden>Mapamundi</button>
+        <button id="mPhone" hidden>Móvil</button>
+        <button id="mOwl" hidden>Búho</button>
+        <button id="mWard" hidden>Armario</button>
         <button id="mClose">Cerrar</button>
         <button id="mHome">Volver a casa</button>
         <button id="mCoords">Coordenadas: no</button>
         <button id="mNew">Nueva partida</button>
+        <div id="mProfe" hidden>
+          <small>Modo profe</small>
+          <button id="mCoins">+500 monedas</button>
+          <button id="mLevel">Subir de nivel</button>
+          <button id="mProfeOut">Salir del modo profe</button>
+        </div>
       </div>
 
       <style>
@@ -209,7 +222,8 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
       #shTabs[hidden]{display:none}
       #shTabs button{background:#eef0fa;border-radius:8px 8px 0 0;padding:6px 12px;min-height:40px;font-size:max(15px,calc(var(--s)*5.5px));font-weight:600;color:#4a4060;border-bottom:3px solid transparent;white-space:nowrap}
       #shTabs button[aria-selected=true]{background:#5a8ad8;color:#fff;border-bottom-color:#2a5aa8}
-      #shList{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:5px;padding:2px}
+      #shCoins:empty{display:none}
+      #shList{flex:1;min-height:0;overflow:auto;touch-action:pan-y;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;padding:2px}
       .shRow{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;background:#eef0fa;border-radius:10px;padding:6px 8px;border:2px solid transparent;cursor:pointer}
       .shRow.sel{border-color:#f0b43a;background:#fff8e0}
       .shRow .ico{width:40px;height:40px;display:flex;align-items:center;justify-content:center;background:#fff;border-radius:8px;box-shadow:inset 0 0 0 2px #d8dcec}
@@ -240,6 +254,35 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         #shClose{min-height:38px;padding:4px;font-size:15px}
       }
       </style>
+      <style>
+      #wmap{position:absolute;inset:calc(var(--s)*4px);background:#f4e6c0;color:#3a2a14;border:calc(var(--s)*1px) solid #3a2a14;box-shadow:inset 0 0 0 calc(var(--s)*1.5px) #b8945a;border-radius:calc(var(--s)*3px);padding:10px;display:none;gap:14px;align-items:stretch}
+      #wmap.on{display:flex}
+      #wmCv{height:100%;width:auto;max-width:55%;object-fit:contain;border-radius:6px;flex:none;align-self:center;max-height:100%}
+      .wmSide{flex:1;display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto}
+      .wmSide h2{margin:0;font-size:max(20px,calc(var(--s)*8px));line-height:1.1}
+      .wmSide p{margin:0;font-size:max(15px,calc(var(--s)*5.5px))}
+      .wmSide ul{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:max(15px,calc(var(--s)*5.5px))}
+      .wmSide li{display:flex;gap:8px;align-items:baseline}
+      .wmSide li i{flex:none;width:12px;height:12px;border-radius:3px;display:inline-block}
+      #wmHere{font-weight:700;color:#c0392b}
+      #wmClose{margin-top:auto;background:#3a2a14;color:#fff6d8;border-radius:10px;padding:8px;min-height:44px;font-weight:700;font-size:max(16px,calc(var(--s)*6px))}
+      @container scr (max-width:520px) or (max-height:520px){#wmap{inset:4px;padding:6px;gap:8px}.wmSide h2{font-size:17px}.wmSide p,.wmSide ul{font-size:13px}#wmClose{min-height:38px;font-size:15px}.wmSide ul{display:none}}
+      </style>
+      <div id="wmap" role="dialog" aria-label="Mapamundi">
+        <canvas id="wmCv" aria-label="Mapa de la región"></canvas>
+        <div class="wmSide">
+          <h2>Mapamundi de Saberia</h2>
+          <p>Estás aquí: <span id="wmHere"></span></p>
+          <ul>
+            <li><i style="background:#58ac4a"></i>Bosque de las Sílabas</li>
+            <li><i style="background:#e6cf94"></i>Pueblo Abecedario</li>
+            <li><i style="background:#6a6070"></i>Guarida del Trol Trocapalabras (cerrada)</li>
+            <li><i style="background:#c8b890"></i>Más allá… tierras por descubrir</li>
+          </ul>
+          <button id="wmClose">Cerrar (B)</button>
+        </div>
+      </div>
+
       <div id="sheet" role="dialog" aria-label="Panel">
         <div class="shHead"><b id="shTitle"></b><span id="shCoins"></span></div>
         <div id="shTabs" role="tablist"></div>
@@ -251,6 +294,18 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
       <style>
       #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--s)*4px);background:linear-gradient(180deg,rgba(28,24,48,.25),rgba(28,24,48,.85));text-align:center;cursor:pointer}
       #title[hidden]{display:none}
+      #title h1,#banner,#shTitle,#create h2,#wmap h2{font-family:"Pixelify Sans",system-ui,sans-serif}
+      #tCodeBtn{margin-top:calc(var(--s)*3px);background:#fdfdf8;color:#2a2230;font-weight:700;border-radius:10px;padding:8px 16px;min-height:44px;font-size:max(15px,calc(var(--s)*5.5px));box-shadow:0 3px 0 #1a1528}
+      #codeBox{position:absolute;inset:0;margin:auto;width:min(340px,92%);height:fit-content;background:#fdfdf8;color:#2a2230;border:3px solid #2a2230;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+      #codeBox[hidden]{display:none}#codeBox h2{margin:0;font-size:22px;font-family:"Pixelify Sans",system-ui,sans-serif}
+      #kCode{background:#fff;color:#2a2230;font:inherit;font-size:22px;padding:8px 10px;border:3px solid #5a8ad8;border-radius:8px;text-transform:uppercase;letter-spacing:1px}
+      #kErr{margin:0;color:#c0392b;min-height:1.2em}#kWarn{margin:0;background:#fff4cc;border-radius:8px;padding:6px 10px;font-size:15px}
+      #codeBox div{display:flex;gap:8px}#codeBox div button{flex:1;min-height:44px;border-radius:8px;background:#eef0fa;font-weight:700}#kOk{background:#4ccf6a!important;color:#fff}
+      #profeBox{position:absolute;inset:0;margin:auto;width:min(320px,90%);height:fit-content;background:#fdfdf8;color:#2a2230;border:3px solid #2a2230;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+      #profeBox[hidden]{display:none}#profeBox h2{margin:0;font-size:22px}
+      #pCode{background:#fff;color:#2a2230;font:inherit;font-size:20px;padding:8px 10px;border:3px solid #5a8ad8;border-radius:8px}
+      #pErr{margin:0;color:#c0392b;min-height:1.2em}
+      #profeBox div{display:flex;gap:8px}#profeBox div button{flex:1;min-height:44px;border-radius:8px;background:#eef0fa;font-weight:700}#pOk{background:#4ccf6a!important;color:#fff}
       #title h1{margin:0;font-size:max(34px,calc(var(--s)*20px));line-height:1.05;font-weight:700;color:#fff6d8;text-shadow:0 calc(var(--s)*2px) 0 #e5503e,0 calc(var(--s)*4px) 0 #2a2230;text-wrap:balance}
       #title p{margin:0;font-size:max(15px,calc(var(--s)*7px));color:#e8e0ff}
       #title .go{margin-top:calc(var(--s)*6px);font-weight:700;color:#ffd84a;animation:blink 1.2s steps(2) infinite}
@@ -259,6 +314,22 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <h1>Aventura en el Cole</h1>
         <p>Capítulo 1 · El Reino de Saberia</p>
         <p class="go" id="tGo">Pulsa A para empezar</p>
+        <button id="tCodeBtn" hidden>Tengo un código de partida</button>
+      </div>
+      <div id="codeBox" hidden>
+        <h2>Tu código de partida</h2>
+        <label for="kCode">Escribe el código (por ejemplo LUNA-4827)</label>
+        <input id="kCode" autocomplete="off" autocapitalize="characters" maxlength="14">
+        <p id="kWarn" hidden>En este dispositivo ya hay una partida: se cambiará por la del código.</p>
+        <p id="kErr"></p>
+        <div><button id="kCancel">Cancelar</button><button id="kOk">Entrar</button></div>
+      </div>
+      <div id="profeBox" hidden>
+        <h2>Modo profe</h2>
+        <label for="pCode">Código</label>
+        <input id="pCode" type="password" autocomplete="off" autocapitalize="off">
+        <p id="pErr"></p>
+        <div><button id="pCancel">Cancelar</button><button id="pOk">Entrar</button></div>
       </div>
     </div>
   </div>
@@ -284,18 +355,21 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 </div>
 
 <!-- ?v= evita que el navegador use copias antiguas: súbelo al publicar cambios -->
-<script src="js/pixel.js?v=2"></script>
-<script src="js/world.js?v=2"></script>
-<script src="js/content-3.js?v=2"></script>
-<script src="js/items.js?v=2"></script>
-<script src="js/battle.js?v=2"></script>
-<script src="js/shop.js?v=2"></script>
-<script src="js/engine.js?v=2"></script>
+<script src="js/pixel.js?v=11"></script>
+<script src="js/world.js?v=11"></script>
+<script src="js/content-3.js?v=11"></script>
+<script src="js/repaso-3.js?v=11"></script>
+<script src="js/items.js?v=11"></script>
+<script src="js/battle.js?v=11"></script>
+<script src="js/shop.js?v=11"></script>
+<script src="js/quests.js?v=11"></script>
+<script src="js/engine.js?v=11"></script>
 <script>
 /* si falta algún archivo del juego, avisarlo en el título en vez de quedarse parado */
 (() => {
-  const need = { PX: 'pixel.js', GAME: 'engine.js', WORLD: 'world.js', CONTENT: 'content-3.js', ITEMS: 'items.js', BATTLE: 'battle.js', SHOP: 'shop.js' };
+  const need = { PX: 'pixel.js', GAME: 'engine.js', WORLD: 'world.js', CONTENT: 'content-3.js', ITEMS: 'items.js', BATTLE: 'battle.js', SHOP: 'shop.js', QUESTS: 'quests.js' };
   const miss = Object.keys(need).filter(k => typeof window[k] == 'undefined' && !(function () { try { return eval(k); } catch (e) { return false; } })());
+  if (typeof CONTENT != 'undefined' && !CONTENT.repaso) { miss.push('REPASO'); need.REPASO = 'repaso-3.js'; }
   if (!miss.length) return;
   window.GAME_BROKEN = true;
   const t = document.getElementById('tGo');

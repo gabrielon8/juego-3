@@ -191,7 +191,11 @@ function sign(c, ox, oy) {
 
 /* edificios */
 const BLD = {
-  house: { roof: ['#e0503e', '#a8322a', '#f28466'], wall: '#f6eedc', line: '#e0d2b6', style: 'planks' },
+  house: { roof: ['#e0503e', '#a8322a', '#f28466'], wall: '#f6eedc', line: '#e0d2b6', style: 'planks', chimney: true },
+  houseB: { roof: ['#3aa8a0', '#267670', '#6ad0c8'], wall: '#f6eedc', line: '#e0d2b6', style: 'planks', chimney: true },
+  houseC: { roof: ['#8a5ad0', '#5e3a98', '#b08ae8'], wall: '#f2e6d0', line: '#dccaa8', style: 'brick', chimney: true },
+  houseD: { roof: ['#e8a030', '#b0701a', '#f8c868'], wall: '#fbf2e2', line: '#e6d6b8', style: 'planks', chimney: true },
+  houseE: { roof: ['#5a7ad0', '#3a5498', '#8aa8f0'], wall: '#e8e0d0', line: '#cfc4ae', style: 'stone', chimney: true },
   shop: { roof: ['#3f82dc', '#2a5aa8', '#78b0f0'], wall: '#f4f6f8', line: '#d6dce4', style: 'planks' },
   library: { roof: ['#4a9a5a', '#2f6a3c', '#7cc88a'], wall: '#dcd2c0', line: '#bfb29a', style: 'stone' },
   school: { roof: ['#e87a3a', '#b0521e', '#f8a868'], wall: '#f2dca8', line: '#d8b878', style: 'brick' }
@@ -228,15 +232,24 @@ function building(c, ox, oy, o) {
   R(c, ox, oy + roofH - 4, Wp, 3, rd); R(c, ox, oy + roofH - 1, Wp, 2, 'rgba(0,0,0,.22)');
   R(c, ox, oy, 1, roofH, OUT); R(c, ox + Wp - 1, oy, 1, roofH, OUT); R(c, ox, oy, Wp, 1, OUT);
   // detalles por tipo
-  if (o.kind == 'house') { const cx = ox + Wp - 26; R(c, cx, oy - 0, 8, 10, OUT); R(c, cx + 1, oy + 1, 6, 9, '#b8604a'); R(c, cx + 1, oy + 1, 6, 2, '#d88a6a'); }
+  if (k.chimney) { const cx = ox + Wp - 26; R(c, cx, oy - 0, 8, 10, OUT); R(c, cx + 1, oy + 1, 6, 9, '#b8604a'); R(c, cx + 1, oy + 1, 6, 2, '#d88a6a'); }
   if (o.kind == 'school') {
     const cx = ox + Wp / 2, cy = oy + 15;
     for (let y = -7; y <= 7; y++) for (let x = -7; x <= 7; x++) { const r = Math.hypot(x, y); if (r <= 7) P(c, cx + x, cy + y, r > 6 ? OUT : '#fffaf0'); }
     R(c, cx, cy - 5, 1, 6, OUT); R(c, cx, cy, 4, 1, OUT); P(c, cx, cy, '#e03c3c');
     R(c, ox + 6, oy + roofH + 2, 2, 22, '#808890'); R(c, ox + 8, oy + roofH + 2, 10, 7, '#e03c3c'); R(c, ox + 8, oy + roofH + 4, 10, 3, '#f6d040');
   }
+  if (o.num != null) plaque(c, dx + 2, dy - 12, o.num);
   if (o.kind == 'shop') { const sx = dx - 1, sy = dy - 11; R(c, sx, sy, 18, 8, OUT); R(c, sx + 1, sy + 1, 16, 6, '#fff6e0'); R(c, sx + 7, sy + 2, 4, 4, '#e0503e'); R(c, sx + 8, sy + 1, 2, 1, '#8a6a4a'); P(c, sx + 7, sy + 2, '#ff9a8a'); }
   if (o.kind == 'library') { const sx = dx - 1, sy = dy - 11; R(c, sx, sy, 18, 8, OUT); R(c, sx + 1, sy + 1, 16, 6, '#fff6e0'); R(c, sx + 3, sy + 2, 6, 4, '#3f7ad8'); R(c, sx + 9, sy + 2, 6, 4, '#3f7ad8'); R(c, sx + 9, sy + 2, 1, 4, OUT); R(c, sx + 4, sy + 3, 4, 1, '#cfe0ff'); R(c, sx + 10, sy + 3, 4, 1, '#cfe0ff'); }
+}
+/* placa con el número de la casa (cifras de 3×5) */
+const DIG = ['111101101101111', '010110010010111', '111001111100111', '111001111001111', '101101111001001', '111100111001111', '111100111101111', '111001010010010', '111101111101111', '111101111001111'];
+function plaque(c, x, y, num) {
+  const t = String(num), w = t.length * 4 + 3;
+  x += Math.floor((12 - w) / 2);
+  R(c, x, y, w, 9, OUT); R(c, x + 1, y + 1, w - 2, 7, '#fff6e0'); R(c, x + 1, y + 7, w - 2, 1, '#d8c8a0');
+  [...t].forEach((d, i) => { const m = DIG[+d]; for (let k = 0; k < 15; k++) if (m[k] == '1') P(c, x + 2 + i * 4 + k % 3, y + 2 + (k / 3 | 0), '#2a5aa8'); });
 }
 function win(c, x, y) {
   R(c, x, y, 12, 11, OUT); R(c, x + 1, y + 1, 10, 9, '#7cc4ec');
@@ -299,12 +312,66 @@ function bed(c, ox, oy) {
 function winIn(c, ox, oy) { win(c, ox + 2, oy + 3); }
 function picture(c, ox, oy) { R(c, ox + 2, oy + 4, 12, 10, '#7a4a26'); R(c, ox + 3, oy + 5, 10, 8, '#9fd0ff'); R(c, ox + 3, oy + 10, 10, 3, '#58ac4a'); R(c, ox + 9, oy + 6, 2, 2, '#ffd84a'); }
 
+/* plaza y mercadillo */
+function fountain(c, ox, oy) {
+  R(c, ox + 3, oy + 27, 26, 3, G.dark);
+  R(c, ox + 2, oy + 14, 28, 14, OUT); R(c, ox + 3, oy + 15, 26, 12, '#c8c8d4'); R(c, ox + 3, oy + 15, 26, 2, '#e8e8f0');
+  R(c, ox + 5, oy + 17, 22, 7, '#4f98e8'); R(c, ox + 6, oy + 18, 6, 1, '#9fd0ff'); R(c, ox + 18, oy + 21, 5, 1, '#9fd0ff');
+  R(c, ox + 3, oy + 24, 26, 3, '#a8a8b8');
+  R(c, ox + 13, oy + 6, 6, 13, OUT); R(c, ox + 14, oy + 7, 4, 12, '#b8b8c8');
+  R(c, ox + 9, oy + 4, 14, 4, OUT); R(c, ox + 10, oy + 5, 12, 2, '#d8d8e4');
+  for (const [x, y] of [[11, 1], [13, 0], [16, 0], [18, 1], [10, 3], [21, 3], [8, 7], [23, 7], [7, 11], [24, 11]]) P(c, ox + x, oy + y, '#9fd0ff');
+}
+function stall(c, ox, oy, o) {
+  const Wp = o.w * 16;
+  R(c, ox + 1, oy + 30, Wp - 2, 2, G.dark);
+  R(c, ox + 2, oy + 6, 2, 24, '#5a3418'); R(c, ox + Wp - 4, oy + 6, 2, 24, '#5a3418');
+  R(c, ox, oy, Wp, 10, OUT);
+  for (let x = 1; x < Wp - 1; x += 6) R(c, ox + x, oy + 1, 3, 8, '#e5503e'), R(c, ox + x + 3, oy + 1, 3, 8, '#fff6e0');
+  for (let x = 0; x < Wp; x += 6) R(c, ox + x + 1, oy + 9, 4, 2, '#e5503e');
+  R(c, ox + 1, oy + 18, Wp - 2, 12, OUT); R(c, ox + 2, oy + 19, Wp - 4, 10, '#c98a4c'); R(c, ox + 2, oy + 19, Wp - 4, 2, '#e4aa6a');
+  const cols = ['#3f7ad8', '#e03c3c', '#f0c040', '#8a5ad0', '#2fa860'];
+  for (let i = 0; i < o.w * 2; i++) { const x = ox + 5 + i * 7; if (x + 5 > ox + Wp - 4) break; R(c, x, oy + 13, 5, 6, OUT); R(c, x + 1, oy + 14, 3, 5, cols[i % cols.length]); }
+}
+/* tu cuarto */
+function poster(c, ox, oy) {
+  R(c, ox + 2, oy + 2, 12, 13, OUT); R(c, ox + 3, oy + 3, 10, 11, '#1e2a5a');
+  R(c, ox + 4, oy + 4, 3, 3, '#f0c040'); P(c, ox + 9, oy + 5, '#e88a3a'); R(c, ox + 9, oy + 8, 2, 2, '#4f98e8'); P(c, ox + 6, oy + 10, '#d84a3a'); R(c, ox + 10, oy + 11, 2, 2, '#c8a070');
+  P(c, ox + 12, oy + 4, '#ffffff'); P(c, ox + 4, oy + 12, '#ffffff');
+}
+function frameArt(c, ox, oy) {
+  R(c, ox + 1, oy + 3, 14, 11, '#7a4a26'); R(c, ox + 2, oy + 4, 12, 9, '#9fd0ff');
+  R(c, ox + 2, oy + 9, 12, 4, '#58ac4a'); R(c, ox + 5, oy + 7, 4, 3, '#2c6a30'); R(c, ox + 9, oy + 6, 3, 4, '#3f8a3a'); R(c, ox + 2, oy + 11, 12, 1, '#4f98e8'); R(c, ox + 11, oy + 5, 2, 2, '#ffd84a');
+}
+function globeObj(c, ox, oy) {
+  R(c, ox + 4, oy + 13, 8, 2, '#4a2c16'); R(c, ox + 7, oy + 10, 2, 4, '#8a6a3a');
+  R(c, ox + 3, oy + 1, 10, 10, OUT); R(c, ox + 2, oy + 3, 12, 6, OUT);
+  R(c, ox + 4, oy + 2, 8, 8, '#4f98e8'); R(c, ox + 3, oy + 4, 10, 4, '#4f98e8');
+  R(c, ox + 5, oy + 3, 3, 3, '#58ac4a'); R(c, ox + 9, oy + 6, 3, 2, '#58ac4a'); P(c, ox + 5, oy + 3, '#ffffff');
+  R(c, ox + 13, oy + 2, 1, 9, '#c8a040');
+}
+function fishtank(c, ox, oy) {
+  R(c, ox + 1, oy + 9, 14, 7, '#4a2c16'); R(c, ox + 2, oy + 10, 12, 3, '#a8743e'); R(c, ox + 3, oy + 13, 2, 3, '#5a3418'); R(c, ox + 11, oy + 13, 2, 3, '#5a3418');
+  R(c, ox + 2, oy + 1, 12, 9, OUT); R(c, ox + 3, oy + 2, 10, 7, '#9fd0ff'); R(c, ox + 3, oy + 4, 10, 5, '#4f98e8');
+  R(c, ox + 6, oy + 5, 4, 2, '#f0a030'); P(c, ox + 10, oy + 5, '#f0a030'); P(c, ox + 10, oy + 6, '#f0a030'); P(c, ox + 7, oy + 5, OUT);
+  P(c, ox + 4, oy + 3, '#ffffff'); R(c, ox + 4, oy + 8, 2, 1, '#58ac4a');
+}
+function telescope(c, ox, oy) {
+  R(c, ox + 3, oy + 14, 10, 2, 'rgba(0,0,0,.2)');
+  for (const [x1, y1] of [[4, 15], [8, 15], [12, 15]]) for (let t = 0; t <= 6; t++) P(c, ox + 8 + Math.round((x1 - 8) * t / 6), oy + 9 + Math.round((y1 - 9) * t / 6), '#5a3418');
+  for (let t = 0; t < 10; t++) { R(c, ox + 2 + t, oy + 9 - Math.round(t * .7), 3, 3, OUT); R(c, ox + 3 + t, oy + 10 - Math.round(t * .7), 1, 1, '#c8a040'); }
+  R(c, ox + 12, oy + 1, 3, 3, '#e8c060');
+}
+
 const OBJ = {
   tree: { w: 2, h: 2, draw: tree }, bush: { w: 1, h: 1, draw: bush }, rock: { w: 1, h: 1, draw: rock },
   fence: { w: 1, h: 1, draw: fence }, sign: { w: 1, h: 1, draw: sign },
   building: { draw: building }, shelf: { w: 1, h: 2, draw: shelf }, table: { h: 1, draw: table },
   desk: { w: 1, h: 1, draw: desk }, board: { h: 2, draw: board }, counter: { h: 1, draw: counter },
-  plant: { w: 1, h: 1, draw: plant }, bed: { w: 1, h: 2, draw: bed }, winIn: { w: 1, h: 1, draw: winIn, pass: true }, picture: { w: 1, h: 1, draw: picture, pass: true }
+  plant: { w: 1, h: 1, draw: plant }, bed: { w: 1, h: 2, draw: bed }, winIn: { w: 1, h: 1, draw: winIn, pass: true }, picture: { w: 1, h: 1, draw: picture, pass: true },
+  fountain: { w: 2, h: 2, draw: fountain }, stall: { h: 2, draw: stall },
+  poster: { w: 1, h: 1, draw: poster, pass: true }, frameArt: { w: 1, h: 1, draw: frameArt, pass: true },
+  globe: { w: 1, h: 1, draw: globeObj }, fishtank: { w: 1, h: 1, draw: fishtank }, telescope: { w: 1, h: 1, draw: telescope }
 };
 
 /* ---------- personajes ---------- */
@@ -367,6 +434,17 @@ const ICONS = {
   vest: ["..ooo..ooo..", ".oLLLooLLLo.", "oLLLLLLLLLLo", "oLhLLLLLLLLo", ".oLLLLLLLLo.", ".oLLLLLLLLo.", ".oLLLLwLLLo.", ".oLLLLLLLLo.", ".oLLLLwLLLo.", ".oDDDDDDDDo.", ".oooooooooo.", "............"],
   hourglass: ["oooooooooooo", ".okkkkkkkko.", "..oLLLLLLo..", "...oLLLLo...", "....oLLo....", ".....oo.....", ".....oo.....", "....owLo....", "...owLLLo...", "..oLLLLLLo..", ".okkkkkkkko.", "oooooooooooo"],
   clover: ["...oo..oo...", "..oLLooLLo..", "..oLhLLLLo..", "...oLLLLo...", ".oooLLLLooo.", "oLhLLooLLLLo", "oLLLLooLLLLo", ".ooooLLoooo.", ".....oDo....", ".....oDo....", "....oDo.....", "....oo......"],
+  phone: ["...oooooo...", "..oLLLLLLo..", "..oLwwwwLo..", "..oLwttwLo..", "..oLwwwwLo..", "..oLwttwLo..", "..oLwwwwLo..", "..oLwwwwLo..", "..oLLLLLLo..", "..oLLhhLLo..", "..oLLLLLLo..", "...oooooo..."],
+  map: ["oooooooooooo", "owwLwwwwwkwo", "owLLLwwwkkwo", "owLhLwwwwkwo", "owwLwwttwwwo", "owwwwtwwtwwo", "owwwtwwwwtwo", "owkwwwwwwtwo", "okkkwwLLwwwo", "owkwwLLLLwwo", "owwwwwLLwwwo", "oooooooooooo"],
+  cookie: ["............", "...oooooo...", "..oLLLLLLo..", ".oLLDLLLLLo.", ".oLLLLLDLLo.", ".oLDLLLLLLo.", ".oLLLLDLLLo.", ".oLLDLLLLDo.", ".oLLLLLLLLo.", "..oLLLDLLo..", "...oooooo...", "............"],
+  cap: ["............", "............", "....oooo....", "...oLLLLo...", "..oLhLLLLo..", "..oLLLLLLo..", "..oLLLLLLoo.", "..oDDDDDDDDo", "..oooooooooo", "............", "............", "............"],
+  shirt: ["............", "..ooo..ooo..", ".oLLLooLLLo.", "oLLLLLLLLLLo", "oLhLLLLLLLLo", "ooooLLLLoooo", "...oLLLLo...", "...oLLLLo...", "...oLLLLo...", "...oLLLLo...", "...oDDDDo...", "...oooooo..."],
+  pants: ["............", "..oooooooo..", "..oDDDDDDo..", "..oLLLLLLo..", "..oLhLLLLo..", "..oLLooLLo..", "..oLLooLLo..", "..oLLooLLo..", "..oLLooLLo..", "..oLLooLLo..", "..oDDooDDo..", "..oooooooo.."],
+  shoe: ["............", "............", "............", "....oooo....", "....oLLo....", "....oLLooo..", "...oLhLLLLo.", "..oLLLLLLLLo", "..oLLLLLLLLo", "..owwwwwwwwo", "..oooooooooo", "............"],
+  poster: ["oooooooooooo", "okkkkkkkkkko", "okLLLLLLLLko", "okLLwLLLLLko", "okLLLLLhhLko", "okLLLLhhhhko", "okLwLLLhhLko", "okLLLLLLLLko", "okLLLwLLwLko", "okLLLLLLLLko", "okkkkkkkkkko", "oooooooooooo"],
+  globe: ["....oooo....", "..ooLLLLoo..", ".oLLkkLLLLo.", ".oLkkkLLLLo.", "oLLLkLLLkkLo", "oLLLLLLkkkLo", "oLLLLLLLkLLo", ".oLLkkLLLLo.", ".oLLLkLLLLo.", "..ooLLLLoo..", "....oooo....", "...kkkkkk..."],
+  fish: ["oooooooooooo", "owwwwwwwwwwo", "owhwwwwwwwwo", "owwwwLLLwwwo", "owwwLLLLLwLo", "owwLLoLLLLLo", "owwwLLLLLwLo", "owwwwLLLwwwo", "owwwwwwwwwwo", "okkkkkkkkkko", "oDDDDDDDDDDo", "oooooooooooo"],
+  scope: ["..........oo", "........ooLo", "......ooLLLo", "....ooLLLLo.", "..ooLLLLoo..", "..oLLLoo....", "...ooo......", "....ok......", "...okko.....", "..ok..ko....", ".ok....ko...", ".o......o..."],
   book: [".oooooooooo.", "oLLLLLLLLLwo", "oLhLLLLLLLwo", "oLLwwwwLLLwo", "oLLwttwLLLwo", "oLLwwwwLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oDDDDDDDDDwo", ".oooooooooo."]
 };
 const iconCache = {};
@@ -378,5 +456,17 @@ function makeIcon(shape, col) {
   return iconCache[k] = cv;
 }
 
-return { TS, GROUND, SOLID_GROUND, OBJ, makeSprite, makeMonster, makeIcon, ICONS, ANIM, tall, hash };
+/* Plumo, el búho compañero (16×16, 2 fotogramas: alas abajo / arriba) */
+const OWL = [
+  ["................", "...oo......oo...", "...obo....obo...", "...obboooobbo...", "..obbbbbbbbbbo..", "..obwwwbbwwwbo..", "..obwewbbwewbo..", "..obwwwyywwwbo..", "..odbbbyybbbdo..", ".odbbllllllbbdo.", ".odbllllllllbdo.", ".odbllllllllbdo.", "..odbllllllbdo..", "...obbbbbbbbo...", "....oyo..oyo....", "................"],
+  ["................", "...oo......oo...", "...obo....obo...", "...obboooobbo...", "..obbbbbbbbbbo..", "..obwwwbbwwwbo..", "..obwewbbwewbo..", "..obwwwyywwwbo..", "oddobbbyybbbodd.", "oddbbllllllbbddo", ".o.bllllllllb.o.", "...bllllllllb...", "..obllllllllbo..", "...obbbbbbbbo...", "....oyo..oyo....", "................"]
+];
+function makeOwl() {
+  const cv = document.createElement('canvas'); cv.width = 32; cv.height = 16; const c = cv.getContext('2d');
+  const pal = { o: OUT, b: '#9a6a3a', d: '#6a4224', l: '#f0d8a8', w: '#ffffff', e: '#2a2230', y: '#f0b43a' };
+  OWL.forEach((rows, f) => rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch != '.') P(c, f * 16 + x, y, pal[ch]); })));
+  return cv;
+}
+
+return { TS, GROUND, SOLID_GROUND, OBJ, makeSprite, makeMonster, makeIcon, makeOwl, ICONS, ANIM, tall, hash };
 })();

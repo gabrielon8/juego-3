@@ -64,5 +64,46 @@ function challenge(topic, level) {
     return TYPES[t](p);
   }
 }
-return { challenge };
+/* ---------- CUENTAS: sumas y restas con llevadas (3.º) ----------
+   Recado del Decano: tres cuentas encadenadas cuyo resultado final
+   es el número de la casa (target). Cambian en cada partida. */
+const units = n => n % 10;
+function mathOpts(ok, wrong) {
+  const opts = [ok];
+  for (const w of shuf(wrong)) { if (w > 0 && !opts.includes(w)) opts.push(w); if (opts.length == 4) break; }
+  for (let d = 2; opts.length < 4; d++) if (!opts.includes(ok + d)) opts.push(ok + d);
+  return shuf(opts).map(String);
+}
+// error típico de la resta: restar «el pequeño del grande» en cada cifra
+const noBorrow = (a, b) => +[...String(a)].reverse().map((d, i) => Math.abs(+d - +(String(b).split('').reverse()[i] || 0))).reverse().join('');
+const SUMA = 'Recuerda: si las unidades suman 10 o más, te llevas una a las decenas.';
+const RESTA = 'Recuerda: si arriba hay menos unidades que abajo, pide prestada una decena.';
+function recado(target) {
+  let a, b, c, e, s1, s2;
+  do { e = R(27, 89); s2 = target + e; } while (units(s2) >= units(e));            // resta con llevada
+  do { c = R(17, 49); s1 = s2 - c; } while (s1 < 30 || units(s1) == 9 || units(s1) + units(c) < 10); // suma con llevada (y que la 1.ª también pueda llevarse)
+  do { a = R(12, s1 - 12); b = s1 - a; } while (b < 11 || units(a) + units(b) < 10);
+  const sum = (q, x, y, r, last) => ({ q, ok: String(r), opts: mathOpts(r, [r - 10, r + 10, r + 1, r - 1]), exp: `${x} + ${y} = ${r}.`, hint: SUMA });
+  return [
+    sum(`Paso 1 de 3: ${a} + ${b} = ?`, a, b, s1),
+    sum(`Paso 2 de 3: al resultado súmale ${c}. ${s1} + ${c} = ?`, s1, c, s2),
+    { q: `Paso 3 de 3: ahora réstale ${e}. ${s2} − ${e} = ?`, ok: String(target), opts: mathOpts(target, [noBorrow(s2, e), target + 10, target - 10, target + 1]),
+      exp: `${s2} − ${e} = ${target}. ¡Es el número de la casa!`, hint: RESTA }
+  ];
+}
+/* misión del móvil: restas con llevadas (rebaja, lo que falta y lo que te queda) */
+function movil(coins) {
+  let F, M, P, D, P0;
+  do { F = R(20, 38); M = R(96, 139); P = M + F; } while (units(P) >= units(M));
+  do { D = R(21, 48); P0 = P + D; } while (units(P0) >= units(D));
+  const res = (q, a, b, r, exp) => ({ q, ok: String(r), opts: mathOpts(r, [noBorrow(a, b), r + 10, r - 10, r + 1]), exp,
+    hint: units(a) < units(b) ? RESTA : 'Resta primero las unidades y después las decenas.' });
+  const pz = [
+    res(`El móvil costaba ${P0} monedas, pero Don Ernesto lo rebaja ${D}. ¿Cuánto cuesta ahora? ${P0} − ${D} = ?`, P0, D, P, `${P0} − ${D} = ${P}. El móvil cuesta ${P} monedas.`),
+    res(`Mamá tiene ${M} monedas ahorradas. ¿Cuántas le faltan? ${P} − ${M} = ?`, P, M, F, `${P} − ${M} = ${F}. A mamá le faltan ${F} monedas.`)];
+  if (coins >= F) pz.push(res(`Tú tienes ${coins} monedas. Si le dieras ${F} a mamá, ¿cuántas te quedarían? ${coins} − ${F} = ?`, coins, F, coins - F, `${coins} − ${F} = ${coins - F}. Te quedarían ${coins - F} monedas.`));
+  pz.forEach((p, i) => p.q = `Paso ${i + 1} de ${pz.length}: ${p.q}`);
+  return { puzzle: pz, F, P, M };
+}
+return { challenge, recado, movil };
 })();

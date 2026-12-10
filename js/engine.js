@@ -19,7 +19,7 @@ function compile(id) {
   const def = WORLD.MAPS[id], { w, h, g } = def;
   const solid = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (PX.SOLID_GROUND.includes(g[y][x])) solid[y * w + x] = 1;
-  const objs = def.objs.map(o => { const s = PX.OBJ[o.type]; return { ...o, w: o.w || s.w || 1, h: o.h || s.h || 1, pass: !!s.pass }; });
+  const objs = def.objs.filter(o => !o.need || (S && (o.need.startsWith('town:') ? S.town.includes(o.need.slice(5)) : ITEMS.has(S, o.need)))).map(o => { const s = PX.OBJ[o.type]; return { ...o, w: o.w || s.w || 1, h: o.h || s.h || 1, pass: !!s.pass }; });
   for (const o of objs) if (!o.pass) for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const X = o.x + i, Y = o.y + j; if (X >= 0 && Y >= 0 && X < w && Y < h) solid[Y * w + X] = 1; }
   for (const wp of def.warps) solid[wp.y * w + wp.x] = 0;
   const frames = [0, 1, 2].map(f => {
@@ -33,33 +33,113 @@ function compile(id) {
   });
   const signs = {}; for (const o of objs) if (o.type == 'sign') signs[o.x + ',' + o.y] = o.lines;
   const counters = new Set(); for (const o of objs) if (o.type == 'counter') for (let i = 0; i < o.w; i++) counters.add((o.x + i) + ',' + o.y);
+  const acts = {}; for (const o of objs) if (o.act) for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) acts[(o.x + i) + ',' + (o.y + j)] = o.act;
   const warps = {}; for (const wp of def.warps) warps[wp.x + ',' + wp.y] = wp;
   const npcs = def.npcs.map(n => ({ ...n, px: n.x * TS, py: n.y * TS, fx: n.x, fy: n.y, hx: n.x, hy: n.y, moving: false, t: 0, step: 0, timer: 1 + Math.random() * 3, alert: 0, approach: false }));
-  return compiled[id] = { def, w, h, g, solid, frames, signs, warps, npcs, counters };
+  return compiled[id] = { def, w, h, g, solid, frames, signs, warps, npcs, counters, acts };
+}
+/* al pagar una obra o comprar algo para tu cuarto, el mapa cambia (los personajes siguen donde estaban) */
+function recompile() {
+  const old = MAP; for (const k in compiled) delete compiled[k];
+  if (old) { MAP = compile(old.def.id); MAP.npcs = old.npcs; refresh(); }
 }
 
 /* ---------- partida ---------- */
 const DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const OPP = { up: 'down', down: 'up', left: 'right', right: 'left' };
-const KEY = 'aventura_save_v1';
+let KEY = 'aventura_save_v1', profe = false; // en modo profe se guarda aparte
 let S = null;
 const P = { x: 0, y: 0, fx: 0, fy: 0, px: 0, py: 0, dir: 'down', moving: false, t: 0, dur: .2, step: 0, look: WORLD.PLAYERS[0] };
+const OWL = { px: 0, py: 0, tx: 0, ty: 0, img: PX.makeOwl() };
+const restyle = () => { if (S) P.look = ITEMS.look(WORLD.PLAYERS[S.look] || WORLD.PLAYERS[0], S); };
 let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
 
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
-function save() { if (!S || !MAP) return; Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+function save(force) { if (!S || !MAP) return; Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); syncSave(force === true); }
+
+/* ---------- progreso de los testers en la nube ----------
+   Solo funciona en el enlace de Claude con la sesión iniciada (capacidad «db»).
+   Cada tester escribe su propio resumen en testers/<su id>; solo el dueño ve la lista.
+   En otro sitio (Cloudflare, archivo local) no hace nada. */
+const CLOUD = { db: null, id: null, last: '', t: 0 };
+(async () => {
+  try {
+    if (!window.claude || !claude.use) return;
+    const db = await claude.use('db'), user = await claude.use('user');
+    if (!db || !user) return;
+    CLOUD.id = await user.id(); CLOUD.db = db;
+  } catch (e) {}
+})();
+function cloudSave(force) {
+  if (!CLOUD.db || !CLOUD.id || !S || profe) return;
+  const now = Date.now(); if (!force && now - CLOUD.t < 20000) return;
+  const p = { name: S.name, lvl: BATTLE.lvlOf(S.xp), xp: S.xp, coins: S.coins, tut: S.tut || 0, mq: S.mq || 0, defeated: S.defeated.slice(),
+    owl: ITEMS.owlLevel(S), town: S.town.slice(), place: MAP ? MAP.def.name : '', goal: goal() };
+  const k = JSON.stringify(p); if (k == CLOUD.last) return;
+  CLOUD.t = now; CLOUD.last = k;
+  // si no tiene permiso (entró por el enlace público sin invitación), se deja de intentar; puede seguir jugando igual
+  const off = () => { CLOUD.fails = (CLOUD.fails || 0) + 1; CLOUD.last = ''; if (CLOUD.fails >= 3) CLOUD.id = null; };
+  try { CLOUD.db.doc('testers/' + CLOUD.id).set({ ...p, at: now }).then(() => CLOUD.fails = 0, off); } catch (e) { off(); }
+}
+/* ---------- códigos de partida (Cloudflare Pages + D1) ----------
+   Si el sitio tiene la API (/api/ping responde), cada partida recibe un código tipo LUNA-4827,
+   se copia al servidor mientras juegas y se puede recuperar en otro dispositivo.
+   Si no la tiene (archivo local, enlace de Claude…), todo sigue igual que antes. */
+const SYNC = { on: false, code: '', t: 0, last: '', busy: false };
+try { SYNC.code = localStorage.getItem('aventura_code') || ''; } catch (e) {}
+const syncFetch = (path, opt) => fetch(path, { cache: 'no-store', ...opt });
+(async () => { try { const r = await syncFetch('/api/ping'); const j = r.ok && await r.json(); if (j && j.ok) { SYNC.on = true; $('tCodeBtn').hidden = false; } } catch (e) {} })();
+async function syncSave(force) {
+  if (!SYNC.on || !S || profe || SYNC.busy) return;
+  const now = Date.now(); if (!force && now - SYNC.t < 15000) return;
+  const k = JSON.stringify(S); if (!force && k == SYNC.last && SYNC.code) return;
+  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, rq: S.rq || 0, defeated: S.defeated.length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
+  SYNC.busy = true; SYNC.t = now; let again = false;
+  try {
+    const r = await syncFetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: SYNC.code, nick: S.name, save: S, sum }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.code) {
+      SYNC.last = k;
+      if (j.code != SYNC.code) { SYNC.code = j.code; try { localStorage.setItem('aventura_code', j.code); } catch (e) {} announceCode(); }
+    } else if (r.status == 404) { SYNC.code = ''; SYNC.t = 0; try { localStorage.removeItem('aventura_code'); } catch (e) {} again = true; } // el profe borró ese código: se crea otro
+  } catch (e) {}
+  SYNC.busy = false;
+  if (again) syncSave(true);
+}
+/* cuando se crea el código, se avisa en cuanto no haya nada más en pantalla */
+function announceCode() {
+  const t = setInterval(() => {
+    if (mode == 'play' && !DLG.on && !busy && !BATTLE.on && !SHOP.on && !P.moving) {
+      clearInterval(t);
+      say('', [`Tu código de partida es ${SYNC.code}.`, 'Apúntalo: con él puedes seguir jugando en otra tableta o en otro ordenador. También lo ves siempre en el menú.']);
+    }
+  }, 700);
+}
+addEventListener('visibilitychange', () => { if (document.hidden) syncSave(true); });
+
+async function cloudList() {
+  if (!CLOUD.db) return null;
+  const q = CLOUD.db.collection('testers').get();
+  const snap = await Promise.race([q, new Promise((_, no) => setTimeout(() => no('tiempo'), 10000))]);
+  return snap.docs.map(d => d.data()).sort((a, b) => (b.at || 0) - (a.at || 0));
+}
 const fmt = t => t.replace(/\{nombre\}/g, S ? S.name : '');
 const beaten = id => S && S.defeated.includes(id);
 
 function enter(id, x, y, dir, quiet) {
   MAP = compile(id);
   Object.assign(P, { x, y, fx: x, fy: y, px: x * TS, py: y * TS, dir: dir || P.dir, moving: false });
-  for (const n of MAP.npcs) { n.alert = 0; n.approach = false; }
+  const [bx, by] = DIRS[OPP[P.dir]]; Object.assign(OWL, { tx: x + bx, ty: y + by, px: (x + bx) * TS, py: (y + by) * TS }); // Plumo, detrás de ti
+  refresh();
+  for (const n of MAP.act) { n.alert = 0; n.approach = false; n.path = null; }
   if (!quiet) { banner(MAP.def.name); save(); }
 }
 
+/* personajes presentes: algunos aparecen o se van según la historia (show) */
+function refresh() { if (MAP) MAP.act = MAP.npcs.filter(n => !n.show || n.show(S)); }
+
 /* ---------- colisiones ---------- */
-const npcAt = (x, y) => MAP.npcs.find(n => n.x == x && n.y == y);
+const npcAt = (x, y) => MAP.act.find(n => n.x == x && n.y == y);
 function free(x, y, self) {
   if (x < 0 || y < 0 || x >= MAP.w || y >= MAP.h) return false;
   if (MAP.solid[y * MAP.w + x]) return false;
@@ -78,6 +158,16 @@ addEventListener('keydown', e => {
     if (d) { e.preventDefault(); return BATTLE.nav(d); }
     if (/^[1-9]$/.test(e.key)) return BATTLE.num(+e.key);
   }
+  if (mapOn()) { if (!e.repeat && !d) closeMap(); return; }
+  if (menuOn()) {
+    if (d) { e.preventDefault(); return menuNav(d); }
+    if (e.repeat) return;
+    if ([' ', 'Enter', 'z', 'Z'].includes(e.key)) { e.preventDefault(); return pressA(); }
+    if (['x', 'X', 'Shift', 'Escape', 'm', 'M'].includes(e.key)) return toggleMenu();
+    return;
+  }
+  if (mode == 'profeCode' || mode == 'codeBox') return;
+  if (mode == 'title' && (e.key == 'p' || e.key == 'P')) return profeAsk();
   if (SHOP.on) {
     if (d) { e.preventDefault(); return SHOP.nav(d); }
     if (e.repeat) return;
@@ -104,7 +194,8 @@ function padDir(e) {
 const showPad = d => pad.dataset.dir = d || '';
 pad.addEventListener('pointerdown', e => {
   e.preventDefault(); pad.setPointerCapture(e.pointerId); unlockAudio();
-  const d = padDir(e); if (BATTLE.on) { d && BATTLE.nav(d); return; } if (SHOP.on) { d && SHOP.nav(d); return; } touchDir = d; showPad(d);
+  const d = padDir(e); if (BATTLE.on) { d && BATTLE.nav(d); return; } if (SHOP.on) { d && SHOP.nav(d); return; }
+  if (menuOn()) { d && menuNav(d); showPad(d); return; } touchDir = d; showPad(d);
 });
 pad.addEventListener('pointermove', e => { if (pad.hasPointerCapture(e.pointerId) && !BATTLE.on && !SHOP.on) { touchDir = padDir(e); showPad(touchDir); } });
 for (const t of ['pointerup', 'pointercancel']) pad.addEventListener(t, () => { touchDir = null; showPad(null); });
@@ -114,12 +205,14 @@ for (const t of ['pointerup', 'pointercancel', 'pointerleave']) $('bB').addEvent
 $('bStart').addEventListener('click', () => toggleMenu());
 
 function pressA() {
+  if (SHOP.on && mode == 'profe') return SHOP.a();
   if (mode == 'title') return titleGo();
   if (mode == 'story') return storyNext();
   if (mode == 'create') return;
   if (BATTLE.on) return BATTLE.a();
   if (SHOP.on) return SHOP.a();
-  if ($('menu').classList.contains('on')) return;
+  if (mapOn()) return closeMap();
+  if (menuOn()) { const b = menuBtns()[mSel]; if (b) { blip(660, .04); b.click(); } return; }
   if (DLG.on) return DLG.next();
   if (busy || P.moving) return;
   const [dx, dy] = DIRS[P.dir], x = P.x + dx, y = P.y + dy;
@@ -128,10 +221,13 @@ function pressA() {
   if (n && !n.moving) { n.dir = OPP[P.dir]; blip(520); return talk(n); }
   const s = MAP.signs[x + ',' + y];
   if (s && P.dir != 'down') { blip(520); return say('', s); }
+  const a = MAP.acts[x + ',' + y];
+  if (a) { blip(520); return useObj(a); }
 }
 function pressB() {
   if (BATTLE.on) return BATTLE.b();
   if (SHOP.on) return SHOP.close();
+  if (mapOn()) return closeMap();
   if ($('menu').classList.contains('on')) return toggleMenu();
   if (DLG.on) DLG.next();
 }
@@ -159,22 +255,59 @@ function updDlg(dt) {
 function talk(n) {
   if (n.trainer && !beaten(n.id)) return challenge(n);
   if (n.id == 'profe' && !S.tut) return tutorial(n);
+  if (QUESTS.talk(n, API)) return;
   if (n.id == 'mama') return say(n.name, n.lines, () => { S.hp = BATTLE.maxHp(S); save(); blip(990, .2); });
   if (n.id == 'tendero') return say(n.name, n.lines, () => sheet('shop', () => say(n.name, WORLD.STORY.shopBye)));
+  const T = WORLD.STORY;
+  if (n.id == 'alcaldesa' && ITEMS.WORKS.some(w => !S.town.includes(w.id))) return say(n.name, T.alcaldesa, () => sheet('works'));
+  if (n.id == 'lola') return say(n.name, T.lola, () => sheet('market'));
+  if (n.id == 'biblio' && S.tut && !S.owl) return say(n.name, T.rosaOwl, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', T.owlGot); });
+  if (n.id == 'biblio' && S.town.includes('aula')) return say(n.name, T.rosaClass, () => sheet('classes'));
+  if (!n.trainer && n.id != 'tom' && Math.random() < .4) return say(n.name, tip());
   say(n.name, n.lines);
+}
+/* teoría útil para lo que estás haciendo: cuentas con el recado, sílabas el resto del capítulo 1 */
+let tipLast = {};
+function tip() {
+  const X = WORLD.TIPS, topic = S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : S.xq >= 2 && S.rq < 31 ? 'repaso' : 'silabas', L = X[topic];
+  let i; do i = Math.random() * L.length | 0; while (L.length > 1 && i == tipLast[topic]);
+  tipLast[topic] = i;
+  return [X.intro[Math.random() * X.intro.length | 0], ...L[i]];
+}
+
+/* objetos que se usan con A: la fuente y el puesto de Lola */
+function useObj(a) {
+  if (a == 'fuente') return say('', WORLD.STORY.fuente, () => { S.hp = BATTLE.maxHp(S); save(); blip(990, .2); });
+  if (a == 'lola') { const n = MAP.act.find(n => n.id == 'lola'); return n ? talk(n) : null; }
+}
+
+/* elegir entre varias opciones (usa el mismo panel que la tienda) */
+function choose(title, hello, opts) {
+  busy = true; held.length = 0; touchDir = null; showPad(null);
+  SHOP.open({ title, hello, onClose: next => { busy = false; save(); next && next(); },
+    rows: () => opts.map(o => ({ badge: o.badge, name: o.name, desc: o.desc, tag: o.tag, btn: { label: o.label, off: o.off, why: o.why, fn: () => { SHOP.close(o.fn); } } })) });
+}
+/* mensajes al móvil (sirven para dar misiones estés donde estés) */
+function phoneMsg(id, from, text) {
+  if (!S || S.msgs.some(m => m.id == id)) return;
+  S.msgs.push({ id, from, text, read: false }); save();
+  setTimeout(() => { banner('Nuevo mensaje de ' + from); blip(1320, .08); setTimeout(() => blip(1320, .08), 170); }, 300);
 }
 
 /* ---------- tutorial con la Profe Luna ---------- */
 function tutorial(n) {
   const T = WORLD.STORY;
-  say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 10, atk: 0, practice: true }, 'silabas', () =>
-    say(n.name, T.tutorial2, () => { S.tut = 1; S.coins += 20; save(); blip(990, .2); banner('Objetivo: Bosque de las Sílabas'); })));
+  say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 23, atk: 0, practice: true }, 'silabas', () =>
+    say(n.name, T.tutorial2, () => { S.tut = 1; S.coins += 10; save(); blip(990, .2); QUESTS.talk(n, API); }))); // y da la misión del Mapamundi
 }
 function goal() {
   if (!S.tut) return 'Ve al colegio y habla con la Profe Luna.';
-  const order = [['leo', 'Sal del pueblo por el norte y supera al aprendiz Leo.'], ['clara', 'Cruza el puente del Bosque de las Sílabas.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
+  if (!S.mq) return 'Vuelve al colegio: la Profe Luna tiene una misión para ti.';
+  if (!beaten('leo')) return 'Sal del pueblo por el norte y supera al aprendiz Leo.';
+  const q = QUESTS.goal(S); if (q) return q;
+  const order = [['clara', 'Cruza el puente del Bosque de las Sílabas.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
   for (const [id, t] of order) if (!beaten(id)) return t;
-  return 'La guarida del Trol se abrirá muy pronto…';
+  return QUESTS.goalEnd(S) || 'La guarida del Trol se abrirá muy pronto…';
 }
 function gate() {
   if (S.tut || MAP.def.id != 'pueblo' || P.y > 3 || P.x < 13 || P.x > 16) return false;
@@ -185,7 +318,7 @@ function gate() {
 
 /* ---------- aprendices que retan ---------- */
 function checkSight() {
-  for (const n of MAP.npcs) {
+  for (const n of MAP.act) {
     if (!n.trainer || beaten(n.id) || n.moving) continue;
     const [dx, dy] = DIRS[n.dir];
     for (let k = 1; k <= n.trainer.range; k++) {
@@ -203,7 +336,7 @@ function spotted(n) {
 function challenge(n) {
   busy = true;
   say(n.name, n.trainer.intro, () => fight({ name: n.name, look: n.look, level: n.trainer.level, hp: n.trainer.hp, atk: n.trainer.atk }, n.trainer.topic,
-    won => { if (won) { S.defeated.push(n.id); save(); say(n.name, n.trainer.win); } else lost(); }));
+    won => { if (won) { S.defeated.push(n.id); save(); say(n.name, n.trainer.win, () => QUESTS.tick(API)); } else lost(); }));
 }
 function fight(foe, topic, done) {
   busy = true; blip(880, .25);
@@ -213,11 +346,75 @@ function fight(foe, topic, done) {
 const MCOL = ['#8ac85a', '#e8a040', '#6aa8e8', '#d87ad0', '#e86a6a'];
 function encounter() {
   const lv = 1 + (Math.random() < .35 ? 1 : 0);
-  fight({ name: 'Silabón', level: lv, hp: 8 + lv * 2, atk: 2 + lv, wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'silabas', won => { if (!won) lost(); });
+  fight({ name: 'Silabón', level: lv, hp: 19 + lv * 4, atk: 2 + lv, wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'silabas', won => { if (!won) lost(); });
 }
 function lost() {
   say('', WORLD.STORY.lose, () => warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }, () => { S.hp = BATTLE.maxHp(S); save(); say('Mamá', WORLD.STORY.home); }));
 }
+
+/* ---------- escenas: un personaje sale por la puerta ---------- */
+function walkOut(n, cb) {
+  busy = true;
+  const door = Object.values(MAP.warps)[0], key = (x, y) => x + ',' + y, prev = { [key(n.x, n.y)]: null }, q = [[n.x, n.y]];
+  while (q.length) { // camino más corto (BFS) hasta la puerta
+    const [x, y] = q.shift(); if (x == door.x && y == door.y) break;
+    for (const [d, [dx, dy]] of Object.entries(DIRS)) {
+      const X = x + dx, Y = y + dy;
+      if (prev[key(X, Y)] !== undefined || !free(X, Y, n)) continue;
+      prev[key(X, Y)] = [x, y, d]; q.push([X, Y]);
+    }
+  }
+  const path = []; let c = prev[key(door.x, door.y)];
+  if (c !== undefined) { let x = door.x, y = door.y; while (prev[key(x, y)]) { const [px, py, d] = prev[key(x, y)]; path.unshift(d); x = px; y = py; } }
+  n.path = path; n.wander = 0;
+  n.pathCb = () => { blip(300, .1); n.x = n.y = -9; n.px = n.py = -999; busy = false; cb && cb(); };
+}
+
+/* ---------- Mapamundi ---------- */
+let mapAfter = null, mapTimer = 0;
+function showMap(after) {
+  busy = true; mapAfter = after || null; held.length = 0; touchDir = null; showPad(null);
+  $('wmap').classList.add('on'); drawMap(true); blip(660, .08);
+  clearInterval(mapTimer); let on = true; mapTimer = setInterval(() => drawMap(on = !on), 450);
+}
+function closeMap() {
+  if (!$('wmap').classList.contains('on')) return;
+  clearInterval(mapTimer); $('wmap').classList.remove('on'); blip(440, .05); busy = false;
+  const a = mapAfter; mapAfter = null; a && a();
+}
+const mapOn = () => $('wmap').classList.contains('on');
+function drawMap(blink) {
+  // la región: el bosque encima del pueblo, unidos por el camino del norte
+  const k = 6, pu = compile('pueblo'), bo = compile('bosque'), place = { bosque: [6, 5], pueblo: [2, 41] };
+  const cv = $('wmCv'), c = cv.getContext('2d'); cv.width = 34 * k; cv.height = 73 * k;
+  c.fillStyle = '#e9d6a4'; c.fillRect(0, 0, cv.width, cv.height);
+  c.imageSmoothingEnabled = true;
+  for (const [m, id] of [[bo, 'bosque'], [pu, 'pueblo']]) {
+    const [tx, ty] = place[id];
+    c.drawImage(m.frames[0], tx * k, ty * k, m.w * k, m.h * k);
+  }
+  c.fillStyle = 'rgba(214,180,110,.28)'; c.fillRect(0, 0, cv.width, cv.height);
+  // la guarida del Trol (aún cerrada)
+  const gx = (6 + 10.5) * k, gy = 4.6 * k;
+  c.fillStyle = '#6a6070'; c.beginPath(); c.moveTo(gx - 36, gy); c.lineTo(gx - 6, gy - 22); c.lineTo(gx + 4, gy - 12); c.lineTo(gx + 14, gy - 26); c.lineTo(gx + 40, gy); c.fill();
+  c.fillStyle = '#2a2230'; c.font = '700 14px "Pixelify Sans", sans-serif'; c.textAlign = 'center'; c.fillText('?', gx, gy - 6);
+  // marco
+  c.strokeStyle = '#8a6a3a'; c.lineWidth = 4; c.strokeRect(2, 2, cv.width - 4, cv.height - 4);
+  // estás aquí
+  let id = MAP.def.id, x = P.x, y = P.y;
+  if (!place[id]) { // dentro de un edificio: su puerta
+    const here = id;
+    for (const o of Object.keys(place)) { const w = compile(o).def.warps.find(w => w.to == here); if (w) { id = o; x = w.x; y = w.y + 1; break; } }
+  }
+  if (place[id]) { // late: crece y encoge
+    const px = (place[id][0] + x + .5) * k, py = (place[id][1] + y + .5) * k, r = blink ? 9 : 6.5;
+    c.fillStyle = '#2a2230'; c.beginPath(); c.arc(px, py, r + 2.5, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(px, py, r + 1, 0, 7); c.fill();
+    c.fillStyle = '#e5503e'; c.beginPath(); c.arc(px, py, r - 1.5, 0, 7); c.fill();
+  }
+  $('wmHere').textContent = MAP.def.name + (place[MAP.def.id] ? '' : ` (${compile(id).def.name})`);
+}
+$('wmClose').onclick = () => closeMap();
 
 /* ---------- cartel con el nombre del lugar ---------- */
 let bnT;
@@ -233,6 +430,7 @@ function warp(wp, after) {
 function moveEnt(e, d, dur) {
   const [dx, dy] = DIRS[d]; e.dir = d;
   if (!free(e.x + dx, e.y + dy, e)) return false;
+  if (e === P) { OWL.tx = e.x; OWL.ty = e.y; }
   e.fx = e.x; e.fy = e.y; e.x += dx; e.y += dy; e.moving = true; e.t = 0; e.dur = dur; e.step++;
   return true;
 }
@@ -247,12 +445,18 @@ function update(dt) {
   time += dt; updDlg(dt);
   if (!MAP) return;
   if (stepEnt(P, dt)) arrive();
+  const k = Math.min(1, dt * 7); OWL.px += (OWL.tx * TS - OWL.px) * k; OWL.py += (OWL.ty * TS - OWL.py) * k;
   if (!busy && !P.moving && mode == 'play') {
     const d = heldDir();
     if (d && !moveEnt(P, d, runHeld ? .11 : .2) && time - bumpT > .35) { bumpT = time; blip(140, .06); }
   }
-  for (const n of MAP.npcs) {
+  for (const n of MAP.act) {
     stepEnt(n, dt);
+    if (n.path && !n.moving) { // camina por un recorrido (escenas)
+      if (n.path.length) { const d = n.path.shift(); if (!moveEnt(n, d, .24)) n.path.length = 0; }
+      else { const cb = n.pathCb; n.path = n.pathCb = null; cb && cb(); }
+      continue;
+    }
     if (n.approach && !n.moving) {
       const [dx, dy] = DIRS[n.dir];
       if ((n.x + dx == P.x && n.y + dy == P.y) || !moveEnt(n, n.dir, .2)) { n.approach = false; P.dir = OPP[n.dir]; challenge(n); }
@@ -270,9 +474,15 @@ function update(dt) {
 function arrive() {
   save();
   const wp = MAP.warps[P.x + ',' + P.y];
-  if (wp) return warp(wp);
+  if (wp) {
+    const no = wp.lock && QUESTS.lock(wp, S);
+    if (!no) { const from = MAP.def.id; return warp(wp, () => QUESTS.enter(from, wp.to, API)); }
+    busy = true; blip(300, .08);
+    return say('', no, () => moveEnt(P, OPP[P.dir], .2));
+  }
   if (gate()) return;
   if (checkSight()) return;
+  if (QUESTS.step(MAP.def.id, P, API)) return;
   encCool--;
   const enc = MAP.def.enc;
   if (enc && MAP.g[P.y][P.x] == '"' && encCool <= 0 && Math.random() < enc.rate) { encCool = 5; encounter(); }
@@ -288,7 +498,7 @@ function draw() {
   const camX = Math.round(cx), camY = Math.round(cy);
   const wf = [0, 1, 2, 1][(time / .4 | 0) % 4];
   ctx.drawImage(MAP.frames[wf], -camX, -camY);
-  const ents = (mode == 'play' || mode == 'cut' ? [P, ...MAP.npcs] : MAP.npcs).slice().sort((a, b) => a.py - b.py);
+  const ents = (mode == 'play' || mode == 'cut' ? [P, ...MAP.act] : MAP.act).slice().sort((a, b) => a.py - b.py);
   for (const e of ents) {
     const x = Math.round(e.px) - camX, y = Math.round(e.py) - camY;
     if (x < -16 || y < -32 || x > vw || y > vh) continue;
@@ -304,6 +514,11 @@ function draw() {
       ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 4, by + 1, 8, 10);
       ctx.fillStyle = '#e5503e'; ctx.fillRect(x + 7, by + 2, 2, 5); ctx.fillRect(x + 7, by + 8, 2, 2);
     }
+  }
+  if (S && S.owl && (mode == 'play' || mode == 'cut')) { // Plumo vuela detrás de ti
+    const x = Math.round(OWL.px) - camX, y = Math.round(OWL.py) - camY + Math.round(Math.sin(time * 4) * 1.5) - 9;
+    ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.fillRect(x + 5, Math.round(OWL.py) - camY + 13, 6, 2);
+    ctx.drawImage(OWL.img, ((time * 4 | 0) % 2) * 16, 0, 16, 16, x, y, 16, 16);
   }
   if (debug) {
     ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(2, 2, 96, 11);
@@ -334,26 +549,47 @@ function toggleMenu() {
     const lv = BATTLE.lvlOf(S.xp), next = lv * 50;
     $('mStats').innerHTML = `<div><span>Nombre</span><b></b></div><div><span>Nivel</span><b>${lv}</b></div>
       <div><span>Energía</span><b>${S.hp}/${BATTLE.maxHp(S)}</b></div><div><span>Experiencia</span><b>${S.xp} (próximo nivel: ${next})</b></div>
-      <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div><p class="goal">Objetivo: ${goal()}</p>`;
+      <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div>${SYNC.code ? `<div><span>Código de partida</span><b>${SYNC.code}</b></div>` : ''}<p class="goal">Objetivo: ${goal()}</p>`;
     $('mStats').querySelector('b').textContent = S.name;
     $('mNew').textContent = 'Nueva partida'; delete $('mNew').dataset.sure;
+    $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
+    const unread = S.msgs.filter(m => !m.read).length;
+    $('mPhone').hidden = !ITEMS.has(S, 'movil'); $('mPhone').innerHTML = 'Móvil' + (unread ? `<span class="pip">${unread}</span>` : '');
+    $('mOwl').hidden = !S.owl; $('mWard').hidden = !ITEMS.LIST.some(it => it.cat == 'ropa' && ITEMS.has(S, it.id));
     $('mAttr').innerHTML = 'Atributos' + (S.pts ? `<span class="pip">+${S.pts}</span>` : '');
-    $('mClose').focus();
+    $('mProfe').hidden = !profe; mSel = 0; m.scrollTop = 0; menuHl();
   }
+}
+/* el menú se recorre con la cruceta (o flechas) y se elige con A */
+let mSel = 0;
+const menuOn = () => $('menu').classList.contains('on');
+const menuBtns = () => [...$('menu').querySelectorAll('button')].filter(b => b.offsetParent);
+function menuHl() { const L = menuBtns(); L.forEach((b, i) => b.classList.toggle('sel', i == mSel)); L[mSel] && L[mSel].scrollIntoView({ block: 'nearest' }); }
+function menuNav(d) {
+  const n = menuBtns().length; if (!n) return;
+  if (d == 'up') mSel = (mSel + n - 1) % n; else if (d == 'down') mSel = (mSel + 1) % n; else return;
+  blip(600, .03); menuHl();
 }
 $('mClose').onclick = () => toggleMenu();
 /* paneles de tienda, mochila y atributos */
 function sheet(kind, after) {
   busy = true; held.length = 0; touchDir = null; showPad(null);
-  SHOP[kind](() => { busy = false; save(); after && after(); });
+  SHOP[kind](next => { busy = false; save(); if (next) next(); else after && after(); });
 }
 $('mBag').onclick = () => { toggleMenu(); sheet('bag', () => toggleMenu()); };
 $('mAttr').onclick = () => { toggleMenu(); sheet('attrs', () => toggleMenu()); };
+$('mPhone').onclick = () => { toggleMenu(); sheet('phone', () => toggleMenu()); };
+$('mOwl').onclick = () => { toggleMenu(); sheet('owl', () => toggleMenu()); };
+$('mWard').onclick = () => { toggleMenu(); sheet('wardrobe', () => toggleMenu()); };
+$('mMap').onclick = () => { toggleMenu(); showMap(() => toggleMenu()); };
 $('mSave').onclick = () => {
-  save(); blip(880, .08); setTimeout(() => blip(1175, .12), 90);
+  save(true); blip(880, .08); setTimeout(() => blip(1175, .12), 90);
   const b = $('mSave'); b.textContent = '¡Partida guardada!'; b.classList.add('done');
   setTimeout(() => { b.textContent = 'Guardar partida'; b.classList.remove('done'); }, 1800);
 };
+$('mCoins').onclick = () => { S.coins += 500; save(); blip(990, .1); $('mCoins').textContent = `+500 monedas (tienes ${S.coins})`; };
+$('mLevel').onclick = () => { S.xp = BATTLE.lvlOf(S.xp) * 50; S.pts++; S.hp = BATTLE.maxHp(S); save(); blip(990, .1); $('mLevel').textContent = `Subir de nivel (ahora: ${BATTLE.lvlOf(S.xp)})`; };
+$('mProfeOut').onclick = () => location.reload();
 $('mCoords').onclick = () => { debug = !debug; $('mCoords').textContent = 'Coordenadas: ' + (debug ? 'sí' : 'no'); };
 $('mHome').onclick = () => { toggleMenu(); warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }); };
 $('mNew').onclick = () => {
@@ -374,7 +610,7 @@ const saved = loadSave();
 $('tGo').textContent = saved ? `Pulsa A para continuar (${saved.name})` : 'Pulsa A para empezar';
 function titleGo() {
   unlockAudio(); blip(660, .08); $('title').hidden = true;
-  if (saved && WORLD.MAPS[saved.map]) { S = ITEMS.migrate(saved); P.look = WORLD.PLAYERS[S.look] || WORLD.PLAYERS[0]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
+  if (saved && WORLD.MAPS[saved.map]) { S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
   mode = 'story'; storyI = -1; $('story').hidden = false; storyNext();
 }
 let storyI = 0;
@@ -395,7 +631,7 @@ $('cGo').onclick = () => {
   const nm = $('cName').value.trim().replace(/\s+/g, ' ');
   if (!nm) { $('cName').focus(); $('cName').placeholder = '¡Escribe tu nombre!'; return; }
   S = ITEMS.migrate({ v: 1, name: nm.charAt(0).toUpperCase() + nm.slice(1, 14), look: lookI, hp: 20, xp: 0, coins: 0, defeated: [] });
-  P.look = WORLD.PLAYERS[lookI]; $('cName').blur();
+  restyle(); for (const k in compiled) delete compiled[k]; $('cName').blur();
   $('fade').classList.add('on');
   setTimeout(() => {
     $('story').hidden = true; mode = 'play'; const s = WORLD.START; enter(s.map, s.x, s.y, s.dir);
@@ -403,7 +639,83 @@ $('cGo').onclick = () => {
   }, 300);
 };
 $('story').addEventListener('click', e => { if (mode == 'story') storyNext(); });
-$('title').addEventListener('click', () => { if (mode == 'title') titleGo(); });
+$('title').addEventListener('click', () => { if (mode == 'title' && !lpDone) titleGo(); lpDone = false; });
+
+/* escribir un código para seguir una partida en este dispositivo */
+$('tCodeBtn').addEventListener('click', e => {
+  e.stopPropagation(); if (mode != 'title') return;
+  mode = 'codeBox'; $('codeBox').hidden = false; $('kCode').value = ''; $('kErr').textContent = ''; $('kWarn').hidden = !loadSave(); setTimeout(() => $('kCode').focus(), 50);
+});
+$('kCancel').onclick = () => { $('codeBox').hidden = true; mode = 'title'; };
+$('kCode').addEventListener('keydown', e => { if (e.key == 'Enter') { e.preventDefault(); e.stopPropagation(); $('kOk').click(); } });
+$('kOk').onclick = async () => {
+  let c = $('kCode').value.trim().toUpperCase().replace(/\s+/g, '');
+  if (!/^[A-Z]{2,8}-?\d{4}$/.test(c)) { $('kErr').textContent = 'Escribe el código, por ejemplo LUNA-4827.'; return; }
+  if (!c.includes('-')) c = c.replace(/(\d{4})$/, '-$1');
+  $('kErr').textContent = 'Buscando…';
+  try {
+    const r = await syncFetch('/api/load?code=' + encodeURIComponent(c)), j = await r.json().catch(() => ({}));
+    if (!r.ok) { $('kErr').textContent = j.error || 'No se ha podido recuperar.'; return; }
+    localStorage.setItem(KEY, JSON.stringify(j.save)); localStorage.setItem('aventura_code', c); location.reload();
+  } catch (e) { $('kErr').textContent = 'No hay conexión. Inténtalo otra vez.'; }
+};
+
+/* ---------- MODO PROFE: probar cualquier parte sin empezar de cero ----------
+   Mantén pulsado el título 3 segundos (o tecla P) y escribe el código.
+   Usa otra partida guardada (no toca la del jugador). */
+const PROFE_CODE = 'saberia';
+let lpT = 0, lpDone = false;
+$('title').addEventListener('pointerdown', () => { clearTimeout(lpT); lpT = setTimeout(() => { lpDone = true; profeAsk(); }, 3000); });
+for (const t of ['pointerup', 'pointerleave', 'pointercancel']) $('title').addEventListener(t, () => clearTimeout(lpT));
+function profeAsk() {
+  if (mode != 'title') return;
+  mode = 'profeCode'; $('profeBox').hidden = false; $('pCode').value = ''; $('pErr').textContent = ''; setTimeout(() => $('pCode').focus(), 50);
+}
+$('pCancel').onclick = () => { $('profeBox').hidden = true; mode = 'title'; };
+$('pOk').onclick = () => {
+  if ($('pCode').value.trim().toLowerCase() != PROFE_CODE) { $('pErr').textContent = 'Código incorrecto.'; blip(150, .1); return; }
+  $('profeBox').hidden = true; $('pCode').blur(); unlockAudio(); mode = 'profe'; $('title').hidden = true; profePanel();
+};
+$('pCode').addEventListener('keydown', e => { if (e.key == 'Enter') { e.preventDefault(); e.stopPropagation(); $('pOk').click(); } });
+const ALL = ['leo', 'clara', 'bruno', 'elvira'];
+const CHECKPOINTS = [
+  { name: 'Empezar de cero', desc: 'En casa, recién levantado, antes del tutorial.', map: 'casa', x: 7, y: 4, dir: 'left', s: {} },
+  { name: 'Tutorial hecho', desc: 'Sales del colegio con la misión del Mapamundi.', map: 'pueblo', x: 7, y: 15, dir: 'down', s: { tut: 1, mq: 1, coins: 10 } },
+  { name: 'Con el recado del Decano', desc: 'En el bosque, con el recado sin descifrar (cuentas).', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 2, coins: 24, xp: 18, defeated: ['leo'], owned: ['recado'] } },
+  { name: 'Recado descifrado', desc: 'En la Calle del Ábaco, delante de la casa de Andra.', map: 'pueblo', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 3, coins: 24, xp: 28, defeated: ['leo'], owned: ['recado'] } },
+  { name: 'Con el Mapamundi', desc: 'En el bosque, misión 1 terminada; faltan Clara, Bruno y Elvira.', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 5, coins: 40, xp: 40, defeated: ['leo'], owned: ['mapamundi'] } },
+  { name: 'Capítulo 1 casi acabado', desc: 'Todos los aprendices vencidos, nivel 3, 150 monedas.', map: 'bosque', x: 10, y: 10, dir: 'up', s: { tut: 1, mq: 5, coins: 150, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
+  { name: 'Misión del móvil', desc: 'En casa, con todos los aprendices vencidos y 80 monedas: habla con mamá.', map: 'casa', x: 6, y: 5, dir: 'down', s: { tut: 1, mq: 5, coins: 80, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
+  { name: 'Misión del amigo (Tom)', desc: 'En el bosque, más abajo de la guarida del Trol, con el móvil: sube unos pasos y mamá te llamará.', map: 'bosque', x: 7, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
+  { name: 'Misión del Sello (repaso)', desc: 'En el bosque, junto al Guardián Silvio, con las misiones 1 a 3 hechas: habla con él.', map: 'bosque', x: 9, y: 4, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
+  { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 210, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], all: true } }
+];
+function profePanel() {
+  SHOP.open({ title: 'Modo profe', hello: 'Elige desde dónde quieres probar. Se guarda en una partida aparte: la tuya no se toca.',
+    onClose: next => { if (next) next(); else { mode = 'title'; $('title').hidden = false; } },
+    rows: () => [{ badge: 'VER', name: 'Progreso de los testers', desc: 'Cómo va cada persona que juega con tu enlace de Claude.', btn: { label: 'Ver', fn: () => { SHOP.close(testersPanel); } } },
+      ...CHECKPOINTS.map(c => ({ badge: 'IR', name: c.name, desc: c.desc, btn: { label: 'Jugar', fn: () => { SHOP.close(() => profeStart(c)); } } }))] });
+}
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'ahora mismo' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
+async function testersPanel() {
+  let list = null, err = '';
+  try { list = await cloudList(); } catch (e) { err = 'No se ha podido cargar. Inténtalo de nuevo en un momento.'; }
+  if (!list && !err) err = 'El progreso de los testers solo se ve abriendo el juego desde tu enlace de Claude, con tu sesión iniciada.';
+  const MQ = ['sin empezar', 'buscar al Decano', 'descifrar el recado', 'llevar el recado a Andra', 'volver con el Decano', 'terminada'];
+  SHOP.open({ title: 'Progreso de los testers', onClose: () => profePanel(), head: () => list ? `${list.length} ${list.length == 1 ? 'tester' : 'testers'}` : '',
+    hello: err, empty: err || 'Todavía no ha jugado nadie con tu enlace (o no han guardado aún).',
+    rows: () => (list || []).map(t => ({ badge: 'Nv ' + t.lvl, name: String(t.name || '¿?'),
+      desc: `${t.tut ? 'Tutorial hecho' : 'Sin tutorial'} · Mapamundi: ${MQ[t.mq] || '?'} · Duelos ganados ${(t.defeated || []).length}/4 · ${t.coins} monedas${t.owl ? ' · Plumo nv ' + t.owl : ''}${t.town && t.town.length ? ' · Obras ' + t.town.length + '/3' : ''}. Está en: ${t.place}. Objetivo: ${t.goal}`,
+      tag: t.at ? ago(t.at) : '' })) });
+}
+function profeStart(c) {
+  KEY = 'aventura_save_profe'; profe = true;
+  const { all, ...s } = c.s;
+  S = ITEMS.migrate({ v: 1, name: 'Profe', look: 0, hp: 20, xp: 0, coins: 0, defeated: [], ...JSON.parse(JSON.stringify(s)) });
+  if (all) for (const it of ITEMS.LIST) if (it.perm && it.cat != 'clave' && !ITEMS.has(S, it.id)) S.owned.push(it.id);
+  S.hp = BATTLE.maxHp(S); restyle(); for (const k in compiled) delete compiled[k];
+  $('title').hidden = true; mode = 'play'; busy = false; enter(c.map, c.x, c.y, c.dir, true); save(); banner('Modo profe · ' + c.name);
+}
 
 /* fondo del título: el pueblo */
 enter('pueblo', 14, 10, 'down', true);
@@ -411,5 +723,8 @@ resize();
 let last = performance.now();
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
-window.GAME = { P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip };
+/* lo que usan las misiones */
+const API = { get S() { return S; }, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, msg: phoneMsg,
+  face: d => { P.dir = d; }, phone: () => sheet('phone') };
+window.GAME = { fmt, call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();

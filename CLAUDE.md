@@ -41,7 +41,7 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 4. Siguientes capítulos según avance el curso, y luego otros cursos reutilizando el motor.
 
 ## Cómo trabajar
-- Publicación: Cloudflare Pages (el profe ya tiene cuenta).
+- Publicación: GitHub Pages en https://gabrielon8.github.io/juego-3/ (rama `main`, raíz; se actualiza solo con cada push a `main`). Más adelante, Cloudflare Pages (el profe ya tiene cuenta) para los códigos de partida.
 - Antes de dar algo por terminado, probarlo de verdad (por ejemplo con Playwright): recorrido, puertas, diálogos, combates, y capturas en tableta horizontal/vertical y móvil.
 - Contenidos de cada tema: contrastar con el currículo (Decreto 61/2022 de la Comunidad de Madrid) y con lo que se da realmente en 3.º.
 - Tono: cercano y motivador, sin infantilizar en exceso.
