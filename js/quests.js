@@ -110,6 +110,26 @@ function decide(G) {
     } }
   ]);
 }
+/* Misión 5 · las 6 concejalías, EN ORDEN: S.cq 3 = abierta la 1.ª … 8 = abierta la 6.ª, 9 = todas revisadas */
+const CONCS = ['sociales', 'sanidad', 'educacion', 'movilidad', 'urbanismo', 'limpieza'];
+const CONC_ICON = { sociales: ['cookie', '#e86a8a'], sanidad: ['potion', '#4ac8a0'], educacion: ['book', '#e8a83a'], movilidad: ['star', '#4a8ae8'], urbanismo: ['globe', '#8a6a40'], limpieza: ['clover', '#4aa84a'] };
+function concejalia(id, G) {
+  const S = G.S, t = T().conc[id], i = CONCS.indexOf(id), cur = S.cq - 3;
+  if (S.cq < 3) return G.say('', [t.title, ...T().concNo]);
+  if (i > cur) return G.say('', [t.title, ...T().concClosed, t.desc]);
+  if (i < cur) return G.say('', [t.title, ...T().concDone]);
+  const ic = CONC_ICON[id];
+  G.say(t.who, t.intro, () => G.fight({ name: t.name, icon: PX.makeIcon(ic[0], ic[1]), level: 0, hp: 1, atk: 0,
+    puzzle: CONTENT.conc(id), intro: [T().concPz], done: T().concDoneMsg }, 'cuentas', () => {
+    S.cq++; S.coins += T().concReward; G.refresh(); G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
+    G.say(t.who, t.outro, () => {
+      if (S.cq >= 9) { G.banner('Las 6 concejalías, comprobadas'); return G.msg('cqc9', 'Alcalde Rafael', ['¡Las seis concejalías funcionan! Ven a verme al ayuntamiento: preparo las pruebas de las elecciones.']); }
+      const nx = T().conc[CONCS[S.cq - 3]];
+      G.msg('cqc' + S.cq, 'Alcalde Rafael', T().concNext.map(l => l.replace('{conc}', nx.name)));
+      G.banner('Se abre: ' + nx.name);
+    });
+  }));
+}
 /* Misión 5 · Alcalde por un día */
 const POLIS = ['pol1', 'pol2', 'pol3'];
 const polisBeaten = S => POLIS.every(id => S.defeated.includes(id));
@@ -128,7 +148,9 @@ function inspectora(n, G) {
 function alcalde(n, G) {
   const S = G.S;
   if (S.cq == 2) return G.say(n.name, T().cqAlcalde, () => { S.cq = 3; G.refresh(); G.save(); G.sfx(990, .2); G.banner('Misión: Alcalde por un día'); });
-  G.say(n.name, T().cqAlcalde3);
+  if (S.cq >= 9) return G.say(n.name, T().cqAlcalde9);
+  const c = CONCS[S.cq - 3], t = T().conc[c];
+  G.say(n.name, T().cqAlcaldeNext.map(l => l.replace('{conc}', `Ahora toca la concejalía de ${t.name}. Está abierta: ¡ve a comprobar que funciona!`)));
 }
 /* al cruzar una puerta: si le dijo que no a mamá, lo piensa al salir de casa */
 function enter(from, to, G) {
@@ -217,7 +239,7 @@ function act(a, G) {
     return true;
   }
   if (a == 'arbol') { G.say('', T().arbol); return true; }
-  if (a.startsWith('conc:')) { G.say('', T().conc[a.slice(5)]); return true; }
+  if (a.startsWith('conc:')) { concejalia(a.slice(5), G); return true; }
   if (a == 'piedras') {
     if (S.sq == 4) G.say('', T().sqStones, () => stones(G));
     else G.say('', T().sqStonesDone);
@@ -326,7 +348,8 @@ function goalEnd(S) {
   if (S.xq >= 2 && S.sq < LEY) return goalLey(S);
   if (S.xq >= 2 && S.cq == 1) return polisBeaten(S) ? 'Habla con la Inspectora Marta, en la comisaría, para inscribirte.' : `Ve a la comisaría (al sur de la plaza de Concordia) y supera a los 3 agentes (${POLIS.filter(id => S.defeated.includes(id)).length}/3).`;
   if (S.xq >= 2 && S.cq == 2) return 'Ve al ayuntamiento de Concordia y habla con el alcalde Rafael.';
-  if (S.xq >= 2 && S.cq >= 3) return 'Las concejalías de Concordia están reunidas… En cuanto se abra la primera, el alcalde te avisará.';
+  if (S.xq >= 2 && S.cq >= 3 && S.cq < 9) return `Ve a la concejalía de ${T().conc[CONCS[S.cq - 3]].name}, en el ayuntamiento, y comprueba que funciona.`;
+  if (S.xq >= 2 && S.cq >= 9) return 'Habla con el alcalde Rafael: prepara las pruebas de las elecciones.';
   if (S.xq >= 2 && !WORLD.cityOpen(S)) return 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, practica y mejora tu equipo!';
   if (S.xq >= 2) return 'El camino del este se ha abierto: visita la Ciudad de Concordia, a la derecha del pueblo.';
   return null;

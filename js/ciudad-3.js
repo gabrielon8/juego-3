@@ -80,4 +80,48 @@ CONTENT.challenge = (topic, level) => {
   return { ...q, opts: shuf(q.opts) };
 };
 CONTENT.ciudadBanks = BANKS;
+
+/* ---- Misión 5 · las 6 concejalías: pruebas sin castigo (se usan como enigma, ver quests.js) ---- */
+const CONC = {
+  sociales: () => {
+    const d = R(3, 8), q = R(4, 9), T = d * q, d2 = R(4, 6), q2 = R(3, 6), r = R(1, d2 - 1), T2 = d2 * q2 + r;
+    return [
+      N(`Paso 1 de 3: el comedor social tiene ${T} bocadillos para repartir entre ${d} mesas por igual. ¿Cuántos van en cada mesa? ${T} ÷ ${d} = ?`, q, [q + 1, q - 1, q + 2], `${T} ÷ ${d} = ${q}, porque ${d} × ${q} = ${T}.`, 'Piensa en la tabla del ' + d + '.'),
+      N(`Paso 2 de 3: hay ${T2} mantas para ${d2} centros. Se reparten por igual y las que sobran se guardan. ¿Cuántas sobran?`, r, [q2, r + 1, d2, r + 2], `${T2} ÷ ${d2}: cociente ${q2} y resto ${r}. Sobran ${r} (es el resto).`, 'Las que sobran son el resto de la división.'),
+      Q('Paso 3 de 3: Servicios Sociales ayuda a quien lo necesita. ¿Cuál es un sinónimo de «ayudar»?', 'apoyar', ['molestar', 'ignorar', 'discutir'], 'Ayudar y apoyar significan algo parecido: son sinónimos.', 'Un sinónimo significa lo mismo.')
+    ];
+  },
+  sanidad: () => [
+    Q('Paso 1 de 3: Sanidad cuida de que todos estemos sanos. Las funciones vitales son nutrición, relación y…', 'reproducción', ['comunicación', 'locomoción', 'diversión'], 'Las tres funciones vitales son nutrición, relación y reproducción.', 'Son tres: nutrición, relación y…'),
+    Q('Paso 2 de 3: el inspector de Consumo revisa el zoo. ¿Qué come un animal carnívoro?', 'carne', ['plantas', 'solo frutas', 'solo semillas'], 'Los carnívoros comen carne; los herbívoros, plantas; los omnívoros, de todo.', 'Carnívoro empieza como «carne».'),
+    Q('Paso 3 de 3: ¿cuál de estos animales es ovíparo, es decir, nace de un huevo?', 'la gallina', ['el perro', 'la vaca', 'el delfín'], 'Los ovíparos nacen de huevos; los vivíparos, de la tripa de su madre.', 'Los ovíparos ponen huevos.')
+  ],
+  educacion: () => [
+    Q('Paso 1 de 3: el cartel del colegio dice «un patio grande y soleado». ¿Qué palabras son adjetivos?', 'grande y soleado', ['patio y grande', 'un y patio', 'colegio y cartel'], 'Los adjetivos dicen cómo es el nombre: el patio es grande y soleado.', 'Dicen cómo es el patio.'),
+    Q('Paso 2 de 3: la biblioteca tiene un cartel con una falta. ¿Cómo se escribe bien?', 'hueso', ['ueso', 'hueseo', 'güeso'], 'Las palabras que empiezan por hue- llevan h.', 'Hue- lleva h.'),
+    Q('Paso 3 de 3: en el polideportivo te preguntan «Can you swim?». Si sabes nadar, contestas…', 'Yes, I can.', ['Yes, I do.', 'No, I am.', 'Yes, I swim can.'], '«Can you swim?» significa «¿sabes nadar?». Se contesta «Yes, I can».', 'Se responde con can.')
+  ],
+  movilidad: () => [
+    Q('Paso 1 de 5: ¿por dónde debes cruzar la calle con seguridad?', 'por el paso de cebra', ['por donde no hay coches', 'entre dos coches aparcados', 'corriendo por la calzada'], 'El paso de cebra es el lugar pensado para que crucen los peatones.', 'Está pintado con rayas blancas.'),
+    Q('Paso 2 de 5: el semáforo de peatones está en rojo y no ves coches. ¿Qué haces?', 'espero en la acera', ['cruzo corriendo', 'cruzo mirando el móvil', 'cruzo si el coche está lejos'], 'Con el muñeco rojo se espera siempre en la acera, aunque no veas coches.', 'Rojo significa parar.'),
+    Q('Paso 3 de 5: una señal roja y redonda con la palabra STOP significa…', 'parar del todo antes de pasar', ['pasar más deprisa', 'aparcar aquí', 'zona de juegos'], 'STOP: hay que detenerse por completo y mirar antes de seguir.', 'STOP significa parar.'),
+    Q('Paso 4 de 5: un círculo rojo con una raya blanca en medio es una señal de…', 'prohibido el paso', ['paso de cebra', 'aparcamiento', 'zona de juegos'], 'Es la señal de dirección prohibida: no se puede pasar por ahí.', 'Una raya cierra el camino.'),
+    Q('Paso 5 de 5: ¿cuál es el orden correcto para cruzar con semáforo?', 'mirar, esperar el muñeco verde y cruzar sin correr', ['cruzar y después mirar', 'esperar el rojo y cruzar corriendo', 'mirar el móvil y cruzar'], 'Primero miramos, esperamos al verde y cruzamos andando, sin correr.', 'Primero se mira y se espera.')
+  ],
+  urbanismo: () => [
+    Q('Paso 1 de 3: ¿qué barrio tiene calles estrechas y casas bajas y antiguas?', 'el Barrio Viejo', ['el Barrio Nuevo', 'la Plaza del Ayuntamiento', 'el polígono'], 'En los barrios antiguos las calles son estrechas; en los nuevos, anchas y con bloques altos.', 'Antiguo = viejo.'),
+    Q('Paso 2 de 3: ¿cuál es un elemento NO visible de la calle?', 'las tuberías del agua', ['un banco', 'una farola', 'una papelera'], 'Las tuberías y los cables van bajo tierra: no se ven.', 'Lo que no se ve va bajo el suelo.'),
+    Q('Paso 3 de 3: un parque es un ecosistema. ¿Qué es un ecosistema?', 'los seres vivos y el lugar donde viven', ['solo las plantas', 'solo los animales', 'una casa con jardín'], 'Un ecosistema son los seres vivos y el lugar donde viven.', 'Incluye seres vivos y su lugar.')
+  ],
+  limpieza: () => {
+    const d = R(3, 8), q = R(5, 12), T = d * q;
+    return [
+      Q('Paso 1 de 3: ¿en qué contenedor se tira una botella de plástico?', 'el amarillo', ['el azul', 'el verde', 'el gris'], 'Amarillo: plásticos, latas y briks. Azul: papel. Verde: vidrio.', 'Amarillo es para los envases.'),
+      Q('Paso 2 de 3: las tres erres de la vida sostenible son reducir, reutilizar y…', 'reciclar', ['romper', 'repetir', 'regalar'], 'Reducir, reutilizar y reciclar cuidan el planeta.', 'Es lo que hacemos en los contenedores.'),
+      N(`Paso 3 de 3: el camión recoge ${T} bolsas en ${d} calles, las mismas en cada una. ¿Cuántas bolsas por calle? ${T} ÷ ${d} = ?`, q, [q + 1, q - 1, q + 2], `${T} ÷ ${d} = ${q}, porque ${d} × ${q} = ${T}.`, 'Piensa en la tabla del ' + d + '.')
+    ];
+  }
+};
+CONTENT.conc = id => CONC[id]();
+
 })();
