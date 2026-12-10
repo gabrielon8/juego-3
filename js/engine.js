@@ -17,6 +17,7 @@ const compiled = {};
 /* ¿se cumple la condición de un objeto del mapa? ('!' delante = al revés) */
 function needOk(need) {
   if (need[0] == '!') return !needOk(need.slice(1));
+  if (need == 'ciudad') return WORLD.cityOpen(S);
   return !!S && (need.startsWith('town:') ? S.town.includes(need.slice(5)) : need.startsWith('sq:') ? (S.sq | 0) >= +need.slice(3) : ITEMS.has(S, need));
 }
 function compile(id) {
@@ -93,6 +94,15 @@ function cloudSave(force) {
 const SYNC = { on: false, code: '', t: 0, last: '', busy: false };
 try { SYNC.code = localStorage.getItem('aventura_code') || ''; } catch (e) {}
 const syncFetch = (path, opt) => fetch(path, { cache: 'no-store', ...opt });
+/* interruptor de la ciudad desde el panel del profe (si hay API): manda sobre js/config.js */
+async function loadConfig() {
+  if (profe) return;
+  try {
+    const r = await syncFetch('/api/config'); const j = r.ok && await r.json();
+    if (j && typeof j.ciudad == 'boolean' && j.ciudad != WORLD.FLAGS.ciudad) { WORLD.FLAGS.ciudad = j.ciudad; if (S && MAP) { recompile(); refresh(); } }
+  } catch (e) {}
+}
+loadConfig(); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadConfig(); });
 (async () => { try { const r = await syncFetch('/api/ping'); const j = r.ok && await r.json(); if (j && j.ok) { SYNC.on = true; $('tCodeBtn').hidden = false; } } catch (e) {} })();
 async function syncSave(force) {
   if (!SYNC.on || !S || profe || SYNC.busy) return;
@@ -399,7 +409,7 @@ function closeMap() {
 const mapOn = () => $('wmap').classList.contains('on');
 function drawMap(blink) {
   // la región: el bosque encima del pueblo, unidos por el camino del norte
-  const open = (S.sq | 0) >= 6; // con el camino del este abierto, el mapa incluye la Ciudad de Concordia
+  const open = WORLD.cityOpen(S); // con el camino del este abierto, el mapa incluye la Ciudad de Concordia
   const k = 6, pu = compile('pueblo'), bo = compile('bosque'), place = { bosque: [6, 5], pueblo: [2, 41] };
   if (open) place.ciudad = [32, 38];
   $('wmCity').hidden = !open;
@@ -734,7 +744,7 @@ async function testersPanel() {
       tag: t.at ? ago(t.at) : '' })) });
 }
 function profeStart(c) {
-  KEY = 'aventura_save_profe'; profe = true;
+  KEY = 'aventura_save_profe'; profe = true; WORLD.FLAGS.ciudad = true; // en modo profe la ciudad siempre está abierta
   const { all, ...s } = c.s;
   S = ITEMS.migrate({ v: 1, name: 'Profe', look: 0, hp: 20, xp: 0, coins: 0, defeated: [], ...JSON.parse(JSON.stringify(s)) });
   if (all) for (const it of ITEMS.LIST) if (it.perm && it.cat != 'clave' && !ITEMS.has(S, it.id)) S.owned.push(it.id);

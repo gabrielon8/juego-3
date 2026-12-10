@@ -28,6 +28,7 @@ async function init(db) {
     place TEXT, goal TEXT, created_at INTEGER, updated_at INTEGER)`).run();
   try { await db.prepare('ALTER TABLE players ADD COLUMN sq INTEGER DEFAULT 0').run(); } catch (e) { /* ya existe */ }
   try { await db.prepare('ALTER TABLE players ADD COLUMN cq INTEGER DEFAULT 0').run(); } catch (e) { /* ya existe */ }
+  await db.prepare('CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)').run();
   ready = true;
 }
 function newCode() {
@@ -47,6 +48,21 @@ export async function handle(request, env) {
   try {
     await init(env.DB);
     if (path == '/api/ping') return json({ ok: true });
+
+    /* interruptor de la Ciudad de Concordia: el juego lo lee (público) y solo el profe lo cambia */
+    if (path == '/api/config') {
+      if (method == 'GET') {
+        const row = await env.DB.prepare("SELECT v FROM config WHERE k = 'ciudad'").first();
+        return json({ ok: true, ciudad: !!row && row.v == '1' });
+      }
+      if (method == 'POST') {
+        if (!env.TEACHER_KEY) return json({ error: 'Falta la variable secreta TEACHER_KEY en Cloudflare.' }, 503);
+        if (!same(request.headers.get('x-teacher-key') || '', env.TEACHER_KEY)) return json({ error: 'Clave incorrecta.' }, 401);
+        let body; try { body = JSON.parse(await request.text()); } catch (e) { return json({ error: 'Datos no válidos.' }, 400); }
+        await env.DB.prepare("INSERT INTO config (k, v) VALUES ('ciudad', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(body.ciudad ? '1' : '0').run();
+        return json({ ok: true, ciudad: !!body.ciudad });
+      }
+    }
 
     if (path == '/api/load' && method == 'GET') {
       const code = txt(url.searchParams.get('code'), 20).trim().toUpperCase();

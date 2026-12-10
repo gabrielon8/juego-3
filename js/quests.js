@@ -39,7 +39,7 @@ function talk(n, G) {
   if (n.id == 'inspectora' && (S.sq | 0) >= LEY) { inspectora(n, G); return true; }
   if (n.id == 'andra2') { G.say(n.name, T().cqAndra); return true; }
   if (n.id == 'alcalde' && S.cq >= 2) { alcalde(n, G); return true; }
-  if (n.id == 'guarda') { G.say(n.name, T().guarda); return true; }
+  if (n.id == 'guarda') { G.say(n.name, (S.sq | 0) >= LEY ? T().guardaWait : T().guarda); return true; }
   if (n.id == 'guarda2') { G.say(n.name, T().guardaOpen); return true; }
   if (n.id == 'guardian' && S.xq >= 2) { silvio(n, G); return true; }
   if (n.id == 'abuelo' && S.sq == 3) { abuelo(n, G); return true; }
@@ -171,12 +171,12 @@ function endChat(G) {
 /* al andar: cerca de la guarida del Trol, mamá llama (una sola vez) */
 function step(mapId, P, G) {
   const S = G.S;
-  if (mapId == 'ciudad' && (S.sq | 0) >= LEY && !S.cq) { // al llegar a la ciudad, la Guía Lía cuenta lo de las elecciones
+  if (mapId == 'ciudad' && WORLD.cityOpen(S) && !S.cq) { // al llegar a la ciudad, la Guía Lía cuenta lo de las elecciones
     S.cq = 1; G.save(); G.sfx(1320, .08);
     G.say('Guía Lía', T().cqAviso, () => G.banner('Misión: Alcalde por un día'));
     return true;
   }
-  if (S.xq >= 2 && (S.sq | 0) >= LEY && !S.msgs.some(m => m.id == 'ciudad1')) G.msg('ciudad1', 'Profe Luna', T().msgCiudad); // el árbol ya no corta el camino
+  if (S.xq >= 2 && WORLD.cityOpen(S) && !S.msgs.some(m => m.id == 'ciudad1')) G.msg('ciudad1', 'Profe Luna', T().msgCiudad); // el árbol ya no corta el camino
   if (S.xq >= 2 && !S.msgs.some(m => m.id == 'leyenda1')) G.msg('leyenda1', 'Profe Luna', T().msgLeyenda1); // la misión de la leyenda llega por el móvil
   if (mapId != 'bosque' || P.y > 8 || S.xq || S.pq < 3 || !allBeaten(S)) return false;
   G.sfx(1320, .08); setTimeout(() => G.sfx(1320, .08), 180);
@@ -285,7 +285,7 @@ function pergamino(G) {
   const S = G.S;
   if (!S.sqCode) return G.say('', ['El pergamino está en blanco: todavía no has leído la placa de la cueva.']);
   const ds = [0, 1, 2, 3].map(i => S.sq >= i + 2 ? dig(S, i) : '?').join(' · ');
-  G.say('', ['Pergamino de la leyenda.', `Dígitos: ${ds}`, S.sq >= LEY ? 'La leyenda está completa: la cueva del Trol se ha abierto.' : 'Siguiente pista: ' + goalLey(S)]);
+  G.say('', ['Pergamino de la leyenda.', `Dígitos: ${ds}`, S.sq >= LEY ? 'La leyenda está completa. La cueva del Trol se abrirá más adelante: antes hay que aprender a convivir en la ciudad.' : 'Siguiente pista: ' + goalLey(S)]);
 }
 /* el Guardián Silvio, junto a las rocas, da pistas según vayas */
 const SILVIO = [
@@ -295,7 +295,7 @@ const SILVIO = [
   ['El Abuelo Tomás, en el pueblo, conoce mejor que nadie la leyenda. ¡Ve a verle!'],
   ['Esas piedras del claro, a mi derecha, se han iluminado… Seguro que las has hecho brillar tú.', 'Ordénalas bien: dicen que son palabras muy importantes.'],
   ['Solo te falta meter el código en la roca gris del pueblo. ¡Ya casi está!'],
-  ['La puerta se ha abierto… Ve con cuidado.', 'Aunque no sé si hay que temerle.']
+  ['La roca gris ya está abierta, pero la cueva del Trol seguirá cerrada un tiempo.', 'Dice la leyenda que primero hay que aprender a convivir… en la ciudad.']
 ];
 function silvio(n, G) { G.say(n.name, SILVIO[Math.min(G.S.sq, 6)]); }
 
@@ -310,7 +310,7 @@ function useKey(id, G) {
 /* puertas cerradas: devuelve las frases o null si se puede pasar */
 function lock(wp, S) {
   if (wp.lock == 'andra' && S.mq < 3) return T().mqLocked;
-  if (wp.lock == 'ciudad' && (S.sq | 0) < LEY) return T().ciudadLock; // el árbol caído cierra el camino hasta acabar la leyenda
+  if (wp.lock == 'ciudad' && !WORLD.cityOpen(S)) return T().ciudadLock; // el árbol caído cierra el camino hasta acabar la leyenda
   return null;
 }
 
@@ -327,6 +327,7 @@ function goalEnd(S) {
   if (S.xq >= 2 && S.cq == 1) return polisBeaten(S) ? 'Habla con la Inspectora Marta, en la comisaría, para inscribirte.' : `Ve a la comisaría (al sur de la plaza de Concordia) y supera a los 3 agentes (${POLIS.filter(id => S.defeated.includes(id)).length}/3).`;
   if (S.xq >= 2 && S.cq == 2) return 'Ve al ayuntamiento de Concordia y habla con el alcalde Rafael.';
   if (S.xq >= 2 && S.cq >= 3) return 'Las concejalías de Concordia están reunidas… En cuanto se abra la primera, el alcalde te avisará.';
+  if (S.xq >= 2 && !WORLD.cityOpen(S)) return 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, practica y mejora tu equipo!';
   if (S.xq >= 2) return 'El camino del este se ha abierto: visita la Ciudad de Concordia, a la derecha del pueblo.';
   return null;
 }

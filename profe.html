@@ -38,6 +38,7 @@ th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vert
 th{font-size:14px;color:var(--mut);font-weight:700;background:light-dark(#f7f5fc,#332b4f)}
 td.n,th.n{text-align:right;white-space:nowrap}
 .code{font-weight:700;white-space:nowrap;letter-spacing:.3px}
+.ciudad{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}.ciudad button{font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:var(--ok);color:#fff;cursor:pointer}
 .bar{display:flex;gap:3px;margin:4px 0}.bar i{flex:1;height:8px;border-radius:4px;background:var(--line)}.bar i.on{background:var(--ok)}
 .sm{color:var(--mut);font-size:14px}
 .when{white-space:nowrap}.hot{color:var(--ok);font-weight:700}
@@ -54,7 +55,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 const $ = s => document.querySelector(s), main = $('#main');
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let key = ''; try { key = sessionStorage.getItem('profeKey') || ''; } catch (e) {}
-let players = [], now = Date.now(), q = '';
+let players = [], now = Date.now(), q = '', cfg = { ciudad: false };
 const STEPS = ['Tutorial', 'Misión 1 · Mapamundi', 'Aprendices del bosque', 'Misión 2 · Móvil', 'Misión 3 · Tom', 'Misión 4 · La leyenda', 'Misión 5 · Alcalde por un día'];
 const done = r => [r.tut >= 1, r.mq >= 5, r.defeated >= 4, r.pq >= 3, r.xq >= 2, r.sq >= 6, r.cq >= 9];
 const stage = r => { const d = done(r), i = d.indexOf(false); return i < 0 ? 'Listo para el Trol' : i == 5 ? `${STEPS[i]} (${Math.max(0, (r.sq || 0) - 1)}/5 pistas)` : i == 6 ? `${STEPS[i]} (paso ${r.cq || 0})` : STEPS[i]; };
@@ -70,7 +71,7 @@ async function api(method, path) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Error'), { status: r.status }); return j;
 }
 async function load() {
-  try { const j = await api('GET', '/api/teacher'); players = j.players; now = j.now; try { sessionStorage.setItem('profeKey', key); } catch (e) {} draw(); }
+  try { const j = await api('GET', '/api/teacher'); players = j.players; now = j.now; try { cfg = await api('GET', '/api/config'); } catch (e) {} try { sessionStorage.setItem('profeKey', key); } catch (e) {} draw(); }
   catch (e) { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (x) {} login(e.status == 404 ? 'Aún no está activada la base de datos de Cloudflare (mira el README).' : e.message); }
 }
 function draw() {
@@ -82,12 +83,15 @@ function draw() {
       <td class="n" data-l="Nivel">${r.lvl}</td><td class="n" data-l="Duelos">${r.defeated}/4</td><td class="n" data-l="Monedas">${r.coins}</td>
       <td data-l="Última vez" class="when ${now - r.updated_at < 600000 ? 'hot' : ''}">${ago(r.updated_at)}<br><span class="sm">${esc(r.place)}</span></td>
       <td><button class="d" data-del="${esc(r.code)}">Borrar</button></td></tr>`; }).join('');
-  main.innerHTML = `<div class="stats"><div class="stat"><b>${players.length}</b><span>alumnos</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
+  const ciudadBox = `<div class="ciudad"><div><b>Ciudad de Concordia: ${cfg.ciudad ? 'ABIERTA' : 'cerrada'}</b><br><span class="sm">${cfg.ciudad ? 'Quien haya acabado la leyenda puede pasar: el árbol caído ya no corta el camino.' : 'Aunque acaben la leyenda, el árbol caído les corta el camino hasta que la abras.'} Los alumnos lo ven al recargar el juego o al volver a la pestaña.</span></div><button id="ci">${cfg.ciudad ? 'Cerrar de nuevo' : 'Abrir la ciudad'}</button></div>`;
+  main.innerHTML = ciudadBox + `<div class="stats"><div class="stat"><b>${players.length}</b><span>alumnos</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
     <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="out">Salir</button></div>
     ${list.length ? `<table><thead><tr><th>Alumno</th><th>Camino hasta el Trol</th><th class="n">Nivel</th><th class="n">Duelos</th><th class="n">Monedas</th><th>Última vez</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
       : `<div class="empty">${players.length ? 'Nadie coincide con la búsqueda.' : 'Todavía no ha jugado nadie con códigos. Cuando alguien empiece, aparecerá aquí.'}</div>`}
     <p class="sm">Solo se guardan el apodo, el código y el progreso. Pide a los alumnos que usen un apodo, no su nombre real.</p>`;
   $('#q').oninput = e => { q = e.target.value; const p = e.target.selectionStart; draw(); $('#q').focus(); $('#q').setSelectionRange(p, p); };
+  $('#ci').onclick = async () => { const on = !cfg.ciudad; if (!confirm(on ? '¿Abrir la Ciudad de Concordia a todos los alumnos que hayan acabado la leyenda?' : '¿Volver a cerrar la ciudad? Los alumnos que estén dentro no pierden nada: solo se corta el camino de entrada.')) return;
+    try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ ciudad: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
   $('#re').onclick = load; $('#out').onclick = () => { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (e) {} login(); };
   main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const r = players.find(p => p.code == b.dataset.del);

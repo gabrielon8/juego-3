@@ -356,20 +356,21 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 </div>
 
 <!-- ?v= evita que el navegador use copias antiguas: súbelo al publicar cambios -->
-<script src="js/pixel.js?v=17"></script>
-<script src="js/world.js?v=17"></script>
-<script src="js/content-3.js?v=17"></script>
-<script src="js/repaso-3.js?v=17"></script>
-<script src="js/ciudad-3.js?v=17"></script>
-<script src="js/items.js?v=17"></script>
-<script src="js/battle.js?v=17"></script>
-<script src="js/shop.js?v=17"></script>
-<script src="js/quests.js?v=17"></script>
-<script src="js/engine.js?v=17"></script>
+<script src="js/config.js?v=18"></script>
+<script src="js/pixel.js?v=18"></script>
+<script src="js/world.js?v=18"></script>
+<script src="js/content-3.js?v=18"></script>
+<script src="js/repaso-3.js?v=18"></script>
+<script src="js/ciudad-3.js?v=18"></script>
+<script src="js/items.js?v=18"></script>
+<script src="js/battle.js?v=18"></script>
+<script src="js/shop.js?v=18"></script>
+<script src="js/quests.js?v=18"></script>
+<script src="js/engine.js?v=18"></script>
 <script>
 /* si falta algún archivo del juego, avisarlo en el título en vez de quedarse parado */
 (() => {
-  const need = { PX: 'pixel.js', GAME: 'engine.js', WORLD: 'world.js', CONTENT: 'content-3.js', ITEMS: 'items.js', BATTLE: 'battle.js', SHOP: 'shop.js', QUESTS: 'quests.js' };
+  const need = { GAME_CONFIG: 'config.js', PX: 'pixel.js', GAME: 'engine.js', WORLD: 'world.js', CONTENT: 'content-3.js', ITEMS: 'items.js', BATTLE: 'battle.js', SHOP: 'shop.js', QUESTS: 'quests.js' };
   const miss = Object.keys(need).filter(k => typeof window[k] == 'undefined' && !(function () { try { return eval(k); } catch (e) { return false; } })());
   if (typeof CONTENT != 'undefined' && !CONTENT.ciudadBanks) { miss.push('CIUDAD'); need.CIUDAD = 'ciudad-3.js'; }
   if (typeof CONTENT != 'undefined' && !CONTENT.repasoStats) { miss.push('REPASO'); need.REPASO = 'repaso-3.js'; }

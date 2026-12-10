@@ -7,6 +7,9 @@
    X  muro oscuro            W  pared interior
    ========================================================= */
 const WORLD = (() => {
+/* la ciudad se abre cuando el alumno acaba la leyenda Y el profe la abre (js/config.js, panel del profe o modo profe) */
+const FLAGS = { ciudad: !!(window.GAME_CONFIG && window.GAME_CONFIG.ciudadAbierta) };
+const cityOpen = S => !!S && (S.sq | 0) >= 6 && FLAGS.ciudad;
 function map(id, name, w, h, fill, opt = {}) {
   const g = Array.from({ length: h }, () => Array(w).fill(fill));
   const m = { id, name, w, h, g, objs: [], npcs: [], warps: [], indoor: !!opt.indoor, enc: opt.enc || null };
@@ -92,9 +95,9 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .obj('fountain', 24, 11, { need: 'town:fuente', act: 'fuente' })
   .obj('stall', 19, 17, { w: 3, need: 'town:mercado', act: 'lola' })
   /* camino al este (a la Ciudad de Concordia): cortado por un árbol caído hasta acabar la leyenda del Trol */
-  .obj('fallen', 27, 15, { need: '!sq:6', act: 'arbol' }).obj('cone', 27, 14, { need: '!sq:6' }).obj('cone', 27, 17, { need: '!sq:6' })
-  .npc('guarda', 'Guarda Olmo', 26, 16, LOOK.guarda, ['…'], { dir: 'right', show: S => !(S && (S.sq | 0) >= 6) })
-  .npc('guarda2', 'Guarda Olmo', 26, 14, LOOK.guarda, ['…'], { dir: 'down', show: S => !!(S && (S.sq | 0) >= 6) })
+  .obj('fallen', 27, 15, { need: '!ciudad', act: 'arbol' }).obj('cone', 27, 14, { need: '!ciudad' }).obj('cone', 27, 17, { need: '!ciudad' })
+  .npc('guarda', 'Guarda Olmo', 26, 16, LOOK.guarda, ['…'], { dir: 'right', show: S => !cityOpen(S) })
+  .npc('guarda2', 'Guarda Olmo', 26, 14, LOOK.guarda, ['…'], { dir: 'down', show: S => cityOpen(S) })
   .npc('alcaldesa', 'Alcaldesa Carmen', 16, 13, LOOK.alcaldesa, ['¡Gracias a ti el pueblo está precioso! Pronto tendré nuevos proyectos.'], { dir: 'left' })
   .npc('lola', 'Lola', 22, 17, LOOK.lola, ['¡Vuelve cuando quieras!'], { show: S => S && S.town.includes('mercado') })
   .trainer('leo', 'Aprendiz Leo', 16, 2, LOOK.nino1, 'left', 3, {
@@ -389,7 +392,7 @@ const STORY = {
     'Has conseguido el Pergamino de la leyenda. Ahí apuntarás los dígitos y las pistas (Menú → Mochila).'
   ],
   sqCaveAgain: ['La placa sigue ahí: «Cuatro dígitos forman la llave. Cada pista te dará uno».', 'Repasa el Pergamino de la leyenda (Menú → Mochila) para recordar dónde está la siguiente pista.'],
-  sqCaveOpen: ['Las rocas de la entrada se han apartado. La cueva del Trol está abierta.', 'Dentro hay oscuridad… y un silencio extraño.'],
+  sqCaveOpen: ['Las rocas siguen cerrando la guarida. Todavía no es el momento de entrar.', 'Dice la placa: «La cueva se abrirá cuando hayas aprendido a convivir… en la ciudad».'],
   sqRockPlain: ['Es una roca grande y gris, sola junto al camino.', 'Nada especial… por ahora.'],
   sqRock: ['Esta es la roca gris, la que está sola, a la derecha del pueblo.', 'Apartas la tierra de debajo y encuentras un pergamino enrollado, muy viejo.'],
   sqClue1: [
@@ -398,7 +401,7 @@ const STORY = {
     '«Camina por la hierba alta del bosque… y uno de ellos saldrá a tu encuentro. Véncelo con sabiduría.»'
   ],
   sqRockAgain: ['Debajo de la roca ya no queda nada. Todo lo importante está en tu Pergamino de la leyenda.'],
-  sqRockOpen: ['La roca gris está abierta y vacía. Ya has descifrado la leyenda.'],
+  sqRockOpen: ['La roca gris está abierta y vacía. Ya has descifrado la leyenda: ahora toca esperar a que el camino del este quede libre.'],
   sqAnimal: [
     '¡Los arbustos se mueven! De la hierba alta sale un zorro de pelo naranja, con un pergamino atado a la cola.',
     'Te mira con ojos de listo y parece decir: «¿Quieres mi pista? ¡Demuéstrame lo que sabes!»'
@@ -434,11 +437,12 @@ const STORY = {
   sqOpen: [
     'Las cuatro ruedas encajan con un clic. La roca gris se abre y, dentro, hay una frase grabada:',
     '«Ahora conoces la leyenda. Pero el Trol sigue esperando… y quizá no sea lo que parece.»',
-    'Muy lejos, al norte del bosque, se oye un gran estruendo: las rocas de la cueva se han movido.'
+    'Debajo hay otra frase, más pequeña: «Para entender al Trol, antes hay que aprender a vivir con los demás. Busca la ciudad de Concordia, al este, cuando el camino esté libre.»'
   ],
   msgLeyenda2: [
-    '¡Lo has conseguido, {nombre}! He oído un gran estruendo en el bosque: la cueva del Trol se ha abierto.',
-    'Descansa, recupera energía y prepara tu mochila. Pronto te contaré qué hay dentro…',
+    '¡Lo has conseguido, {nombre}! Has descifrado la vieja leyenda del Trol. ¡Qué orgullosa estoy de ti!',
+    'La cueva todavía no se abre: el Trol nos ha dejado una pista y habla de la ciudad de Concordia, al este del pueblo.',
+    'El camino sigue cortado por un árbol caído. En cuanto lo retiren, te aviso. Mientras, repasa, practica y mejora tu equipo.',
     'Y recuerda lo que dijo el Abuelo Tomás: a veces, quien asusta es quien más necesita que lo escuchen.'
   ],
   /* Misión 2 · El móvil de mamá (S.pq) */
@@ -499,6 +503,11 @@ const STORY = {
     'Está todo cortado y es muy peligroso. Hasta que no se calme la tormenta, nadie pasa.',
     'Dicen en el pueblo que no parará hasta que se resuelva la vieja leyenda del Trol, ¡qué cosas!',
     'Termina lo que tengas pendiente y vuelve: en cuanto los leñadores retiren el árbol, abriremos el paso.'
+  ],
+  guardaWait: [
+    '¡Hola, {nombre}! Sigo aquí vigilando el árbol caído.',
+    'Ya ha pasado la tormenta, pero los leñadores todavía no han podido venir. Hay que tener paciencia.',
+    'En cuanto retiren el árbol, abriremos el paso. Mientras tanto, ¡sigue practicando en la hierba alta!'
   ],
   guardaOpen: [
     '¡Ya hemos retirado el árbol! El camino está libre.',
@@ -663,5 +672,5 @@ const ENG = [
     good: ['Ho-la! Ho… la! Two syllables! Hola, hola, hola!'], bad: ['Hmm… that is not «hello», I think.'],
     hint: '«Hello» significa «hola». «Adiós» es para despedirse y «gracias» para dar las gracias.' }
 ];
-return { MAPS: M, LOOK, STORY, TIPS, ENG, PLAYERS, START: { map: 'casa', x: 7, y: 4, dir: 'left' } };
+return { FLAGS, cityOpen, MAPS: M, LOOK, STORY, TIPS, ENG, PLAYERS, START: { map: 'casa', x: 7, y: 4, dir: 'left' } };
 })();
