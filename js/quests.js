@@ -38,6 +38,8 @@ function talk(n, G) {
   const S = G.S;
   if (n.id == 'inspectora' && (S.sq | 0) >= LEY) { inspectora(n, G); return true; }
   if (n.id == 'testigo') { testigo(n, G); return true; }
+  if (n.id == 'gruñon') { gruñon(n, G); return true; }
+  if (n.id == 'andra3') { andra3(n, G); return true; }
   if (n.id == 'andra2') { G.say(n.name, T().cqAndra); return true; }
   if (n.id == 'alcalde' && S.cq >= 2) { alcalde(n, G); return true; }
   if (n.id == 'guarda') { G.say(n.name, (S.sq | 0) >= LEY ? T().guardaWait : T().guarda); return true; }
@@ -167,8 +169,43 @@ function elecAlcalde(n, G) {
     S.cq = 12; elecPay(G, 8); G.say(n.name, T().elecVotacionWin, () => G.banner('Testigo: Doña Remedios'));
   }));
   if (S.cq == 12) return G.say(n.name, T().elecTestigo);
-  G.say(n.name, T().elecFin1);
+  if (S.cq == 13) return G.say(n.name, T().elecRecuentoIntro, () => G.fight(eFoe('El recuento de votos', ['scroll', '#4ac8a0'], 'recuento'), 'cuentas', () => {
+    S.cq = 14; elecPay(G, 8); G.recompile(); G.say(n.name, T().elecRecuentoWin, () => G.banner('Pista 2: el contenedor del Barrio Nuevo'));
+  }));
+  if (S.cq == 14) return G.say(n.name, T().elecPista2);
+  if (S.cq == 15) return G.say(n.name, T().elecGobIntro, () => G.fight(eFoe('El nuevo gobierno', ['star', '#e8a83a'], 'gobierno'), 'cuentas', () => {
+    S.cq = 16; elecPay(G, 8); G.recompile(); G.say(n.name, T().elecGobWin, () => G.banner('Pista 3: la nota del Barrio Viejo'));
+  }));
+  if (S.cq == 16) return G.say(n.name, T().elecPista3);
+  if (S.cq == 17 || S.cq == 18) return G.say(n.name, T().elecGruñon);
+  if (S.cq == 19) return G.giveOwl(n.name, T().cqOwl, () => { S.cq = 20; G.save(); G.banner('Misión cumplida: Alcalde por un día'); });
+  G.say(n.name, T().elecFin);
 }
+function pistaObj(G, n, need, hello, id, win, done, next, banner, pay) {
+  const S = G.S;
+  if (S.cq != need) return G.say('', done);
+  G.say('', hello, () => G.fight(eFoe(n[0], n[1], id), 'cuentas', () => {
+    S.cq = next; elecPay(G, pay); G.refresh(); G.say('', win, () => G.banner(banner));
+  }));
+}
+function gruñon(n, G) {
+  const S = G.S;
+  if (S.cq != 17) return G.say(n.name, T().gruñonDone);
+  G.say(n.name, T().gruñonIntro, () => G.fight(eFoe(n.name, ['star', '#8a8a94'], 'gruñon'), 'cuentas', () => {
+    S.cq = 18; elecPay(G, 8); G.refresh(); G.say(n.name, T().gruñonWin, () => andra3({ name: 'Andra', look: null }, G, true));
+  }));
+}
+function andra3(n, G, auto) {
+  const S = G.S;
+  if (S.cq != 18) return G.say('Andra', T().andraDone);
+  const look = n.look || LOOKS().andra;
+  G.say('Andra', T().andraIntro, () => G.fight({ name: 'Andra', look, level: 3, hp: 44, atk: 5 }, 'ciudadDif', won => {
+    if (!won) return G.lost();
+    S.cq = 19; G.refresh(); G.save(); G.sfx(784, .12);
+    G.say('Andra', T().andraWin, () => G.banner('Vuelve con el alcalde'));
+  }));
+}
+const LOOKS = () => WORLD.LOOK;
 function cartel(G) {
   const S = G.S;
   if (S.cq != 10) return G.say('', T().cartelDone);
@@ -273,6 +310,8 @@ function act(a, G) {
   }
   if (a == 'arbol') { G.say('', T().arbol); return true; }
   if (a == 'clue:1') { cartel(G); return true; }
+  if (a == 'clue:2') { pistaObj(G, ['La bolsa de papeletas', ['poster', '#4a8ae8']], 14, T().bolsaHello, 'pista2', T().bolsaWin, T().bolsaDone, 15, 'Pista 2 conseguida: vuelve con el alcalde', 10); return true; }
+  if (a == 'clue:3') { pistaObj(G, ['La nota arrugada', ['scroll', '#c8502a']], 16, T().notaHello, 'pista3', T().notaWin, T().notaDone, 17, 'Pista 3: busca a Don Cascarrabias', 10); return true; }
   if (a.startsWith('conc:')) { concejalia(a.slice(5), G); return true; }
   if (a == 'piedras') {
     if (S.sq == 4) G.say('', T().sqStones, () => stones(G));
@@ -387,7 +426,14 @@ function goalEnd(S) {
   if (S.xq >= 2 && S.cq == 10) return 'Examina el cartel arrancado de la Plaza Vieja (Barrio Viejo, al noroeste de la ciudad).';
   if (S.xq >= 2 && S.cq == 11) return 'Vuelve con el alcalde Rafael: toca la fase de la votación.';
   if (S.xq >= 2 && S.cq == 12) return 'Doña Remedios, en la plaza del ayuntamiento, vio algo raro. ¡Gánale en un duelo para que te lo cuente!';
-  if (S.xq >= 2 && S.cq >= 13) return 'Habla con el alcalde Rafael: prepara el recuento de votos.';
+  if (S.xq >= 2 && S.cq == 13) return 'Habla con el alcalde Rafael: toca la fase del recuento de votos.';
+  if (S.xq >= 2 && S.cq == 14) return 'Busca la bolsa de papeletas en el contenedor de reciclaje del Barrio Nuevo (al este de la ciudad).';
+  if (S.xq >= 2 && S.cq == 15) return 'Vuelve con el alcalde Rafael: toca la formación del gobierno.';
+  if (S.xq >= 2 && S.cq == 16) return 'Lee la nota que ha dejado la policía en el Barrio Viejo, junto al camino de la izquierda de la Plaza Vieja.';
+  if (S.xq >= 2 && S.cq == 17) return 'Habla con Don Cascarrabias, en la Plaza Vieja: no hace falta pelear, hace falta convencerle.';
+  if (S.xq >= 2 && S.cq == 18) return 'Andra quiere un duelo contigo en la Plaza Vieja. ¡Acepta el reto!';
+  if (S.xq >= 2 && S.cq == 19) return 'Vuelve con el alcalde Rafael: tiene un regalo para ti.';
+  if (S.xq >= 2 && S.cq >= 20) return 'Has terminado la misión de Concordia. La cueva del Trol se abrirá más adelante: ¡practica y mejora tu equipo!';
   if (S.xq >= 2 && !WORLD.cityOpen(S)) return 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, practica y mejora tu equipo!';
   if (S.xq >= 2) return 'El camino del este se ha abierto: visita la Ciudad de Concordia, a la derecha del pueblo.';
   return null;

@@ -65,6 +65,7 @@ const LOOK = {
   poli2: { hair: '#7a3a1a', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230', skin: '#f6d0b0' },
   poli3: { hair: '#c0702a', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230' },
   guia: { hair: '#2a2230', cap: '#3a7ad8', shirt: '#f0b43a', pants: '#2a3448', skin: '#e8b088' },
+  gruñon: { hair: '#6a6a72', cap: '#8a8a94', shirt: '#7a6a4a', pants: '#3a3a44', shoes: '#2a2a30', skin: '#e8b088' },
   testigo: { hair: '#8a8a98', shirt: '#7a5ab0', pants: '#4a3a5a', skin: '#e8b088', glasses: true },
   obrero: { hair: '#4a3020', cap: '#f0c040', shirt: '#e8782a', pants: '#3a4a8a', shoes: '#5a3418' }
 };
@@ -176,6 +177,7 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .obj('monument', 9, 15).obj('lamp', 7, 14).obj('lamp', 12, 14).obj('lamp', 1, 9).obj('lamp', 13, 12)
   .obj('tree', 4, 2).obj('tree', 12, 2).obj('bush', 8, 4).obj('bush', 13, 5).obj('bush', 1, 12)
   .obj('sign', 11, 16, { need: 'cq:10', act: 'clue:1', lines: ['Un cartel de campaña arrancado.'] })
+  .obj('sign', 7, 16, { need: 'cq:16', act: 'clue:3', lines: ['Una nota tirada en el suelo.'] })
   .sign(13, 10, ['BARRIO VIEJO', 'Es un barrio antiguo: se construyó hace mucho tiempo.', 'Tiene calles estrechas, casas bajas y monumentos.'])
   /* Plaza del Ayuntamiento */
   .building('town', 18, 2, 10, 6, 4, 'ayto', 7, 9)
@@ -189,6 +191,7 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .obj('tower', 39, 2, { w: 4, h: 6, door: 1 }).obj('tower', 39, 11, { w: 4, h: 6, door: 2 })
   .obj('lamp', 35, 5).obj('lamp', 38, 5).obj('lamp', 35, 13).obj('lamp', 38, 13).obj('bench', 40, 10).obj('lamp', 41, 9)
   .obj('bush', 43, 9).obj('tree', 29, 3)
+  .obj('sign', 43, 8, { need: 'cq:14', act: 'clue:2', lines: ['Un contenedor de reciclaje.'] })
   .sign(34, 17, ['BARRIO NUEVO', 'Es un barrio moderno: se construyó hace poco tiempo.', 'Tiene calles anchas y grandes bloques de pisos.'])
   /* Comisaría (junto a la estación): Misión 5 · Alcalde por un día */
   .building('police', 16, 21, 5, 4, 2, 'comisaria', 5, 8)
@@ -203,7 +206,9 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .sign(21, 31, ['CARRETERA A OTRAS CIUDADES', 'Cerrada por obras. Todavía no se puede pasar.'])
   /* vecinos */
   .npc('guia', 'Guía Lía', 3, 17, LOOK.guia, ['¡Bienvenido a Concordia, {nombre}! Es una ciudad grande, no un pueblo como el tuyo.', 'Al noroeste está el Barrio Viejo, al este el Barrio Nuevo y en el centro, el Ayuntamiento.', 'La estación y el palacio, al sur, están cerrados por ahora.'], { dir: 'down' })
-  .npc('testigo', 'Doña Remedios', 21, 14, LOOK.testigo, ['…'], { dir: 'right', show: S => S && S.cq >= 12 && S.cq <= 13 })
+  .npc('testigo', 'Doña Remedios', 21, 14, LOOK.testigo, ['…'], { dir: 'right', show: S => S && S.cq >= 12 && S.cq <= 14 })
+  .npc('gruñon', 'Don Cascarrabias', 11, 17, LOOK.gruñon, ['…'], { dir: 'left', show: S => S && S.cq >= 17 && S.cq <= 19 })
+  .npc('andra3', 'Andra', 9, 17, LOOK.andra, ['…'], { dir: 'right', show: S => S && S.cq == 18 })
   .npc('policia', 'Policía Gonzalo', 24, 17, LOOK.policia, ['En el paso de cebra, ¡mira siempre a ambos lados!', 'Y si hay semáforo, espera a que se ponga verde para peatones.'], { dir: 'left' })
   .npc('vieja', 'Doña Remedios', 9, 9, LOOK.pilar, ['Yo vivo en el Barrio Viejo desde niña. Aquí las calles son estrechas y las casas, antiguas.', 'En el Barrio Nuevo todo es más grande y más moderno.'], { wander: 1 })
   .npc('nueva', 'Sofía', 36, 10, LOOK.nina1, ['Yo vivo en un bloque de pisos del Barrio Nuevo. ¡Desde mi ventana veo todo el bulevar!', 'Aquí las calles son anchas y hay mucho espacio para pasear.'], { wander: 2 })
@@ -545,7 +550,26 @@ const STORY = {
   testigoIntro: ['¡Ah, eres el ayudante del alcalde! Vi algo esta mañana, sí… pero no se lo cuento a cualquiera.', 'Antes tienes que demostrarme que sabes mucho. ¡Un duelo de sabiduría, jovencito! Y no te lo pondré fácil.'],
   testigoWin: ['¡Vaya, qué listo eres! Está bien, te lo cuento.', 'Vi a un hombre refunfuñando junto a las urnas. Llevaba una bolsa llena de papeletas y decía: «¡Total, para qué votar!».', 'Se marchó hacia el Barrio Viejo con la gorra calada… y sus zapatos hacían «clic, clic» al andar.', '¡Cuéntaselo al alcalde!'],
   testigoDone: ['Ya te lo he contado todo, {nombre}. ¡Ve con el alcalde!'],
-  elecFin1: ['¡Con el testimonio de Doña Remedios ya sabemos algo del saboteador!', 'Prepararé el recuento de votos. Vuelve a verme pronto, {nombre}.'],
+  elecRecuentoIntro: ['¡Con el testimonio de Doña Remedios ya sabemos algo del saboteador: un hombre gruñón con la gorra calada y zapatos que hacen «clic»!', 'Pero antes, la tercera fase: el recuento. Hay que contar los votos con mucho cuidado. ¡Ayúdame con las cuentas!'],
+  elecRecuentoWin: ['¡Recuento terminado! Gana quien tiene más votos: la mitad es más que un cuarto.', 'Pero… faltan papeletas de reserva. ¡Alguien las ha escondido! Doña Remedios las vio en una bolsa. Busca en los contenedores de reciclaje del Barrio Nuevo, al este.'],
+  elecPista2: ['Faltan papeletas de reserva. Alguien las ha escondido en una bolsa.', 'Busca en el contenedor de reciclaje del Barrio Nuevo, junto al parque, al este de la ciudad.'],
+  bolsaHello: ['Es un contenedor azul, junto al parque. Dentro asoma una bolsa. ¡Las papeletas de reserva!', 'Vamos a ver qué tiene dentro, paso a paso.'],
+  bolsaWin: ['¡Aquí están! Las recoges todas con cuidado para devolverlas a la urna.', 'En el fondo de la bolsa hay otra nota: «Si nadie me escucha, ¿para qué voy a dejar que voten los demás?»', 'Y unas huellas de zapatos: clic, clic, clic… Te llevan al Barrio Viejo.'],
+  bolsaDone: ['El contenedor azul está vacío. Ya recuperaste las papeletas de reserva.'],
+  elecGobIntro: ['¡Bien hecho, {nombre}! Con las papeletas recuperadas, las elecciones pueden terminar bien.', 'Cuarta fase: la formación del gobierno. Los concejales elegidos se reúnen y eligen al alcalde. ¡Ayúdame con las cuentas de la mayoría!'],
+  elecGobWin: ['¡Gobierno formado! Para gobernar hace falta la mayoría: más de la mitad de los concejales.', 'Mientras tanto, la policía ha encontrado una nota en el Barrio Viejo, cerca del camino de la izquierda de la Plaza Vieja. ¡Ve a verla! Creo que sabremos quién es.'],
+  elecPista3: ['La policía ha dejado una nota en el Barrio Viejo, junto al camino de la izquierda de la Plaza Vieja.', '¡Ve a leerla! Seguro que nos dice quién es el saboteador.'],
+  notaHello: ['Es una nota tirada en el suelo, arrugada y con letra apretada. Vamos a descifrarla.'],
+  notaWin: ['Ya la has leído entera: «Soy Don Cascarrabias. No pienso votar. Votar no sirve de nada y nadie me escucha.»', '¡Por fin sabes quién es! Vive en este barrio y suele estar en la Plaza Vieja. Ve a hablar con él… sin enfadarte.'],
+  notaDone: ['La nota arrugada sigue aquí: «Soy Don Cascarrabias. No pienso votar. Nadie me escucha.»'],
+  elecGruñon: ['Don Cascarrabias está en la Plaza Vieja, en el Barrio Viejo.', 'Habla con él: no hace falta pelear, hace falta convencerle.'],
+  gruñonIntro: ['¡Mmm! ¿Qué quieres, chaval? ¡Déjame en paz!', '¿Has venido a decirme que vote? ¡Votar no sirve para nada!', '…Anda, di lo que quieras. Pero no creo que me convenzas.'],
+  gruñonWin: ['…Vaya. Nadie me había explicado nunca las cosas así de bien.', 'Es verdad que me sentía ignorado y quería llamar la atención. Escondí las papeletas… y rompí los carteles. No debí hacerlo.', 'Votaré, y propondré cosas al ayuntamiento… con respeto. ¡Gracias, {nombre}!'],
+  gruñonDone: ['¡Voy a votar el domingo! Y a proponer mejoras para mi calle. ¡Gracias, {nombre}!', 'Por cierto, lo de los zapatos que hacen clic… ¡ya los he cambiado!'],
+  andraIntro: ['¡Eh, {nombre}! ¡Lo he visto todo! Has convencido a Don Cascarrabias antes que yo… ¡No me lo puedo creer!', '¡Esto no se queda así! Soy tu amiga, pero también tu rival: ¡quiero ganarte! ¡Un duelo de sabiduría ahora mismo!'],
+  andraWin: ['¡Auch! Me has ganado… otra vez. Pero la próxima será la mía, ¡te lo prometo!', 'Por cierto, ¿sabes qué me han contado? Que en la cueva del Trol ocurren cosas mágicas… ¡dicen que se puede viajar en el tiempo!', '¡Estoy deseando ver cómo vivían en la antigüedad! Iré yo primero… ¡o quizá nos veamos allí!', '¡Hasta pronto, amigo-rival! ¡Que gane el más sabio!'],
+  andraDone: ['¡Te estaré esperando en la cueva del Trol! ¡Y la próxima vez te gano yo!'],
+  elecFin: ['¡Gracias a ti, Concordia ha votado con seguridad y sin trampas, {nombre}!', 'La misión de Concordia ha terminado. La cueva del Trol se abrirá más adelante.', 'Vuelve a verme cuando quieras: ¡el ayuntamiento siempre tiene sitio para quien ayuda a su ciudad!'],
   concClosed: ['Está cerrada: los concejales están reunidos, gestionando asuntos urgentes.', 'Vuelve más tarde. El alcalde te avisará cuando se abra.'],
   concDone: ['Ya has comprobado que esta concejalía funciona. ¡Gracias por tu ayuda!'],
   concNo: ['La puerta está cerrada y no se oye nada. Habla primero con el alcalde Rafael.'],

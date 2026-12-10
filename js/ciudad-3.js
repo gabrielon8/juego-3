@@ -140,6 +140,44 @@ const ELEC = {
       N(`Paso 3 de 3: el cartel roto se ha hecho ${T} trozos. Los repartes en ${d} montones iguales para recomponerlo. ¿Cuántos trozos hay en cada montón? ${T} ÷ ${d} = ?`, q, [q + 1, q - 1, q + 2], `${T} ÷ ${d} = ${q}, porque ${d} × ${q} = ${T}.`, 'Piensa en la tabla del ' + d + '.')
     ];
   },
+  recuento: () => {
+    const T = 12 * R(5, 10), d = pick([3, 4, 6]);
+    return [
+      N(`Paso 1 de 4: hay ${T} papeletas repartidas por igual en ${d} urnas. ¿Cuántas hay en cada urna? ${T} ÷ ${d} = ?`, T / d, [T / d + 1, T / d - 1, T / d + 10], `${T} ÷ ${d} = ${T / d}.`, 'Piensa en la tabla del ' + d + '.'),
+      N(`Paso 2 de 4: la candidata Ana ha conseguido un cuarto de las ${T} papeletas. ¿Cuántos votos son? ${T} ÷ 4 = ?`, T / 4, [T / 2, T / 4 + 1, T / 4 - 1], `Un cuarto es dividir entre 4: ${T} ÷ 4 = ${T / 4}.`, 'Un cuarto es dividir entre 4.'),
+      N(`Paso 3 de 4: el candidato Beto ha conseguido la mitad de las ${T} papeletas. ¿Cuántos votos son? ${T} ÷ 2 = ?`, T / 2, [T / 4, T / 2 + 1, T / 2 - 1], `La mitad es dividir entre 2: ${T} ÷ 2 = ${T / 2}.`, 'La mitad es dividir entre 2.'),
+      Q('Paso 4 de 4: Ana tiene un cuarto, Beto la mitad y Carla el otro cuarto. ¿Quién gana las elecciones?', 'Beto, que tiene la mitad', ['Ana, que tiene un cuarto', 'Carla, que tiene un cuarto', 'Hay empate entre los tres'], 'La mitad es más que un cuarto: gana Beto.', 'Compara: ¿qué es más, la mitad o un cuarto?')
+    ];
+  },
+  pista2: () => {
+    const d = pick([4, 5, 6]), k = R(5, 9), T = d * k;
+    return [
+      Q('Paso 1 de 3: las papeletas son de papel. ¿En qué contenedor debían ir?', 'el azul', ['el amarillo', 'el verde', 'el gris'], 'Azul: papel y cartón. Amarillo: envases. Verde: vidrio.', 'Azul es para el papel.'),
+      Q('Paso 2 de 3: el contenedor está junto al parque, que es un ecosistema. ¿Cuál es un ser vivo del parque?', 'el árbol', ['el banco', 'la farola', 'la papelera'], 'Los seres vivos nacen, crecen y mueren, como los árboles. Los bancos y las farolas no.', 'Un ser vivo crece.'),
+      N(`Paso 3 de 3: hay ${T} papeletas en la bolsa y en cada urna caben ${d}. ¿Cuántas urnas se llenan? ${T} ÷ ${d} = ?`, k, [k + 1, k - 1, k + 2], `${T} ÷ ${d} = ${k}, porque ${d} × ${k} = ${T}.`, 'Piensa en la tabla del ' + d + '.')
+    ];
+  },
+  gobierno: () => {
+    const n = pick([17, 19, 21, 23]), m = (n + 1) / 2;
+    return [
+      Q('Paso 1 de 3: para gobernar hace falta tener la mayoría. ¿Qué es la mayoría?', 'más de la mitad de los concejales', ['la mitad exacta', 'menos de la mitad', 'solo el alcalde'], 'Mayoría: más de la mitad de los concejales.', 'Más de la mitad.'),
+      N(`Paso 2 de 3: el ayuntamiento tiene ${n} concejales. ¿Cuántos hacen falta para tener mayoría?`, m, [m - 1, m + 1, m + 3], `La mitad de ${n} es ${(n - 1) / 2} y medio. Más de la mitad son ${m}.`, 'Busca la mitad y suma uno más.'),
+      Q('Paso 3 de 3: ¿quién elige al alcalde después de las elecciones?', 'los concejales', ['la policía', 'un sorteo', 'los niños del colegio'], 'Los concejales elegidos por los vecinos eligen al alcalde.', 'Los vecinos eligen a los concejales.')
+    ];
+  },
+  pista3: () => {
+    const d = pick([3, 4, 6]), k = R(6, 11), T = d * k;
+    return [
+      Q('Paso 1 de 3: la nota está escrita con letra enfadada y dice «I can\'t vote». ¿Qué significa?', 'No puedo votar', ['Puedo votar', 'Quiero votar', 'Voto mucho'], 'Can\'t = no puedo. Quien escribe se siente sin voz.', 'Can\'t = no puedo.'),
+      Q('Paso 2 de 3: la nota habla de un vecino «enfadado y solitario». ¿Cuál es un sinónimo de «enfadado»?', 'molesto', ['contento', 'tranquilo', 'amable'], 'Enfadado y molesto significan algo parecido.', 'Sinónimo: parecido.'),
+      N(`Paso 3 de 3: la nota dice que vive en el callejón número ${T} ÷ ${d}. ¿Qué número es? ${T} ÷ ${d} = ?`, k, [k + 1, k - 1, k + 2], `${T} ÷ ${d} = ${k}.`, 'Piensa en la tabla del ' + d + '.')
+    ];
+  },
+  gruñon: () => [
+    Q('«¡Votar no sirve para nada! Mi voto es uno entre miles.» ¿Qué le respondes?', 'Cada voto suma: si nadie votara, decidirían otros por ti', ['Tienes razón, no sirve', 'Si no votas, te multan', 'Solo votan los más importantes'], 'Cada voto cuenta: las elecciones se deciden sumando los votos de todos.', 'Piensa: ¿qué pasa si nadie vota?'),
+    Q('«Nadie me escucha en esta ciudad.» ¿Qué le respondes?', 'Votando eliges a quien te representa, y puedes proponer ideas al ayuntamiento', ['Grita más fuerte', 'No hables con nadie', 'Esconde las papeletas'], 'En democracia podemos elegir y proponer: votar es una forma de ser escuchado.', 'Hay formas respetuosas de ser escuchado.'),
+    Q('«¿Y cómo puedo hacerme oír de verdad?» ¿Qué le respondes?', 'Votando y participando con respeto', ['Rompiendo carteles', 'Escondiendo las urnas', 'No yendo nunca a votar'], 'Votar y participar con respeto es la manera de hacerse oír sin molestar a nadie.', 'Sin estropear lo de los demás.')
+  ],
   votacion: () => [
     Q('Paso 1 de 4: pueden votar las personas que…', 'son mayores de edad y están en el censo', ['tienen más de 8 años', 'tienen coche', 'viven cerca del ayuntamiento'], 'Para votar hay que ser mayor de edad y estar en el censo electoral.', 'No basta con vivir en la ciudad.'),
     Q('Paso 2 de 4: el voto es secreto. Eso significa que…', 'nadie tiene por qué saber a quién votas', ['solo votan los mayores', 'se vota en voz alta', 'el alcalde cuenta tu voto en casa'], 'El voto secreto protege la libertad de cada persona. Por eso se vota en una cabina.', 'Secreto: no se cuenta.'),
