@@ -274,7 +274,10 @@ function talk(n) {
 /* teoría útil para lo que estás haciendo: cuentas con el recado, sílabas el resto del capítulo 1 */
 let tipLast = {};
 function tip() {
-  const X = WORLD.TIPS, topic = MAP && (MAP.def.id == 'ciudad' || MAP.def.id == 'ayto') ? 'ciudad' : S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : S.xq >= 2 && (S.sq | 0) < 6 ? 'repaso' : 'silabas', L = X[topic];
+  const X = WORLD.TIPS; let topic = MAP && (MAP.def.id == 'ciudad' || MAP.def.id == 'ayto') ? 'ciudad' : S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : S.xq >= 2 && (S.sq | 0) < 6 ? 'repaso' : 'silabas';
+  /* en la ciudad la teoría se reparte entre las 5 asignaturas de la unidad */
+  if (topic == 'ciudad') topic += ['', 'Lengua', 'Mates', 'Ingles', 'Nat'][Math.random() * 5 | 0];
+  const L = X[topic];
   let i; do i = Math.random() * L.length | 0; while (L.length > 1 && i == tipLast[topic]);
   tipLast[topic] = i;
   return [X.intro[Math.random() * X.intro.length | 0], ...L[i]];
@@ -747,5 +750,5 @@ requestAnimationFrame(loop);
 /* lo que usan las misiones */
 const API = { get S() { return S; }, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, panel, lost, recompile, msg: phoneMsg,
   face: d => { P.dir = d; }, phone: () => sheet('phone') };
-window.GAME = { fmt, call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
+window.GAME = { fmt, tip, call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();

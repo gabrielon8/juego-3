@@ -534,6 +534,51 @@ const TIPS = {
     ['La Comunidad de Madrid tiene una sola provincia (es uniprovincial), 179 municipios y su capital es Madrid.'],
     ['Europa es un continente con 50 países. Veintisiete forman la Unión Europea y comparten normas económicas y políticas.']
   ],
+  /* Unidad de la ciudad: teoría de las 5 asignaturas (Lengua u5, Mates u5, Inglés u3, Naturales u3) */
+  ciudadLengua: [
+    ['El adjetivo es la palabra que acompaña al nombre para decir cómo es: «una ciudad grande», «calles estrechas».', 'Puede acompañar a personas, animales, objetos y lugares.'],
+    ['El adjetivo concuerda con el nombre en género y número.', 'Si decimos «las farolas altas», «altas» es femenino y plural, igual que «farolas».'],
+    ['Para describir un lugar, di qué es, dónde está y qué elementos hay en él.', 'Para describir un objeto, di su forma, su tamaño y su color.'],
+    ['Adjetivos para describir lugares: frondoso, grandioso, hermoso, exuberante, fascinante, montañoso, rocoso, apacible.', '¡Úsalos en vez de repetir «bonito» o «grande»!'],
+    ['Los personajes principales son los más importantes: les ocurren los hechos de la historia. Dorothy, por ejemplo.', 'Los secundarios acompañan a los protagonistas: el Espantapájaros, el Hombre de hojalata y el León.'],
+    ['Una ficha de personaje recoge su nombre, la obra, la edad, dónde vive, cómo es (pelo, ojos, ropa), su familia y su carácter.'],
+    ['Los sinónimos son palabras con significado parecido: tesón y empeño.', 'Los antónimos tienen significado contrario: esfuerzo y desgana.'],
+    ['Con h se escriben las palabras que empiezan por hie- y hue-: hierba, hielo, huevo, huella.'],
+    ['Todas las formas de los verbos hacer, haber y hablar llevan h: hago, había, hablo.', 'Ojo: la h no suena. Se escribe, pero no se pronuncia.'],
+    ['Las palabras con el prefijo des- siguen escribiéndose con h si la palabra base la lleva: des-hielo, des-huesar.']
+  ],
+  ciudadMates: [
+    ['Dividir es repartir una cantidad en partes iguales.', '56 piezas entre 3 amigas: a cada una le tocan 18 y sobran 2.'],
+    ['Los nombres de la división: el dividendo es lo que se reparte, el divisor es entre cuántos, el cociente es lo que toca a cada uno y el resto es lo que sobra.'],
+    ['6 : 3 = 2 porque 2 × 3 = 6. La división se comprueba con una multiplicación.', 'Y si hay resto: cociente × divisor + resto = dividendo.'],
+    ['Una división es exacta cuando el resto es 0, como 6 : 3 = 2.', 'Es inexacta si sobra algo: 17 : 8 = 2 y sobra 1.'],
+    ['Truco para dividir: descompón el número. 48 : 4 → 48 = 40 + 8.', '40 : 4 = 10 y 8 : 4 = 2. ¡Así que 48 : 4 = 12!'],
+    ['Dividir entre 2 es calcular la mitad, entre 3 un tercio y entre 4 un cuarto.'],
+    ['Dividir un número entre 2: si es par, la división es exacta; si es impar, sobra 1.'],
+    ['Para 56 : 3: primero reparte las decenas (5 D entre 3 toca a 1 y sobran 2 D). Luego baja las unidades: 26 entre 3 toca a 8 y sobran 2.', 'Resultado: cociente 18 y resto 2.'],
+    ['El resto siempre es menor que el divisor. Si te sale mayor, ¡todavía se puede repartir más!']
+  ],
+  ciudadIngles: [
+    ['«Can» sirve para decir lo que sabes o puedes hacer: «I can swim» (sé nadar).', 'Su forma negativa es «can\'t», que significa «cannot».'],
+    ['Preguntas con can: «Can she swim?» «Yes, she can.» «Can he speak?» «No, he can\'t.»'],
+    ['Pasatiempos en inglés: listen to music (escuchar música), read a book (leer un libro), play chess (jugar al ajedrez), take a photo (hacer una foto).'],
+    ['Más pasatiempos: chat to friends (charlar con amigos), watch TV (ver la tele), write a story (escribir un cuento), play a video game (jugar a un videojuego).'],
+    ['Tecnología en inglés: computer (ordenador), keyboard (teclado), mouse (ratón), screen (pantalla), tablet, headphones (auriculares), touchscreen (pantalla táctil).'],
+    ['Para pedir algo educadamente: «Can I use your tablet, please?» (¿Puedo usar tu tableta?).'],
+    ['Si no te acuerdas de algo: «I can\'t remember the password» (no recuerdo la contraseña).', 'Y para preguntar: «What do you want to do?» (¿Qué quieres hacer?).'],
+    ['«It\'s important to help your neighbours»: es importante ayudar a tus vecinos. ¡En una ciudad, todos cuentan!']
+  ],
+  ciudadNat: [
+    ['Los animales son seres vivos: se alimentan, se relacionan con el medio y se reproducen.'],
+    ['Los vertebrados tienen esqueleto interno con columna vertebral: peces, anfibios, reptiles, aves y mamíferos.', 'Los invertebrados no la tienen: esponjas, medusas, gusanos, moluscos, artrópodos y equinodermos.'],
+    ['Según lo que comen, los animales son herbívoros (plantas), carnívoros (otros animales) u omnívoros (de todo).'],
+    ['Los animales ovíparos nacen de huevos, como las aves. Los vivíparos se desarrollan dentro de la madre y nacen ya formados, como nosotros.'],
+    ['Las personas también somos animales: mamíferos, vivíparos y omnívoros.', 'Nuestras funciones vitales son nutrición, relación y reproducción.'],
+    ['La función de relación nos permite captar lo que pasa fuera y reaccionar: los sentidos y el sistema nervioso trabajan juntos.'],
+    ['Las etapas de la vida son infancia, adolescencia, madurez y vejez. Y antes de nacer, el bebé crece en la barriga de su madre durante el embarazo.'],
+    ['Un ecosistema es el conjunto de los seres vivos y del medio en el que viven y se relacionan.', 'El parque de la ciudad también es un ecosistema.'],
+    ['Cuidar los ecosistemas es cosa de todos: reciclar, no tirar basura, ahorrar agua y energía y apagar las luces al salir.']
+  ],
   repaso: [
     ['En el diccionario las palabras van por orden alfabético: primero por la primera letra y, si coinciden, por la segunda.'],
     ['Según dónde suena más fuerte, las palabras son agudas (la última sílaba: ca-FÉ), llanas (la penúltima: ME-sa) o esdrújulas (la antepenúltima: PÁ-ja-ro).'],
