@@ -176,6 +176,14 @@ function rock(c, ox, oy, o) {
   R(c, ox + 2, oy + 13, 12, 2, G.dark);
   blob(c, ox, oy + 1, 16, 15, 8, 8.5, 6.6, o.x, { out: '#3e3a44', hi: '#e4e0e8', base: '#b8b2c0', mid: '#948ea0', dark: '#6e687a' }, .6, 4);
 }
+/* piedra antigua con una runa que brilla (puzzle del claro de la cueva) */
+function runestone(c, ox, oy, o) {
+  R(c, ox + 3, oy + 14, 10, 2, G.dark);
+  R(c, ox + 3, oy + 3, 10, 12, '#3e3a44'); R(c, ox + 4, oy + 2, 8, 1, '#3e3a44');
+  R(c, ox + 4, oy + 3, 8, 11, '#b8b2c0'); R(c, ox + 4, oy + 3, 2, 11, '#e4e0e8'); R(c, ox + 10, oy + 3, 2, 11, '#948ea0');
+  R(c, ox + 7, oy + 5, 2, 7, '#58d8e8'); R(c, ox + 6, oy + 7, 4, 1, '#58d8e8'); R(c, ox + 6, oy + 10, 4, 1, '#58d8e8');
+  P(c, ox + 7, oy + 5, '#d8faff'); P(c, ox + 5, oy + 6, '#58d8e8'); P(c, ox + 10, oy + 9, '#58d8e8');
+}
 function fence(c, ox, oy, o) {
   const wv = '#f4ecd8', sh = '#b8a888';
   R(c, ox, oy + 5, 16, 3, wv); R(c, ox, oy + 7, 16, 1, sh); R(c, ox, oy + 10, 16, 3, wv); R(c, ox, oy + 12, 16, 1, sh);
@@ -364,7 +372,7 @@ function telescope(c, ox, oy) {
 }
 
 const OBJ = {
-  tree: { w: 2, h: 2, draw: tree }, bush: { w: 1, h: 1, draw: bush }, rock: { w: 1, h: 1, draw: rock },
+  tree: { w: 2, h: 2, draw: tree }, bush: { w: 1, h: 1, draw: bush }, rock: { w: 1, h: 1, draw: rock }, runestone: { w: 1, h: 1, draw: runestone },
   fence: { w: 1, h: 1, draw: fence }, sign: { w: 1, h: 1, draw: sign },
   building: { draw: building }, shelf: { w: 1, h: 2, draw: shelf }, table: { h: 1, draw: table },
   desk: { w: 1, h: 1, draw: desk }, board: { h: 2, draw: board }, counter: { h: 1, draw: counter },
@@ -411,6 +419,23 @@ function makeSprite(look) {
 const ANIM = { down: [0, 1, 0, 2], up: [3, 4, 3, 5], left: [6, 7, 6, 7], right: [8, 9, 8, 9] };
 
 /* Silabón: criatura de la hierba alta (32×32) */
+/* Zorro Pergamino: el animal de la hierba que guarda la 2.ª pista de la leyenda */
+function makeFox() {
+  const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c = cv.getContext('2d');
+  const B = '#e8782a', D = '#b8541a', W = '#fff4e0', PK = '#ffb0a0';
+  R(c, 5, 29, 22, 2, 'rgba(0,0,0,.25)');
+  R(c, 21, 15, 10, 10, OUT); R(c, 22, 16, 8, 8, B); R(c, 27, 16, 3, 8, W); R(c, 22, 22, 6, 2, D);       // cola
+  R(c, 8, 15, 15, 12, OUT); R(c, 9, 16, 13, 10, B); R(c, 12, 20, 7, 6, W);                              // cuerpo y barriga
+  R(c, 9, 26, 5, 4, OUT); R(c, 10, 27, 3, 2, D); R(c, 18, 26, 5, 4, OUT); R(c, 19, 27, 3, 2, D);         // patas
+  R(c, 6, 5, 20, 12, OUT); R(c, 7, 6, 18, 10, B);                                                       // cabeza
+  R(c, 5, 1, 6, 7, OUT); R(c, 6, 2, 4, 5, B); R(c, 7, 3, 2, 3, PK);                                     // orejas
+  R(c, 21, 1, 6, 7, OUT); R(c, 22, 2, 4, 5, B); R(c, 23, 3, 2, 3, PK);
+  for (const ex of [10, 18]) { R(c, ex, 9, 4, 5, OUT); R(c, ex + 1, 10, 2, 3, '#ffffff'); P(c, ex + 1, 12, OUT); }  // ojos
+  R(c, 12, 13, 8, 5, OUT); R(c, 13, 14, 6, 3, W); R(c, 15, 13, 2, 2, OUT);                              // hocico
+  R(c, 8, 13, 2, 2, PK); R(c, 22, 13, 2, 2, PK);
+  R(c, 3, 21, 9, 4, OUT); R(c, 4, 22, 7, 2, '#f4e4b8'); R(c, 3, 22, 1, 2, '#c8a860'); R(c, 11, 22, 1, 2, '#c8a860'); // pergamino en la boca
+  return cv;
+}
 function makeMonster(col) {
   const cv = document.createElement('canvas'); cv.width = cv.height = 32; const c = cv.getContext('2d');
   const pal = { out: OUT, hi: shade(col, 1.35), base: col, mid: shade(col, .85), dark: shade(col, .68) };
@@ -468,5 +493,5 @@ function makeOwl() {
   return cv;
 }
 
-return { TS, GROUND, SOLID_GROUND, OBJ, makeSprite, makeMonster, makeIcon, makeOwl, ICONS, ANIM, tall, hash };
+return { TS, GROUND, SOLID_GROUND, OBJ, makeSprite, makeMonster, makeFox, makeIcon, makeOwl, ICONS, ANIM, tall, hash };
 })();

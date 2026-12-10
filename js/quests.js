@@ -9,10 +9,13 @@
    de casa piensa en ello) · 3 móvil conseguido (S.pqF = lo que faltaba)
    Misión 3 · El amigo de intercambio (S.xq), cerca de la guarida del Trol:
    0 sin dar · 1 mamá llama, Tom espera en casa · 2 hecha
-   Misión 4 · El Sello de Saberia (S.rq), tras Tom (xq 2): el Guardián Silvio
-   (junto a las rocas del Trol) pone 5 pruebas de repaso del 3.er trimestre.
-   S.rq = bits de las pruebas superadas (31 = todas) · S.rqA = en qué 2 pruebas
-   va una pregunta sorpresa de arte (2 de 40 = 5 %, ver CONTENT.repaso)
+   Misión 4 · La leyenda del Trol (S.sq), tras Tom (xq 2). Un código de 4 dígitos
+   (S.sqCode, distinto en cada partida) y 4 pistas; cada una da un dígito y dice dónde
+   está la siguiente:
+   0 sin dar · 1 leída la placa de la cueva · 2 pista 1 (roca gris del pueblo)
+   3 pista 2 (Zorro Pergamino, hierba del bosque; duelo) · 4 pista 3 (Abuelo Tomás; duelo)
+   5 pista 4 (piedras del claro; puzzle de sílabas) · 6 código metido: cueva abierta
+   Los duelos son de repaso del 1.er trimestre (CONTENT.challenge('repaso')).
    ========================================================= */
 const QUESTS = (() => {
 const ANDRA_HOUSE = 36;
@@ -28,7 +31,8 @@ const fillPQ = (lines, S) => lines.map(l => l.replace(/\{F\}/g, S.pqF).replace(/
 /* hablar con alguien: devuelve true si la misión se encarga */
 function talk(n, G) {
   const S = G.S;
-  if (n.id == 'guardian' && S.xq >= 2) { sello(n, G); return true; }
+  if (n.id == 'guardian' && S.xq >= 2) { silvio(n, G); return true; }
+  if (n.id == 'abuelo' && S.sq == 3) { abuelo(n, G); return true; }
   if (n.id == 'mama' && S.xq == 1) { S.hp = BATTLE.maxHp(S); G.save(); G.say(n.name, T().xqMama); return true; }
   if (n.id == 'tom' && S.xq == 1) { G.say(n.name, T().xqTom, () => chat(G, 0, true)); return true; }
   if (n.id == 'mama' && allBeaten(S) && S.pq < 3) {
@@ -112,6 +116,7 @@ function tick(G) {
 }
 
 /* conversación en inglés con Tom: solo hablar, sin duelo ni castigo; si fallas, una pista y otra vez */
+const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 const shuffle = a => a.map(v => [Math.random(), v]).sort((x, y) => x[0] - y[0]).map(x => x[1]);
 function chat(G, i, first) {
   const S = G.S, c = WORLD.ENG[i], nm = t => t.replace(/\{nombre\}/g, S.name);
@@ -136,55 +141,132 @@ function endChat(G) {
 /* al andar: cerca de la guarida del Trol, mamá llama (una sola vez) */
 function step(mapId, P, G) {
   const S = G.S;
-  if (S.xq >= 2 && !S.msgs.some(m => m.id == 'sello1')) G.msg('sello1', 'Profe Luna', T().msgSello); // la misión del Sello llega por el móvil
+  if (S.xq >= 2 && !S.msgs.some(m => m.id == 'leyenda1')) G.msg('leyenda1', 'Profe Luna', T().msgLeyenda1); // la misión de la leyenda llega por el móvil
   if (mapId != 'bosque' || P.y > 8 || S.xq || S.pq < 3 || !allBeaten(S)) return false;
   G.sfx(1320, .08); setTimeout(() => G.sfx(1320, .08), 180);
   G.say('', T().xqRing, () => { S.xq = 1; G.save(); G.banner('Objetivo: vuelve a casa'); });
   return true;
 }
 
-/* ---------- Misión 4 · El Sello de Saberia ---------- */
-const PRUEBAS = 5, TODAS = (1 << PRUEBAS) - 1;
-const PIC = [['book', '#a03030'], ['hourglass', '#c8a040'], ['scope', '#3a8a5a'], ['map', '#4a78c8'], ['globe', '#4f98e8']];
-const hechas = S => [0, 1, 2, 3, 4].filter(i => S.rq & (1 << i)).length;
-const fillN = (lines, n) => lines.map(l => l.replace(/\{n\}/g, n));
-function sello(n, G) {
-  const S = G.S;
-  if (S.rq >= TODAS) return G.say(n.name, T().rqFinished);
-  if (!S.rqA) { // 2 pruebas distintas llevan una pregunta sorpresa de 2 asignaturas de arte distintas: 2 de 40 = 5 %
-    const ps = shuffle([0, 1, 2, 3, 4]), as = shuffle(CONTENT.repasoArtes);
-    S.rqA = { [ps[0]]: as[0], [ps[1]]: as[1] }; G.save();
-  }
-  const first = !S.rqMet;
-  S.rqMet = 1;
-  G.say(n.name, first ? T().rqIntro : T().rqAgain, () => selloPanel(G));
+/* ---------- Misión 4 · La leyenda del Trol ---------- */
+const LEY = 6;
+const dig = (S, i) => (S.sqCode || '0000')[i];
+const fillD = (lines, d) => lines.map(l => l.replace(/\{d\}/g, d));
+function goalLey(S) {
+  return ['Ve a la entrada de la guarida del Trol (al norte del bosque) y lee la placa de las rocas.',
+    'Busca la roca gris que está sola, a la derecha del pueblo, y mira debajo.',
+    'Camina por la hierba alta del bosque: un animal guarda la siguiente pista.',
+    'Habla con el Abuelo Tomás, en el pueblo, para conocer la leyenda del Trol.',
+    'Ve al claro que hay a la derecha de las rocas de la cueva y resuelve las piedras.',
+    'Vuelve a la roca gris del pueblo y mete el código de 4 dígitos.'][S.sq] || null;
 }
-function selloPanel(G) {
-  const S = G.S, A = CONTENT.repasoAreas;
-  G.choose('Las pruebas del Sello', `Llevas ${hechas(S)} de ${PRUEBAS} pruebas. Cada una tiene 8 preguntas; si fallas, se repite.`, A.map((a, i) => {
-    const ok = S.rq & (1 << i);
-    return { badge: ok ? 'OK' : a.badge, name: a.name, desc: `${a.asig}: ${a.desc}`, tag: ok ? '¡Superada!' : '8 preguntas',
-      label: ok ? 'Hecha' : 'Empezar', off: !!ok, why: 'Esta prueba ya la has superado.', fn: () => prueba(G, i) };
+/* objetos del mapa que se usan con A: rocas de la cueva, roca gris del pueblo, piedras del claro */
+function act(a, G) {
+  const S = G.S;
+  if (a == 'cueva') {
+    if (S.xq < 2) { G.say('', T().sqEarly); return true; }
+    if (S.sq >= LEY) { G.say('', T().sqCaveOpen); return true; }
+    if (S.sq == 0) {
+      S.sqCode = Array.from({ length: 4 }, () => R(0, 9)).join(''); S.sq = 1; give(S, 'leyenda'); G.save();
+      G.say('', T().sqCave, () => { G.sfx(990, .2); G.banner('Misión: la vieja leyenda'); });
+    } else G.say('', T().sqCaveAgain);
+    return true;
+  }
+  if (a == 'roca') {
+    if (S.sq == 0) G.say('', T().sqRockPlain);
+    else if (S.sq == 1) G.say('', T().sqRock, () => { S.sq = 2; G.save(); G.sfx(784, .12); G.say('', fillD(T().sqClue1, dig(S, 0)), () => G.banner('Pista 1: dígito ' + dig(S, 0))); });
+    else if (S.sq < 5) G.say('', T().sqRockAgain);
+    else if (S.sq == 5) codeLock(G);
+    else G.say('', T().sqRockOpen);
+    return true;
+  }
+  if (a == 'piedras') {
+    if (S.sq == 4) G.say('', T().sqStones, () => stones(G));
+    else G.say('', T().sqStonesDone);
+    return true;
+  }
+  return false;
+}
+/* pista 2: al pisar la hierba alta del bosque sale seguro el Zorro Pergamino */
+const wildSpecial = (S, mapId) => S.sq == 2 && mapId == 'bosque';
+function animal(G) {
+  const S = G.S;
+  G.say('', T().sqAnimal, () => G.fight({ name: 'Zorro Pergamino', level: 2, hp: 30, atk: 3, wild: true, monster: PX.makeFox() }, 'repaso', won => {
+    if (!won) return G.lost();
+    S.sq = 3; G.save(); G.sfx(784, .12);
+    G.say('', fillD(T().sqAnimalWin, dig(S, 1)), () => G.banner('Pista 2: dígito ' + dig(S, 1)));
   }));
 }
-function prueba(G, i) {
-  const S = G.S, a = CONTENT.repasoAreas[i];
-  G.fight({ name: a.name, icon: PX.makeIcon(PIC[i][0], PIC[i][1]), level: 0, hp: 8, atk: 0, puzzle: CONTENT.repaso(a.id, S.rqA && S.rqA[i]),
-    intro: [`Silvio te propone la ${a.name}.`, `Son 8 preguntas de ${a.asig}. Si fallas, la respuesta se tacha y vuelves a intentarlo.`], done: '¡Prueba superada!' }, 'repaso',
-    () => {
-      S.rq |= 1 << i; G.save();
-      if (S.rq < TODAS) return G.say('Guardián Silvio', fillN(T().rqPass, hechas(S)), () => selloPanel(G));
-      give(S, 'sello'); G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
-      G.say('Guardián Silvio', T().rqDone, () => { G.banner('Misión cumplida: el Sello de Saberia'); setTimeout(() => G.msg('sello2', 'Profe Luna', T().msgSello2), 2500); });
-    });
+/* pista 3: el Abuelo Tomás cuenta el lore y te reta */
+function abuelo(n, G) {
+  const S = G.S;
+  G.say(n.name, T().sqAbuelo, () => G.fight({ name: n.name, look: n.look, level: 3, hp: 40, atk: 5 }, 'repaso', won => {
+    if (!won) return G.lost();
+    S.sq = 4; G.save(); G.recompile(); G.sfx(784, .12);
+    G.say(n.name, fillD(T().sqAbueloWin, dig(S, 2)), () => G.banner('Pista 3: dígito ' + dig(S, 2)));
+  }));
 }
+/* pista 4: puzzle de piedras, ordenar las sílabas de 3 palabras de la leyenda */
+const PIEDRAS = [['a', 'mi', 'gos'], ['es', 'cu', 'char'], ['com', 'par', 'tir']];
+function stones(G) {
+  const S = G.S; let r = 0, picked = [], bag = shuffle(PIEDRAS[0].map((t, i) => ({ t, i })));
+  const next = () => { picked = []; bag = shuffle(PIEDRAS[r].map((t, i) => ({ t, i }))); };
+  G.panel('Las piedras de la leyenda', 'Toca las sílabas en orden para formar cada palabra. Son tres palabras.', () => [
+    { badge: `${r + 1}/3`, name: `Palabra ${r + 1}: ${picked.map(x => x.t).join('-') || '…'}`, desc: 'Tiene 3 sílabas: es una palabra trisílaba. ¿En qué orden suena bien?' },
+    ...bag.filter(b => !picked.includes(b)).map(b => ({ badge: 'SÍL', name: b.t, desc: 'Sílaba suelta', btn: { label: 'Poner', fn: () => {
+      picked.push(b);
+      if (picked.length < 3) return '';
+      const w = picked.map(x => x.t).join('');
+      if (picked.every((x, k) => x.i == k)) {
+        G.sfx(880, .08); setTimeout(() => G.sfx(1320, .12), 90);
+        if (++r < 3) { const ok = w; next(); return `¡Bien! «${ok}». Sigue con la siguiente palabra.`; }
+        G.sfx(784, .12);
+        SHOP.close(() => { S.sq = 5; G.save(); G.say('', fillD(T().sqStonesWin, dig(S, 3)), () => G.banner('Pista 4: dígito ' + dig(S, 3))); });
+        return '';
+      }
+      const bad = w; next(); return `«${bad}» no suena bien. Vuelve a probar: ¿cómo se dice la palabra?`;
+    } } })),
+    { badge: '↺', name: 'Empezar la palabra otra vez', desc: 'Si te has equivocado de sílaba.', btn: { label: 'Borrar', off: !picked.length, why: 'Todavía no has puesto ninguna sílaba.', fn: () => { next(); return ''; } } }
+  ]);
+}
+/* el código de la roca gris: cuatro ruedas */
+function codeLock(G) {
+  const S = G.S, d = [0, 0, 0, 0];
+  G.panel('La roca gris', T().sqLockHello, () => [
+    ...d.map((v, i) => ({ badge: String(v), name: `Rueda ${i + 1}: ${v}`, desc: `Dígito ${i + 1} del código`, btn: { label: 'Girar', fn: () => { d[i] = (d[i] + 1) % 10; G.sfx(660, .04); return ''; } } })),
+    { badge: 'OK', name: `Probar el código ${d.join(' ')}`, desc: 'Si es correcto, la roca se abre.', btn: { label: 'Probar', fn: () => {
+      if (d.join('') != S.sqCode) { G.sfx(150, .15); return 'La roca no se mueve. Algún dígito no es el correcto: mira el Pergamino de la leyenda (Menú → Mochila).'; }
+      SHOP.close(() => { S.sq = LEY; G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
+        G.say('', T().sqOpen, () => { G.banner('Misión cumplida: la vieja leyenda'); setTimeout(() => G.msg('leyenda2', 'Profe Luna', T().msgLeyenda2), 2500); }); });
+      return '';
+    } } }
+  ]);
+}
+/* lo que dice el Pergamino de la leyenda (Menú → Mochila) */
+function pergamino(G) {
+  const S = G.S;
+  if (!S.sqCode) return G.say('', ['El pergamino está en blanco: todavía no has leído la placa de la cueva.']);
+  const ds = [0, 1, 2, 3].map(i => S.sq >= i + 2 ? dig(S, i) : '?').join(' · ');
+  G.say('', ['Pergamino de la leyenda.', `Dígitos: ${ds}`, S.sq >= LEY ? 'La leyenda está completa: la cueva del Trol se ha abierto.' : 'Siguiente pista: ' + goalLey(S)]);
+}
+/* el Guardián Silvio, junto a las rocas, da pistas según vayas */
+const SILVIO = [
+  ['Esas rocas tapan la guarida del Trol. Hay una placa escrita en ellas: léela, anda.'],
+  ['Los viejos dicen que la primera pista duerme bajo una roca gris del pueblo, la que está sola.', 'Creo que está a la derecha de la tienda.'],
+  ['En la hierba alta del bosque anda suelto un zorro con un pergamino atado a la cola.', 'Dicen que guarda algo importante.'],
+  ['El Abuelo Tomás, en el pueblo, conoce mejor que nadie la leyenda. ¡Ve a verle!'],
+  ['Esas piedras del claro, a mi derecha, se han iluminado… Seguro que las has hecho brillar tú.', 'Ordénalas bien: dicen que son palabras muy importantes.'],
+  ['Solo te falta meter el código en la roca gris del pueblo. ¡Ya casi está!'],
+  ['La puerta se ha abierto… Ve con cuidado.', 'Aunque no sé si hay que temerle.']
+];
+function silvio(n, G) { G.say(n.name, SILVIO[Math.min(G.S.sq, 6)]); }
 
 /* objetos clave desde la mochila */
 function useKey(id, G) {
   if (id == 'movil') return G.phone();
   if (id == 'recado') return read(G);
   if (id == 'mapamundi') return G.showMap();
-  if (id == 'sello') return G.say('', T().selloInfo);
+  if (id == 'leyenda') return pergamino(G);
 }
 
 /* puertas cerradas: devuelve las frases o null si se puede pasar */
@@ -202,7 +284,7 @@ function goalEnd(S) {
   if (S.pq == 2) return 'Vuelve a casa y habla con mamá.';
   if (S.pq == 3 && !S.xq) return 'Acércate a la guarida del Trol, al norte del bosque.';
   if (S.xq == 1) return 'Vuelve a casa: mamá te ha llamado, ha llegado Tom, un amigo que solo habla inglés.';
-  if (S.xq >= 2 && S.rq < TODAS) return `Habla con el Guardián Silvio, junto a las rocas del norte del bosque: llevas ${hechas(S)} de ${PRUEBAS} pruebas del Sello.`;
+  if (S.xq >= 2 && S.sq < LEY) return goalLey(S);
   return null;
 }
 
@@ -215,5 +297,5 @@ function goal(S) {
     'Vuelve con el Decano, en el bosque, para recoger el Mapamundi.'][S.mq] || null;
 }
 
-return { ANDRA_HOUSE, talk, read, useKey, lock, goal, goalEnd, enter, tick, step };
+return { ANDRA_HOUSE, talk, read, useKey, lock, goal, goalEnd, enter, tick, step, act, wildSpecial, animal };
 })();

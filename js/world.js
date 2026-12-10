@@ -66,7 +66,7 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .building('library', 21, 3, 6, 4, 3, 'biblioteca', 5, 7)
   .building('school', 3, 10, 9, 5, 4, 'colegio', 6, 8)
   .building('shop', 19, 11, 5, 4, 2, 'tienda', 4, 5)
-  .obj('tree', 17, 18).obj('tree', 24, 18).obj('bush', 11, 21).obj('bush', 12, 21).obj('bush', 2, 5).obj('rock', 26, 13)
+  .obj('tree', 17, 18).obj('tree', 24, 18).obj('bush', 11, 21).obj('bush', 12, 21).obj('bush', 2, 5).obj('rock', 26, 13, { act: 'roca' })
   .sign(12, 2, ['PUEBLO ABECEDARIO', '«Donde cada letra cuenta».'])
   .sign(12, 13, ['COLEGIO ABECEDARIO', 'Horario: de 9:00 a 14:00.'])
   .sign(18, 14, ['TIENDA DEL SABER', 'Pócimas, conjuros, ataques y equipo.', '¡Mejora tus atributos y prepárate para los duelos!'])
@@ -116,7 +116,8 @@ M.bosque = map('bosque', 'Bosque de las Sílabas', 24, 36, '.', { enc: { rate: .
   .rect('*', 18, 16, 3, 2).rect('*', 2, 31, 3, 2)
   .border([10], [10])
   .obj('tree', 14, 2).obj('tree', 18, 6).obj('tree', 2, 16).obj('tree', 10, 17).obj('tree', 19, 24).obj('tree', 13, 31).obj('tree', 17, 32)
-  .obj('rock', 10, 1).obj('rock', 11, 1).obj('rock', 13, 6).obj('rock', 20, 12).obj('bush', 5, 33).obj('bush', 19, 28)
+  .obj('rock', 10, 1, { act: 'cueva' }).obj('rock', 11, 1, { act: 'cueva' })
+  .obj('runestone', 17, 3, { need: 'sq:4', act: 'piedras' }).obj('runestone', 19, 3, { need: 'sq:4', act: 'piedras' }).obj('runestone', 18, 5, { need: 'sq:4', act: 'piedras' }).obj('rock', 13, 6).obj('rock', 20, 12).obj('bush', 5, 33).obj('bush', 19, 28)
   .sign(12, 33, ['BOSQUE DE LAS SÍLABAS', '¡Cuidado con la hierba alta!'])
   .sign(12, 3, ['GUARIDA DEL TROL TROCAPALABRAS', '¡Peligro! Solo para quien domine las sílabas.'])
   .trainer('clara', 'Estudiante Clara', 18, 25, LOOK.nina1, 'left', 2, {
@@ -275,32 +276,72 @@ const STORY = {
     'Ho-la! Gra-cias! Two syllables each. I\'m learning!',
     '(«¡Hola! ¡Gracias! Dos sílabas cada una. ¡Estoy aprendiendo!»)'
   ],
-  /* Misión 4 · El Sello de Saberia (S.rq): repaso del 3.er trimestre */
-  msgSello: [
-    '{nombre}, soy la Profe Luna. Antes de enfrentarte al Trol Trocapalabras necesitas el Sello de Saberia.',
-    'El Guardián Silvio, junto a las rocas de la guarida, te pondrá 5 pruebas: palabras, números, naturaleza, tiempo e idiomas.',
-    'Son un repaso de todo lo que hemos visto este trimestre. ¡Tú puedes!'
+  /* Misión 4 · La leyenda del Trol (S.sq): 4 dígitos, 4 pistas */
+  msgLeyenda1: [
+    '{nombre}, soy la Profe Luna. Tom me ha contado la leyenda del Trol Trocapalabras… y creo que hay algo más detrás.',
+    'Ve a la entrada de la guarida, al norte del bosque, y lee lo que hay escrito en las rocas.',
+    'Dicen que la cueva solo se abre a quien descifra la vieja leyenda del pueblo. ¡Ánimo!'
   ],
-  rqIntro: [
-    '¡Por fin llegas, joven sabio! La Profe Luna me avisó por paloma mensajera.',
-    'Detrás de estas rocas duerme el Trol Trocapalabras. Para pasar necesitas el Sello de Saberia.',
-    'El Sello se consigue superando 5 pruebas de repaso: Palabras, Números, Naturaleza, Tiempo e Idiomas. Cada una tiene 8 preguntas.',
-    'Si fallas, no pasa nada: la respuesta se tacha y vuelves a intentarlo. ¡Así se aprende!',
-    'Y ojo: a veces cuelo alguna pregunta sorpresa de música, plástica o educación física. ¡Un sabio sabe de todo!'
+  sqEarly: ['Unas rocas enormes tapan la entrada de la cueva.', 'Todavía no es el momento de acercarse…'],
+  sqCave: [
+    'Entre las rocas hay una placa muy antigua, con letras talladas.',
+    '«Para abrir esta puerta, descifra la VIEJA LEYENDA DEL PUEBLO.»',
+    '«Cuatro dígitos forman la llave. Cada pista te dará uno… y te dirá dónde está la siguiente.»',
+    '«La primera pista duerme bajo una roca gris del pueblo: la que está sola, a la derecha.»',
+    'Has conseguido el Pergamino de la leyenda. Ahí apuntarás los dígitos y las pistas (Menú → Mochila).'
   ],
-  rqAgain: ['Elige la prueba que quieras: puedes hacerlas en el orden que prefieras.'],
-  rqPass: ['¡Prueba superada!', 'Silvio dibuja una marca brillante en el Sello. Llevas {n} de 5.'],
-  rqDone: [
-    'Silvio aplaude con tanta fuerza que se le cae el bastón: «¡Lo has conseguido! Cinco pruebas superadas.»',
-    'Te entrega el Sello de Saberia: un sello dorado con una estrella que brilla.',
-    '«El Trol todavía duerme, pero pronto despertará. Descansa y prepárate: tu duelo final se acerca.»'
+  sqCaveAgain: ['La placa sigue ahí: «Cuatro dígitos forman la llave. Cada pista te dará uno».', 'Repasa el Pergamino de la leyenda (Menú → Mochila) para recordar dónde está la siguiente pista.'],
+  sqCaveOpen: ['Las rocas de la entrada se han apartado. La cueva del Trol está abierta.', 'Dentro hay oscuridad… y un silencio extraño.'],
+  sqRockPlain: ['Es una roca grande y gris, sola junto al camino.', 'Nada especial… por ahora.'],
+  sqRock: ['Esta es la roca gris, la que está sola, a la derecha del pueblo.', 'Apartas la tierra de debajo y encuentras un pergamino enrollado, muy viejo.'],
+  sqClue1: [
+    '«Primera pista. Dígito 1: el {d}.»',
+    '«Cuenta la leyenda que los animales de la hierba alta guardan las palabras que el Trol les robó.»',
+    '«Camina por la hierba alta del bosque… y uno de ellos saldrá a tu encuentro. Véncelo con sabiduría.»'
   ],
-  rqFinished: ['El Sello de Saberia brilla en tu mochila.', 'Las rocas se abrirán muy pronto. El Trol sigue durmiendo… ¡descansa y prepárate!'],
-  selloInfo: ['El Sello de Saberia: la prueba de que has repasado todo el trimestre.', 'Con él, el Guardián Silvio te dejará acercarte a la guarida del Trol.'],
-  msgSello2: [
-    '¡Enhorabuena, {nombre}! Silvio me ha contado que has conseguido el Sello de Saberia.',
-    'Has repasado todo el trimestre: palabras, números, naturaleza, historia e inglés.',
-    'Ahora sí estás preparado para el Trol Trocapalabras. Descansa, recupera energía y prepara tu mochila. ¡Estoy muy orgullosa de ti!'
+  sqRockAgain: ['Debajo de la roca ya no queda nada. Todo lo importante está en tu Pergamino de la leyenda.'],
+  sqRockOpen: ['La roca gris está abierta y vacía. Ya has descifrado la leyenda.'],
+  sqAnimal: [
+    '¡Los arbustos se mueven! De la hierba alta sale un zorro de pelo naranja, con un pergamino atado a la cola.',
+    'Te mira con ojos de listo y parece decir: «¿Quieres mi pista? ¡Demuéstrame lo que sabes!»'
+  ],
+  sqAnimalWin: [
+    'El Zorro Pergamino suelta el rollo de su cola y se va correteando, contento.',
+    '«Segunda pista. Dígito 2: el {d}.»',
+    '«Quien mejor conoce la leyenda vive en el pueblo, y ya no es joven. Habla con el Abuelo Tomás.»'
+  ],
+  sqAbuelo: [
+    '¿Sigues la pista de la leyenda? Siéntate, que te la cuento.',
+    'Desde hace un tiempo, en la cueva del norte vive algo que asusta a los viajeros. Lo llaman el Trol Trocapalabras.',
+    'Pero yo, con los años, me he vuelto desconfiado. Hay quien dice que ese «monstruo» grita tan fuerte porque hace mucho que nadie lo escucha.',
+    'La última palabra de la leyenda solo se la cuento a quien ha aprendido de verdad. ¡Un duelo de sabiduría!'
+  ],
+  sqAbueloWin: [
+    '«¡Bien! Has aprendido mucho este trimestre. Te debo la tercera pista.»',
+    '«Tercera pista. Dígito 3: el {d}.»',
+    '«Junto a la cueva, a la derecha de las rocas, hay un claro con unas piedras muy antiguas. Allí se guarda el último dígito… pero hay que saber leerlas.»',
+    'Las piedras del claro ya brillan, a la derecha de la entrada de la cueva.'
+  ],
+  sqStones: [
+    'Tres piedras antiguas, con sílabas grabadas, brillan entre la hierba.',
+    'Sobre ellas pone: «Ordena las sílabas y la leyenda hablará. Son tres palabras que el Trol olvidó.»'
+  ],
+  sqStonesWin: [
+    'Las tres piedras brillan a la vez y una voz suave susurra: «Amigos… escuchar… compartir».',
+    '«Cuarta pista. Dígito 4: el {d}.»',
+    '«Ya tienes todos los dígitos. Vuelve a la roca gris del pueblo y gira las ruedas en orden.»'
+  ],
+  sqStonesDone: ['Las piedras susurran sin parar: «Amigos… escuchar… compartir…»', 'Ya tienes los cuatro dígitos. Vuelve a la roca gris del pueblo.'],
+  sqLockHello: 'Gira las cuatro ruedas hasta formar el código de tu Pergamino de la leyenda.',
+  sqOpen: [
+    'Las cuatro ruedas encajan con un clic. La roca gris se abre y, dentro, hay una frase grabada:',
+    '«Ahora conoces la leyenda. Pero el Trol sigue esperando… y quizá no sea lo que parece.»',
+    'Muy lejos, al norte del bosque, se oye un gran estruendo: las rocas de la cueva se han movido.'
+  ],
+  msgLeyenda2: [
+    '¡Lo has conseguido, {nombre}! He oído un gran estruendo en el bosque: la cueva del Trol se ha abierto.',
+    'Descansa, recupera energía y prepara tu mochila. Pronto te contaré qué hay dentro…',
+    'Y recuerda lo que dijo el Abuelo Tomás: a veces, quien asusta es quien más necesita que lo escuchen.'
   ],
   /* Misión 2 · El móvil de mamá (S.pq) */
   pqIntro: [
@@ -381,20 +422,23 @@ const TIPS = {
     ['Cuando una palabra no cabe al final de la línea, se corta por sus sílabas con un guion.', '«Mari-» en una línea y «posa» en la siguiente. ¡Nunca partas una sílaba!']
   ],
   repaso: [
-    ['Las palabras con ge y gi suelen llevar g: gente, girasol.', 'Pero hay excepciones con j: viaje, jirafa, ejemplo. ¡Fíjate en la familia de palabras!'],
-    ['Si quieres que la u suene en gue o gui, pon diéresis: pingüino, cigüeña.'],
-    ['Los verbos dicen cuándo pasa algo: ayer (pasado), ahora (presente) y mañana (futuro).'],
-    ['En una oración, el sujeto es quien hace la acción y el predicado dice lo que hace.', 'En «Mi gata duerme», «Mi gata» es el sujeto y «duerme» el predicado.'],
-    ['Las oraciones pueden ser afirmativas, negativas, interrogativas (¿?) o exclamativas (¡!).'],
-    ['Para pasar de metros a centímetros multiplica por 100; de kilómetros a metros, por 1000.', 'Y 1 kg son 1000 g, y 1 litro son 1000 ml.'],
-    ['El perímetro es la suma de todos los lados de una figura.', 'En un cuadrado: 4 × lado. En un rectángulo: 2 × (largo + ancho).'],
-    ['Un ángulo recto mide 90°, el agudo menos de 90° y el obtuso más de 90°.', 'Se miden con un transportador.'],
-    ['El agua cambia de estado: fusión (hielo → agua), evaporación (agua → vapor), condensación (vapor → agua) y solidificación (agua → hielo).'],
-    ['Las fases de un proyecto, en orden: pensar, diseñar, planificar, realizar, evaluar y difundir.'],
-    ['Las edades de la Historia, en orden: Prehistoria, Edad Antigua, Edad Media, Edad Moderna y Edad Contemporánea.', 'La invención de la escritura marca el fin de la Prehistoria.'],
-    ['En inglés, con he, she o it el verbo lleva -s: she gets up, he goes to school. «Have» cambia a «has».'],
-    ['La hora en inglés: o\'clock es en punto, half past es y media, quarter past es y cuarto y quarter to es menos cuarto.'],
-    ['Para lo que pasa ahora mismo, el inglés usa am / is / are + verbo con -ing: I am making a sandcastle.']
+    ['En el diccionario las palabras van por orden alfabético: primero por la primera letra y, si coinciden, por la segunda.'],
+    ['Según dónde suena más fuerte, las palabras son agudas (la última sílaba: ca-FÉ), llanas (la penúltima: ME-sa) o esdrújulas (la antepenúltima: PÁ-ja-ro).'],
+    ['Las agudas llevan tilde si acaban en n, s o vocal. Las llanas, si NO acaban en n, s o vocal. Las esdrújulas, siempre.'],
+    ['Un cuento tiene tres partes: inicio (se presenta todo), nudo (aparece el problema) y desenlace (se resuelve).', 'La fábula acaba con una moraleja: la lección.'],
+    ['Palabras derivadas: salen de otra palabra y comparten raíz (pan → panadero). Compuestas: unen dos palabras (para + aguas = paraguas).'],
+    ['Diminutivos: hacen pequeño (casa → casita). Aumentativos: hacen grande (casa → casona). Sinónimos: significan casi lo mismo.'],
+    ['Polisemia: una palabra con varios significados. «Banco» es para sentarse y también donde se guarda el dinero.'],
+    ['Después de punto va mayúscula, y también en los nombres propios (Madrid, Lucía). La coma separa los elementos de una lista.'],
+    ['Números de cuatro cifras: unidades, decenas, centenas y unidades de millar. En 4573, el 5 vale 500.', 'Para redondear, mira la cifra de la derecha: si es 5 o más, la anterior sube.'],
+    ['Multiplicar es sumar el mismo número varias veces: 4 + 4 + 4 = 3 × 4. Por 10, 100 o 1000 solo hay que añadir ceros.'],
+    ['En una división, dividendo ÷ divisor = cociente. Si sobra algo, es el resto, y siempre es menor que el divisor.', 'La mitad es ÷ 2, un tercio es ÷ 3 y un cuarto es ÷ 4.'],
+    ['El método científico: observar, preguntar, hacer una hipótesis, comprobarla con un experimento y sacar conclusiones.'],
+    ['Los seres vivos nacen, se nutren, se relacionan y se reproducen. Una piedra es un ser inerte.', 'Las plantas fabrican su alimento con luz, agua y aire: eso es la fotosíntesis.'],
+    ['La Tierra gira sobre sí misma (rotación: día y noche) y alrededor del Sol (traslación: un año). Por eso hay cuatro estaciones.'],
+    ['Mapa físico: montañas, ríos y mares. Mapa político: países y ciudades. Plano: las calles de un lugar pequeño.'],
+    ['Los archipiélagos de España son Baleares y Canarias. El Teide, en Tenerife, es el pico más alto de España.'],
+    ['En inglés, con deportes de juego se usa «play» (I play hockey) y con judo o gimnasia, «do» (I do judo).', '«It’s got» es «tiene» y «it hasn’t got» es «no tiene».']
   ],
   cuentas: [
     ['Para sumar, coloca bien los números:', 'unidades debajo de unidades y decenas debajo de decenas.'],
