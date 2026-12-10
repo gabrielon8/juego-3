@@ -227,7 +227,7 @@ function talk(n) {
   if (n.id == 'lola') return say(n.name, T.lola, () => sheet('market'));
   if (n.id == 'biblio' && S.tut && !S.owl) return say(n.name, T.rosaOwl, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', T.owlGot); });
   if (n.id == 'biblio' && S.town.includes('aula')) return say(n.name, T.rosaClass, () => sheet('classes'));
-  if (!n.trainer && Math.random() < .4) return say(n.name, tip());
+  if (!n.trainer && n.id != 'tom' && Math.random() < .4) return say(n.name, tip());
   say(n.name, n.lines);
 }
 /* teoría útil para lo que estás haciendo: cuentas con el recado, sílabas el resto del capítulo 1 */
@@ -446,6 +446,7 @@ function arrive() {
   }
   if (gate()) return;
   if (checkSight()) return;
+  if (QUESTS.step(MAP.def.id, P, API)) return;
   encCool--;
   const enc = MAP.def.enc;
   if (enc && MAP.g[P.y][P.x] == '"' && encCool <= 0 && Math.random() < enc.rate) { encCool = 5; encounter(); }
@@ -630,6 +631,7 @@ const CHECKPOINTS = [
   { name: 'Con el Mapamundi', desc: 'En el bosque, misión 1 terminada; faltan Clara, Bruno y Elvira.', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 5, coins: 40, xp: 40, defeated: ['leo'], owned: ['mapamundi'] } },
   { name: 'Capítulo 1 casi acabado', desc: 'Todos los aprendices vencidos, nivel 3, 150 monedas.', map: 'bosque', x: 10, y: 10, dir: 'up', s: { tut: 1, mq: 5, coins: 150, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Misión del móvil', desc: 'En casa, con todos los aprendices vencidos y 80 monedas: habla con mamá.', map: 'casa', x: 6, y: 5, dir: 'down', s: { tut: 1, mq: 5, coins: 80, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
+  { name: 'Misión del amigo (Tom)', desc: 'En el bosque, más abajo de la guarida del Trol, con el móvil: sube unos pasos y mamá te llamará.', map: 'bosque', x: 7, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
   { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 210, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], all: true } }
 ];
 function profePanel() {

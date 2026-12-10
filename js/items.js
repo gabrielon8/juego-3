@@ -106,6 +106,7 @@ function migrate(S) {
   if (!S.town) S.town = [];   // obras del pueblo terminadas
   if (S.classes == null) S.classes = 0; // clases particulares recibidas
   if (S.owl === undefined) S.owl = null; // { xp } cuando Rosa te da a Plumo
+  if (S.xq == null) S.xq = 0; // misión del amigo de intercambio: 0 sin dar · 1 llamada recibida (Tom espera en casa) · 2 hecha
   if (S.pq == null) S.pq = 0; // misión del móvil: 0 sin dar · 1 cuentas hechas, falta decidir · 2 dijo que no · 3 hecha (S.pqF = monedas que faltan)
   if (!S.msgs) S.msgs = []; // mensajes del móvil {id, from, text[], read}
   if (S.mq == null) S.mq = 0; // misión del Mapamundi: 0 sin dar · 1 buscar al Decano · 2 recado · 3 descifrado · 4 entregado · 5 hecho

@@ -35,6 +35,7 @@ function room(id, name, w, h, floor) {
 const LOOK = {
   player: { hair: '#4a3020', cap: '#e03c3c', shirt: '#3a7ad8', pants: '#2a3448', shoes: '#e03c3c' },
   mama: { hair: '#8a4a2a', shirt: '#e88aa8', pants: '#5a4a7a' },
+  tom: { hair: '#c0702a', shirt: '#2f9e6a', pants: '#4a4a52', skin: '#f6d0b0' },
   profe: { hair: '#2a2230', shirt: '#4aa860', pants: '#3a3a48', glasses: true },
   biblio: { hair: '#c8c8d0', shirt: '#9a5ad0', pants: '#4a3a5a', glasses: true },
   tendero: { hair: '#2a2230', shirt: '#f4f4f4', pants: '#3f6ac8' },
@@ -147,6 +148,7 @@ M.casa = room('casa', 'Tu casa', 10, 9, 'w').rect('r', 3, 4, 3, 2).rect('m', 4, 
   .obj('poster', 5, 1, { need: 'poster' }).obj('frameArt', 7, 1, { need: 'cuadro' })
   .obj('globe', 1, 6, { need: 'globo' }).obj('fishtank', 8, 6, { need: 'pecera' }).obj('telescope', 2, 3, { need: 'telescopio' })
   .npc('mama', 'Mamá', 6, 6, LOOK.mama, ['¡Hola, {nombre}! ¿Vienes a descansar un rato?', '¡Listo! Ya has recuperado toda tu energía.'])
+  .npc('tom', 'Tom', 3, 6, LOOK.tom, ['Hello again, {nombre}! Nice to see you!', '(Significa: «¡Hola otra vez! ¡Qué bien verte!»)'], { dir: 'right', show: S => S && S.xq >= 1 })
   .warp(4, 7, 'pueblo', 5, 7, 'down');
 
 /* ---------- COLEGIO ---------- */
@@ -249,6 +251,30 @@ const STORY = {
   ],
   mqGot: ['¡Has conseguido el MAPAMUNDI!', 'Ábrelo desde el menú para ver dónde estás. Cuantos más lugares descubras, más completo estará.'],
   mqReadIntro: ['Abres el recado del Decano.', 'Está escrito en clave: para saber el número de la casa hay que resolver tres cuentas seguidas.'],
+  /* Misión 3 · El amigo de intercambio (S.xq) */
+  xqRing: [
+    'Estás cerca de la guarida del Trol cuando… ¡riiing, riiing! Te suena el móvil.',
+    'Es mamá.',
+    '«¿{nombre}? ¡Menos mal que te encuentro! Ha llegado un amigo de intercambio, Tom, para pasar unos días con nosotros.»',
+    '«El problema es que solo habla inglés y yo no consigo entenderle. ¿Puedes volver a casa un momentito?»',
+    '«Seguro que a ti, que eres tan sabio, te entiende mejor que a mí. ¡Te espero!»'
+  ],
+  xqMama: ['¡Ya has llegado! Tom está en el salón. Habla con él, anda: yo solo le entiendo cuando dice «okay».'],
+  xqTom: ['Un chico pelirrojo con una mochila enorme te sonríe y te saluda con la mano.', 'Habla otro idioma, pero con calma y con gestos se le entiende bastante.'],
+  xqTomEnd: [
+    'Tom dice, despacio y con gestos: «In my town they tell a story about a Troll. He steals words and mixes them up. Then nobody understands anybody!»',
+    'Es decir: en su pueblo cuentan que un Trol roba las palabras y las mezcla, y entonces nadie entiende a nadie. ¡Justo como el Trol Trocapalabras!',
+    'Tom sigue: «Words are bridges between people. You speak Spanish, I speak English… together we have two bridges!»',
+    '(«Las palabras son puentes entre las personas. Tú hablas español, yo hablo inglés… ¡juntos tenemos dos puentes!»)',
+    'Tom saca de la mochila una bolsa de galletas: «Biscuits for you, and for your owl!». (Galletas para ti… y para tu búho.)',
+    'Has conseguido 2 galletas de Tom. ¡Y has practicado inglés sin darte cuenta!'
+  ],
+  msgTom: [
+    'Hi, {nombre}! It\'s Tom. Good luck with the Troll!',
+    '(Significa: «¡Hola, {nombre}! Soy Tom. ¡Buena suerte con el Trol!»)',
+    'Ho-la! Gra-cias! Two syllables each. I\'m learning!',
+    '(«¡Hola! ¡Gracias! Dos sílabas cada una. ¡Estoy aprendiendo!»)'
+  ],
   /* Misión 2 · El móvil de mamá (S.pq) */
   pqIntro: [
     '¡{nombre}! Me han contado que has superado a todos los aprendices del bosque. ¡Qué orgullosa estoy!',
@@ -338,5 +364,30 @@ const TIPS = {
     ['Antes de calcular, piensa más o menos cuánto saldrá.', '38 + 47 es casi 40 + 50 = 90. Si te sale 185, ¡algo ha fallado!']
   ]
 };
-return { MAPS: M, LOOK, STORY, TIPS, PLAYERS, START: { map: 'casa', x: 7, y: 4, dir: 'left' } };
+/* ---------- conversación con Tom (inglés muy básico, A1) ----------
+   q = lo que dice Tom · es = su traducción · opts = respuestas (la primera es la buena)
+   good = lo que contesta Tom · bad = cuando fallas · hint = pista en español */
+const ENG = [
+  { q: 'Hello! I\'m Tom. What\'s your name?', es: 'Hola, soy Tom. ¿Cómo te llamas?',
+    opts: ['My name is {nombre}.', 'I\'m fine, thank you.', 'It\'s a blue chair.'],
+    good: ['Nice to meet you, {nombre}!'], bad: ['Sorry? What\'s your name?'],
+    hint: 'Tom te pregunta cómo te llamas (name = nombre). Elige la respuesta que dice tu nombre.' },
+  { q: 'How are you today?', es: '¿Qué tal estás hoy?',
+    opts: ['I\'m fine, thanks!', 'My name is Tom.', 'It\'s on the table.'],
+    good: ['Great! I\'m fine too.'], bad: ['Hmm… how are you?'],
+    hint: '«How are you?» es «¿Qué tal estás?». Se contesta con «I\'m fine» (estoy bien).' },
+  { q: 'How old are you?', es: '¿Cuántos años tienes?',
+    opts: ['I\'m nine years old.', 'I\'m fine, thanks.', 'I like pizza.'],
+    good: ['Cool! I\'m nine too!'], bad: ['Sorry? How old are you?'],
+    hint: '«How old are you?» pregunta tu edad (old = viejo, años). Se contesta con «I\'m… years old».' },
+  { q: 'What\'s your favourite colour?', es: '¿Cuál es tu color favorito?',
+    opts: ['My favourite colour is blue.', 'I\'m nine years old.', 'Yes, please.'],
+    good: ['Blue! Me too! Look, my backpack is blue.'], bad: ['Hmm… a colour, please!'],
+    hint: '«Colour» es «color». Tom quiere saber cuál te gusta más: la respuesta nombra un color.' },
+  { q: 'How do you say “hello” in Spanish?', es: '¿Cómo se dice “hello” en español?',
+    opts: ['Hola.', 'Adiós.', 'Gracias.'],
+    good: ['Ho-la! Ho… la! Two syllables! Hola, hola, hola!'], bad: ['Hmm… that is not «hello», I think.'],
+    hint: '«Hello» significa «hola». «Adiós» es para despedirse y «gracias» para dar las gracias.' }
+];
+return { MAPS: M, LOOK, STORY, TIPS, ENG, PLAYERS, START: { map: 'casa', x: 7, y: 4, dir: 'left' } };
 })();
