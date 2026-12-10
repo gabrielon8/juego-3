@@ -93,7 +93,7 @@ async function syncSave(force) {
   if (!SYNC.on || !S || profe || SYNC.busy) return;
   const now = Date.now(); if (!force && now - SYNC.t < 15000) return;
   const k = JSON.stringify(S); if (!force && k == SYNC.last && SYNC.code) return;
-  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, defeated: S.defeated.length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
+  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, rq: S.rq || 0, defeated: S.defeated.length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
   SYNC.busy = true; SYNC.t = now; let again = false;
   try {
     const r = await syncFetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: SYNC.code, nick: S.name, save: S, sum }) });
@@ -269,7 +269,7 @@ function talk(n) {
 /* teoría útil para lo que estás haciendo: cuentas con el recado, sílabas el resto del capítulo 1 */
 let tipLast = {};
 function tip() {
-  const X = WORLD.TIPS, topic = S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : 'silabas', L = X[topic];
+  const X = WORLD.TIPS, topic = S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : S.xq >= 2 && S.rq < 31 ? 'repaso' : 'silabas', L = X[topic];
   let i; do i = Math.random() * L.length | 0; while (L.length > 1 && i == tipLast[topic]);
   tipLast[topic] = i;
   return [X.intro[Math.random() * X.intro.length | 0], ...L[i]];
@@ -285,7 +285,7 @@ function useObj(a) {
 function choose(title, hello, opts) {
   busy = true; held.length = 0; touchDir = null; showPad(null);
   SHOP.open({ title, hello, onClose: next => { busy = false; save(); next && next(); },
-    rows: () => opts.map(o => ({ badge: o.badge, name: o.name, desc: o.desc, btn: { label: o.label, fn: () => { SHOP.close(o.fn); } } })) });
+    rows: () => opts.map(o => ({ badge: o.badge, name: o.name, desc: o.desc, tag: o.tag, btn: { label: o.label, off: o.off, why: o.why, fn: () => { SHOP.close(o.fn); } } })) });
 }
 /* mensajes al móvil (sirven para dar misiones estés donde estés) */
 function phoneMsg(id, from, text) {
@@ -687,6 +687,7 @@ const CHECKPOINTS = [
   { name: 'Capítulo 1 casi acabado', desc: 'Todos los aprendices vencidos, nivel 3, 150 monedas.', map: 'bosque', x: 10, y: 10, dir: 'up', s: { tut: 1, mq: 5, coins: 150, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Misión del móvil', desc: 'En casa, con todos los aprendices vencidos y 80 monedas: habla con mamá.', map: 'casa', x: 6, y: 5, dir: 'down', s: { tut: 1, mq: 5, coins: 80, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Misión del amigo (Tom)', desc: 'En el bosque, más abajo de la guarida del Trol, con el móvil: sube unos pasos y mamá te llamará.', map: 'bosque', x: 7, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
+  { name: 'Misión del Sello (repaso)', desc: 'En el bosque, junto al Guardián Silvio, con las misiones 1 a 3 hechas: habla con él.', map: 'bosque', x: 9, y: 4, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
   { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 210, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], all: true } }
 ];
 function profePanel() {

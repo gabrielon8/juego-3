@@ -275,6 +275,33 @@ const STORY = {
     'Ho-la! Gra-cias! Two syllables each. I\'m learning!',
     '(«¡Hola! ¡Gracias! Dos sílabas cada una. ¡Estoy aprendiendo!»)'
   ],
+  /* Misión 4 · El Sello de Saberia (S.rq): repaso del 3.er trimestre */
+  msgSello: [
+    '{nombre}, soy la Profe Luna. Antes de enfrentarte al Trol Trocapalabras necesitas el Sello de Saberia.',
+    'El Guardián Silvio, junto a las rocas de la guarida, te pondrá 5 pruebas: palabras, números, naturaleza, tiempo e idiomas.',
+    'Son un repaso de todo lo que hemos visto este trimestre. ¡Tú puedes!'
+  ],
+  rqIntro: [
+    '¡Por fin llegas, joven sabio! La Profe Luna me avisó por paloma mensajera.',
+    'Detrás de estas rocas duerme el Trol Trocapalabras. Para pasar necesitas el Sello de Saberia.',
+    'El Sello se consigue superando 5 pruebas de repaso: Palabras, Números, Naturaleza, Tiempo e Idiomas. Cada una tiene 8 preguntas.',
+    'Si fallas, no pasa nada: la respuesta se tacha y vuelves a intentarlo. ¡Así se aprende!',
+    'Y ojo: a veces cuelo alguna pregunta sorpresa de música, plástica o educación física. ¡Un sabio sabe de todo!'
+  ],
+  rqAgain: ['Elige la prueba que quieras: puedes hacerlas en el orden que prefieras.'],
+  rqPass: ['¡Prueba superada!', 'Silvio dibuja una marca brillante en el Sello. Llevas {n} de 5.'],
+  rqDone: [
+    'Silvio aplaude con tanta fuerza que se le cae el bastón: «¡Lo has conseguido! Cinco pruebas superadas.»',
+    'Te entrega el Sello de Saberia: un sello dorado con una estrella que brilla.',
+    '«El Trol todavía duerme, pero pronto despertará. Descansa y prepárate: tu duelo final se acerca.»'
+  ],
+  rqFinished: ['El Sello de Saberia brilla en tu mochila.', 'Las rocas se abrirán muy pronto. El Trol sigue durmiendo… ¡descansa y prepárate!'],
+  selloInfo: ['El Sello de Saberia: la prueba de que has repasado todo el trimestre.', 'Con él, el Guardián Silvio te dejará acercarte a la guarida del Trol.'],
+  msgSello2: [
+    '¡Enhorabuena, {nombre}! Silvio me ha contado que has conseguido el Sello de Saberia.',
+    'Has repasado todo el trimestre: palabras, números, naturaleza, historia e inglés.',
+    'Ahora sí estás preparado para el Trol Trocapalabras. Descansa, recupera energía y prepara tu mochila. ¡Estoy muy orgullosa de ti!'
+  ],
   /* Misión 2 · El móvil de mamá (S.pq) */
   pqIntro: [
     '¡{nombre}! Me han contado que has superado a todos los aprendices del bosque. ¡Qué orgullosa estoy!',
@@ -352,6 +379,22 @@ const TIPS = {
     ['Las parejas pl, pr, bl, br, cl, cr, fl, fr, gl, gr, tr y dr van siempre juntas.', 'Por ejemplo: pla-to, li-bro, ca-bra, glo-bo.'],
     ['Si hay dos consonantes entre vocales (y no son pareja), se separan.', 'Así: al-to, can-ta, ár-bol.'],
     ['Cuando una palabra no cabe al final de la línea, se corta por sus sílabas con un guion.', '«Mari-» en una línea y «posa» en la siguiente. ¡Nunca partas una sílaba!']
+  ],
+  repaso: [
+    ['Las palabras con ge y gi suelen llevar g: gente, girasol.', 'Pero hay excepciones con j: viaje, jirafa, ejemplo. ¡Fíjate en la familia de palabras!'],
+    ['Si quieres que la u suene en gue o gui, pon diéresis: pingüino, cigüeña.'],
+    ['Los verbos dicen cuándo pasa algo: ayer (pasado), ahora (presente) y mañana (futuro).'],
+    ['En una oración, el sujeto es quien hace la acción y el predicado dice lo que hace.', 'En «Mi gata duerme», «Mi gata» es el sujeto y «duerme» el predicado.'],
+    ['Las oraciones pueden ser afirmativas, negativas, interrogativas (¿?) o exclamativas (¡!).'],
+    ['Para pasar de metros a centímetros multiplica por 100; de kilómetros a metros, por 1000.', 'Y 1 kg son 1000 g, y 1 litro son 1000 ml.'],
+    ['El perímetro es la suma de todos los lados de una figura.', 'En un cuadrado: 4 × lado. En un rectángulo: 2 × (largo + ancho).'],
+    ['Un ángulo recto mide 90°, el agudo menos de 90° y el obtuso más de 90°.', 'Se miden con un transportador.'],
+    ['El agua cambia de estado: fusión (hielo → agua), evaporación (agua → vapor), condensación (vapor → agua) y solidificación (agua → hielo).'],
+    ['Las fases de un proyecto, en orden: pensar, diseñar, planificar, realizar, evaluar y difundir.'],
+    ['Las edades de la Historia, en orden: Prehistoria, Edad Antigua, Edad Media, Edad Moderna y Edad Contemporánea.', 'La invención de la escritura marca el fin de la Prehistoria.'],
+    ['En inglés, con he, she o it el verbo lleva -s: she gets up, he goes to school. «Have» cambia a «has».'],
+    ['La hora en inglés: o\'clock es en punto, half past es y media, quarter past es y cuarto y quarter to es menos cuarto.'],
+    ['Para lo que pasa ahora mismo, el inglés usa am / is / are + verbo con -ing: I am making a sandcastle.']
   ],
   cuentas: [
     ['Para sumar, coloca bien los números:', 'unidades debajo de unidades y decenas debajo de decenas.'],

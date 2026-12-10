@@ -68,6 +68,7 @@ const LIST = [
   { id: 'recado', cat: 'clave', name: 'Recado del Decano', key: true, perm: true, icon: ['scroll', '#c8502a'],
     desc: 'Un recado para Andra, escrito en clave de cuentas.' },
   { id: 'movil', cat: 'clave', name: 'Móvil', key: true, perm: true, icon: ['phone', '#3a8ad8'], desc: 'El regalo de mamá. Mensajes y llamadas: Menú → Móvil.' },
+  { id: 'sello', cat: 'clave', name: 'Sello de Saberia', key: true, perm: true, icon: ['star', '#f0c040'], desc: 'Lo da el Guardián Silvio al superar las 5 pruebas del repaso.' },
   { id: 'mapamundi', cat: 'clave', name: 'Mapamundi', key: true, perm: true, icon: ['map', '#4aa860'],
     desc: 'El mapa del Reino de Saberia. Te muestra dónde estás.' }
 ];
@@ -108,6 +109,8 @@ function migrate(S) {
   if (S.owl === undefined) S.owl = null; // { xp } cuando Rosa te da a Plumo
   if (S.xq == null) S.xq = 0; // misión del amigo de intercambio: 0 sin dar · 1 llamada recibida (Tom espera en casa) · 2 hecha
   if (S.pq == null) S.pq = 0; // misión del móvil: 0 sin dar · 1 cuentas hechas, falta decidir · 2 dijo que no · 3 hecha (S.pqF = monedas que faltan)
+  if (S.rq == null) S.rq = 0; // misión del Sello (repaso del 3.er trimestre): pruebas hechas, un bit por prueba (31 = las 5)
+  if (S.rqA === undefined) S.rqA = null; // {prueba: 'musica'|'plastica'|'ef'}: en qué 2 pruebas va la pregunta sorpresa de arte
   if (!S.msgs) S.msgs = []; // mensajes del móvil {id, from, text[], read}
   if (S.mq == null) S.mq = 0; // misión del Mapamundi: 0 sin dar · 1 buscar al Decano · 2 recado · 3 descifrado · 4 entregado · 5 hecho
   if (S.pts == null) {

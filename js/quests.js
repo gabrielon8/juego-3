@@ -9,6 +9,10 @@
    de casa piensa en ello) · 3 móvil conseguido (S.pqF = lo que faltaba)
    Misión 3 · El amigo de intercambio (S.xq), cerca de la guarida del Trol:
    0 sin dar · 1 mamá llama, Tom espera en casa · 2 hecha
+   Misión 4 · El Sello de Saberia (S.rq), tras Tom (xq 2): el Guardián Silvio
+   (junto a las rocas del Trol) pone 5 pruebas de repaso del 3.er trimestre.
+   S.rq = bits de las pruebas superadas (31 = todas) · S.rqA = en qué 2 pruebas
+   va una pregunta sorpresa de arte (2 de 40 = 5 %, ver CONTENT.repaso)
    ========================================================= */
 const QUESTS = (() => {
 const ANDRA_HOUSE = 36;
@@ -24,6 +28,7 @@ const fillPQ = (lines, S) => lines.map(l => l.replace(/\{F\}/g, S.pqF).replace(/
 /* hablar con alguien: devuelve true si la misión se encarga */
 function talk(n, G) {
   const S = G.S;
+  if (n.id == 'guardian' && S.xq >= 2) { sello(n, G); return true; }
   if (n.id == 'mama' && S.xq == 1) { S.hp = BATTLE.maxHp(S); G.save(); G.say(n.name, T().xqMama); return true; }
   if (n.id == 'tom' && S.xq == 1) { G.say(n.name, T().xqTom, () => chat(G, 0, true)); return true; }
   if (n.id == 'mama' && allBeaten(S) && S.pq < 3) {
@@ -131,10 +136,47 @@ function endChat(G) {
 /* al andar: cerca de la guarida del Trol, mamá llama (una sola vez) */
 function step(mapId, P, G) {
   const S = G.S;
+  if (S.xq >= 2 && !S.msgs.some(m => m.id == 'sello1')) G.msg('sello1', 'Profe Luna', T().msgSello); // la misión del Sello llega por el móvil
   if (mapId != 'bosque' || P.y > 8 || S.xq || S.pq < 3 || !allBeaten(S)) return false;
   G.sfx(1320, .08); setTimeout(() => G.sfx(1320, .08), 180);
   G.say('', T().xqRing, () => { S.xq = 1; G.save(); G.banner('Objetivo: vuelve a casa'); });
   return true;
+}
+
+/* ---------- Misión 4 · El Sello de Saberia ---------- */
+const PRUEBAS = 5, TODAS = (1 << PRUEBAS) - 1;
+const PIC = [['book', '#a03030'], ['hourglass', '#c8a040'], ['scope', '#3a8a5a'], ['map', '#4a78c8'], ['globe', '#4f98e8']];
+const hechas = S => [0, 1, 2, 3, 4].filter(i => S.rq & (1 << i)).length;
+const fillN = (lines, n) => lines.map(l => l.replace(/\{n\}/g, n));
+function sello(n, G) {
+  const S = G.S;
+  if (S.rq >= TODAS) return G.say(n.name, T().rqFinished);
+  if (!S.rqA) { // 2 pruebas distintas llevan una pregunta sorpresa de 2 asignaturas de arte distintas: 2 de 40 = 5 %
+    const ps = shuffle([0, 1, 2, 3, 4]), as = shuffle(CONTENT.repasoArtes);
+    S.rqA = { [ps[0]]: as[0], [ps[1]]: as[1] }; G.save();
+  }
+  const first = !S.rqMet;
+  S.rqMet = 1;
+  G.say(n.name, first ? T().rqIntro : T().rqAgain, () => selloPanel(G));
+}
+function selloPanel(G) {
+  const S = G.S, A = CONTENT.repasoAreas;
+  G.choose('Las pruebas del Sello', `Llevas ${hechas(S)} de ${PRUEBAS} pruebas. Cada una tiene 8 preguntas; si fallas, se repite.`, A.map((a, i) => {
+    const ok = S.rq & (1 << i);
+    return { badge: ok ? 'OK' : a.badge, name: a.name, desc: `${a.asig}: ${a.desc}`, tag: ok ? '¡Superada!' : '8 preguntas',
+      label: ok ? 'Hecha' : 'Empezar', off: !!ok, why: 'Esta prueba ya la has superado.', fn: () => prueba(G, i) };
+  }));
+}
+function prueba(G, i) {
+  const S = G.S, a = CONTENT.repasoAreas[i];
+  G.fight({ name: a.name, icon: PX.makeIcon(PIC[i][0], PIC[i][1]), level: 0, hp: 8, atk: 0, puzzle: CONTENT.repaso(a.id, S.rqA && S.rqA[i]),
+    intro: [`Silvio te propone la ${a.name}.`, `Son 8 preguntas de ${a.asig}. Si fallas, la respuesta se tacha y vuelves a intentarlo.`], done: '¡Prueba superada!' }, 'repaso',
+    () => {
+      S.rq |= 1 << i; G.save();
+      if (S.rq < TODAS) return G.say('Guardián Silvio', fillN(T().rqPass, hechas(S)), () => selloPanel(G));
+      give(S, 'sello'); G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
+      G.say('Guardián Silvio', T().rqDone, () => { G.banner('Misión cumplida: el Sello de Saberia'); setTimeout(() => G.msg('sello2', 'Profe Luna', T().msgSello2), 2500); });
+    });
 }
 
 /* objetos clave desde la mochila */
@@ -142,6 +184,7 @@ function useKey(id, G) {
   if (id == 'movil') return G.phone();
   if (id == 'recado') return read(G);
   if (id == 'mapamundi') return G.showMap();
+  if (id == 'sello') return G.say('', T().selloInfo);
 }
 
 /* puertas cerradas: devuelve las frases o null si se puede pasar */
@@ -159,6 +202,7 @@ function goalEnd(S) {
   if (S.pq == 2) return 'Vuelve a casa y habla con mamá.';
   if (S.pq == 3 && !S.xq) return 'Acércate a la guarida del Trol, al norte del bosque.';
   if (S.xq == 1) return 'Vuelve a casa: mamá te ha llamado, ha llegado Tom, un amigo que solo habla inglés.';
+  if (S.xq >= 2 && S.rq < TODAS) return `Habla con el Guardián Silvio, junto a las rocas del norte del bosque: llevas ${hechas(S)} de ${PRUEBAS} pruebas del Sello.`;
   return null;
 }
 

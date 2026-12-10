@@ -55,9 +55,9 @@ const $ = s => document.querySelector(s), main = $('#main');
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let key = ''; try { key = sessionStorage.getItem('profeKey') || ''; } catch (e) {}
 let players = [], now = Date.now(), q = '';
-const STEPS = ['Tutorial', 'Misión 1 · Mapamundi', 'Aprendices del bosque', 'Misión 2 · Móvil', 'Misión 3 · Tom'];
-const done = r => [r.tut >= 1, r.mq >= 5, r.defeated >= 4, r.pq >= 3, r.xq >= 2];
-const stage = r => { const d = done(r), i = d.indexOf(false); return i < 0 ? 'Listo para el Trol' : STEPS[i]; };
+const STEPS = ['Tutorial', 'Misión 1 · Mapamundi', 'Aprendices del bosque', 'Misión 2 · Móvil', 'Misión 3 · Tom', 'Misión 4 · Sello'];
+const done = r => [r.tut >= 1, r.mq >= 5, r.defeated >= 4, r.pq >= 3, r.xq >= 2, r.rq >= 31];
+const stage = r => { const d = done(r), i = d.indexOf(false); return i < 0 ? 'Listo para el Trol' : i == 5 ? `${STEPS[i]} (${[0, 1, 2, 3, 4].filter(k => (r.rq || 0) & (1 << k)).length}/5 pruebas)` : STEPS[i]; };
 const ago = t => { const m = Math.max(0, Math.round((now - t) / 60000)); return m < 1 ? 'ahora mismo' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
 
 function login(msg) {
