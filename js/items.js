@@ -116,11 +116,17 @@ function migrate(S) {
   if (!S.msgs) S.msgs = []; // mensajes del móvil {id, from, text[], read}
   if (S.mq == null) S.mq = 0; // misión del Mapamundi: 0 sin dar · 1 buscar al Decano · 2 recado · 3 descifrado · 4 entregado · 5 hecho
   if (S.pts == null) {
-    const lv = 1 + Math.floor((S.xp || 0) / 50);
+    const lv = lvlOf(S.xp || 0);
     S.pts = lv - 1; // puntos de los niveles que ya se habían subido
   }
   return S;
 }
+/* niveles: los primeros cuestan 50 de experiencia; a partir del nivel 4 cada uno cuesta más (75, 100, 125…) para que los rivales siempre estén a la altura */
+const lvlStep = L => Math.max(50, 25 * (L - 1));
+const xpFor = L => { let c = 0; for (let i = 1; i < L; i++) c += lvlStep(i); return c; };
+const lvlOf = xp => { let L = 1, c = 0; while (xp >= c + lvlStep(L)) { c += lvlStep(L); L++; } return L; };
+/* fuerza de un rival según su nivel (el nivel que se espera que tenga el jugador): entrenadores y Saberones salvajes */
+const foe = (lv, wild) => wild ? { hp: 15 + 9 * lv, atk: 2 + lv } : { hp: 18 + 10 * lv, atk: 3 + lv };
 const count = (S, id) => S.bag[id] || 0;
 const has = (S, id) => S.owned.includes(id);
 function equipBonus(S) {
@@ -159,5 +165,5 @@ function look(base, S) {
   for (const slot in S.wear) { const it = BY[S.wear[slot]]; if (it) l[slot] = it.val; }
   return l;
 }
-return { ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
+return { ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, lvlStep, xpFor, lvlOf, foe, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
 })();

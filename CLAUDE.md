@@ -49,8 +49,10 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 
 ## Equilibrio (diciembre 2026: el profe lo veía demasiado fácil y generoso)
 - **Daño del jugador**: 2 + nivel + Sabiduría + (0-1). **Regla: con nivel 1 hacen falta al menos 4 aciertos** para ganar (solo baja de 4 con 3 críticos seguidos, ~0,02 %). Ir subiéndolo poco a poco.
-- **Rivales**: práctica 23 PS · Saberón 19 + 4×nivel PS, ataque 2 + nivel · Leo nv1 26/4 · Clara nv2 30/4 · Bruno nv2 36/5 · Elvira nv3 42/5 (PS/ataque). Energía del jugador: 18 + 2×nivel.
-- **Recompensas**: aprendices 8 + 6×nivel monedas y 10 + 8×nivel de experiencia · Saberones 2 + 2×nivel monedas y 5 + 4×nivel de experiencia · regalo inicial 10 monedas. En todo el capítulo 1 salen unas 90 monedas de aprendices más 4-6 por Silabón.
+- **Niveles** (`ITEMS.lvlOf/xpFor/lvlStep`): los 3 primeros cuestan 50 de experiencia y desde el nivel 4 cada uno cuesta más (75, 100, 125…): L2 50 · L3 100 · L4 150 · L5 225 · L6 325 · L7 450 · L8 600. Antes era lineal (50 por nivel) y a mitad de juego el jugador pegaba el doble que sus rivales.
+- **Rivales escalan con el nivel esperado del jugador** (`ITEMS.foe(lv, wild)`): entrenadores PS = 18 + 10×lv, ataque 3 + lv · Saberones salvajes PS = 15 + 9×lv, ataque 2 + lv. **Los Saberones salen de nivel tuyo −1, 0 (50 %) o +1**. Duelos de la historia (PS/ataque, nivel): práctica 23/0 · Leo 28/4 nv1 · Clara 36/4 nv2 · Bruno 40/5 nv2 · Elvira 48/6 nv3 · Zorro 51/6 nv4 · Abuelo 58/7 nv4 · agentes de la comisaría 48/6 nv4 (preguntas fáciles) · Testigo 84/10 nv7 · Andra 96/11 nv8. Energía del jugador: 18 + 2×nivel.
+- **Recompensas**: aprendices 10 + 8×nivel de experiencia y 8 + 5×min(nivel,5) monedas · Saberones 5 + 3×nivel de experiencia y 2 + nivel monedas · regalo inicial 10 monedas.
+- Simulación (`sim` en el scratchpad: jugador con puntos repartidos y algo de equipo, acierto 80 % / 60 %): ch1 se gana el 87-96 % / 35-60 %; Abuelo y Zorro 97-99 % / 63-79 %; Testigo y Andra 96 % / 63 %; Saberones 91-100 % / 49-95 % con 5-6 aciertos. Al cambiar números, volver a simular.
 - **Precios**: Zumo 20 · Pócima 60 · Pista 35 · Tinta 40 · Golpe Doble 120 · Destello 220 · Gafas/Chaleco 90 · Reloj/Trébol 120 · Capa 240 · Diccionario 260.
 - Simulación usada para ajustar (acierto del 80 % / 60 %): se gana el 92-99 % / 48-73 % de los duelos, con 5-6 aciertos normalmente. Al cambiar números, volver a simular.
 

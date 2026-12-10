@@ -103,7 +103,7 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .npc('alcaldesa', 'Alcaldesa Carmen', 16, 13, LOOK.alcaldesa, ['¡Gracias a ti el pueblo está precioso! Pronto tendré nuevos proyectos.'], { dir: 'left' })
   .npc('lola', 'Lola', 22, 17, LOOK.lola, ['¡Vuelve cuando quieras!'], { show: S => S && S.town.includes('mercado') })
   .trainer('leo', 'Aprendiz Leo', 16, 2, LOOK.nino1, 'left', 3, {
-    level: 1, hp: 26, atk: 4,
+    level: 1, hp: 28, atk: 4,
     intro: ['¡Alto ahí! Nadie sale del pueblo sin demostrar lo que sabe.', '¡Te reto a un duelo de sabiduría con todo lo que hemos aprendido este trimestre!'],
     win: ['¡Vaya! Sabes más de lo que parece.', 'Puedes pasar. El Bosque del Saber está al norte.'],
     after: ['Dicen que en la hierba alta se esconden los Saberones…', '¡Practica con ellos para hacerte más sabio!'] })
@@ -142,17 +142,17 @@ M.bosque = map('bosque', 'Bosque del Saber', 24, 36, '.', { enc: { rate: .12 } }
   .sign(12, 33, ['BOSQUE DEL SABER', '¡Cuidado con la hierba alta!'])
   .sign(12, 3, ['GUARIDA DEL TROL TROCAPALABRAS', '¡Peligro! Solo para quien domine todo lo aprendido.'])
   .trainer('clara', 'Estudiante Clara', 18, 25, LOOK.nina1, 'left', 2, {
-    level: 2, hp: 30, atk: 4,
+    level: 2, hp: 36, atk: 4,
     intro: ['¡Eh, tú! Este puente lo vigilo yo.', 'Si quieres cruzar, tendrás que ganarme.'],
     win: ['¡Qué rapidez! Me has dejado sin palabras…'],
     after: ['Al otro lado del río los retos son más difíciles. ¡Ánimo!'] })
   .trainer('bruno', 'Erudito Bruno', 12, 13, LOOK.nino2, 'down', 2, {
-    level: 2, hp: 36, atk: 5,
+    level: 2, hp: 40, atk: 5,
     intro: ['Llevo años estudiando de todo: lengua, mates, naturales, sociales e inglés.', '¿Sabrás tanto como yo?'],
     win: ['Increíble… No se te escapa ni una.'],
     after: ['Sigue hacia el norte. La Sabia Elvira te espera.'] })
   .trainer('elvira', 'Sabia Elvira', 8, 11, LOOK.vecina, 'left', 2, {
-    level: 3, hp: 42, atk: 5,
+    level: 3, hp: 48, atk: 6,
     intro: ['Soy la última prueba antes de la guarida del Trol.', 'Muéstrame toda tu sabiduría.'],
     win: ['Lo has conseguido. Eres digno de enfrentarte al Trol Trocapalabras.', 'Cuando la guarida se abra, estarás preparado.'],
     after: ['La sabiduría no se gana en un día: se gana paso a paso.'] })
@@ -234,17 +234,17 @@ M.comisaria = room('comisaria', 'Comisaría de Concordia', 12, 10, 'c').rect('m'
   .npc('inspectora', 'Inspectora Marta', 5, 3, LOOK.inspectora, ['Gracias por ayudar a la policía de Concordia.'], { dir: 'down' })
   .npc('andra2', 'Andra', 9, 6, LOOK.andra, ['…'], { dir: 'left', show: S => !!S && S.cq >= 1 && S.cq <= 2 })
   .trainer('pol1', 'Agente Quique', 1, 7, LOOK.poli1, 'right', 9, {
-    level: 1, hp: 20, atk: 3, topic: 'ciudad1',
+    level: 4, hp: 48, atk: 6, topic: 'ciudad1',
     intro: ['¡Alto! Soy el agente Quique. Para ayudar a la policía hay que saber leer y contar bien.', 'Te pongo a prueba con Lengua y Mates.'],
     win: ['¡Muy bien! Has superado mi prueba.', 'Sigue con mis compañeros: Nuria y Samuel.'],
     after: ['Mi prueba ya la has pasado. ¡Ánimo con las demás!'] })
   .trainer('pol2', 'Agente Nuria', 10, 5, LOOK.poli2, 'left', 9, {
-    level: 1, hp: 20, atk: 3, topic: 'ciudad2',
+    level: 4, hp: 48, atk: 6, topic: 'ciudad2',
     intro: ['Soy la agente Nuria. En una ciudad llegan visitantes de todo el mundo y hay que cuidar la naturaleza.', 'Mi prueba es de Inglés y Naturales.'],
     win: ['¡Fantástico! Has superado mi prueba.', 'Solo te falta el agente Samuel.'],
     after: ['Mi prueba ya la has pasado. ¡Ánimo con las demás!'] })
   .trainer('pol3', 'Agente Samuel', 1, 4, LOOK.poli3, 'right', 9, {
-    level: 1, hp: 20, atk: 3, topic: 'ciudad3',
+    level: 4, hp: 48, atk: 6, topic: 'ciudad3',
     intro: ['Soy el agente Samuel. Un buen ayudante conoce su ciudad: las calles, el tráfico y el ayuntamiento.', 'Mi prueba es de Sociales.'],
     win: ['¡Excelente! Conoces bien tu ciudad.', 'Habla ahora con la Inspectora Marta.'],
     after: ['Mi prueba ya la has pasado. ¡Habla con la inspectora!'] })

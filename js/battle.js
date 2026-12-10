@@ -6,7 +6,7 @@ const BATTLE = (() => {
 const $ = id => document.getElementById(id);
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 let st = null;
-const lvlOf = xp => 1 + Math.floor(xp / 50);
+const lvlOf = ITEMS.lvlOf;
 const maxHp = S => 18 + 2 * lvlOf(S.xp);
 
 function sprite(cvs, src, fx, size) {
@@ -147,8 +147,8 @@ function useSel() {
 }
 function win() {
   const S = st.S, f = st.foe, before = lvlOf(S.xp);
-  const xp = f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 4 : 10 + f.level * 8;
-  const coins = f.practice || f.puzzle ? 0 : f.wild ? 2 + f.level * 2 : 8 + f.level * 6;
+  const xp = f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 3 : 10 + f.level * 8;
+  const coins = f.practice || f.puzzle ? 0 : f.wild ? 2 + f.level : 8 + 5 * Math.min(f.level, 5);
   S.xp += xp; S.coins += coins;
   const owlHeal = !f.practice && !f.puzzle && ITEMS.owlLevel(S) >= 3 ? Math.min(4, maxHp(S) - S.hp) : 0; S.hp += owlHeal;
   $('bFoe').classList.add('gone'); GAME.sfx(660, .1);

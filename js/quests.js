@@ -199,7 +199,7 @@ function andra3(n, G, auto) {
   const S = G.S;
   if (S.cq != 18) return G.say('Andra', T().andraDone);
   const look = n.look || LOOKS().andra;
-  G.say('Andra', T().andraIntro, () => G.fight({ name: 'Andra', look, level: 3, hp: 44, atk: 5 }, 'ciudadDif', won => {
+  G.say('Andra', T().andraIntro, () => G.fight({ name: 'Andra', look, level: 8, hp: 96, atk: 11 }, 'ciudadDif', won => {
     if (!won) return G.lost();
     S.cq = 19; G.refresh(); G.save(); G.sfx(784, .12);
     G.say('Andra', T().andraWin, () => G.banner('Vuelve con el alcalde'));
@@ -216,7 +216,7 @@ function cartel(G) {
 function testigo(n, G) {
   const S = G.S;
   if (S.cq != 12) return G.say(n.name, T().testigoDone);
-  G.say(n.name, T().testigoIntro, () => G.fight({ name: n.name, look: n.look, level: 3, hp: 36, atk: 4 }, 'ciudadDif', won => {
+  G.say(n.name, T().testigoIntro, () => G.fight({ name: n.name, look: n.look, level: 7, hp: 84, atk: 10 }, 'ciudadDif', won => {
     if (!won) return G.lost();
     S.cq = 13; G.refresh(); G.save(); G.sfx(784, .12);
     G.say(n.name, T().testigoWin, () => G.banner('Pista conseguida: vuelve con el alcalde'));
@@ -324,7 +324,7 @@ function act(a, G) {
 const wildSpecial = (S, mapId) => S.sq == 2 && mapId == 'bosque';
 function animal(G) {
   const S = G.S;
-  G.say('', T().sqAnimal, () => G.fight({ name: 'Zorro Pergamino', level: 2, hp: 30, atk: 3, wild: true, monster: PX.makeFox() }, 'repaso', won => {
+  G.say('', T().sqAnimal, () => G.fight({ name: 'Zorro Pergamino', level: 4, ...ITEMS.foe(4, true), wild: true, monster: PX.makeFox() }, 'repaso', won => {
     if (!won) return G.lost();
     S.sq = 3; G.save(); G.sfx(784, .12);
     G.say('', fillD(T().sqAnimalWin, dig(S, 1)), () => G.banner('Pista 2: dígito ' + dig(S, 1)));
@@ -333,7 +333,7 @@ function animal(G) {
 /* pista 3: el Abuelo Tomás cuenta el lore y te reta */
 function abuelo(n, G) {
   const S = G.S;
-  G.say(n.name, T().sqAbuelo, () => G.fight({ name: n.name, look: n.look, level: 3, hp: 40, atk: 5 }, 'repaso', won => {
+  G.say(n.name, T().sqAbuelo, () => G.fight({ name: n.name, look: n.look, level: 4, hp: 58, atk: 7 }, 'repaso', won => {
     if (!won) return G.lost();
     S.sq = 4; G.save(); G.recompile(); G.sfx(784, .12);
     G.say(n.name, fillD(T().sqAbueloWin, dig(S, 2)), () => G.banner('Pista 3: dígito ' + dig(S, 2)));
