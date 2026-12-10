@@ -27,6 +27,7 @@ async function init(db) {
     lvl INTEGER, tut INTEGER, mq INTEGER, pq INTEGER, xq INTEGER, defeated INTEGER, coins INTEGER,
     place TEXT, goal TEXT, created_at INTEGER, updated_at INTEGER)`).run();
   try { await db.prepare('ALTER TABLE players ADD COLUMN sq INTEGER DEFAULT 0').run(); } catch (e) { /* ya existe */ }
+  try { await db.prepare('ALTER TABLE players ADD COLUMN cq INTEGER DEFAULT 0').run(); } catch (e) { /* ya existe */ }
   ready = true;
 }
 function newCode() {
@@ -36,7 +37,7 @@ function newCode() {
 /* resumen que se muestra al profe (calculado en el servidor a partir de lo que manda el juego) */
 function summary(body) {
   const s = body.sum || {};
-  return { nick: txt(body.nick, 14) || '¿?', lvl: num(s.lvl, 99), tut: num(s.tut, 1), mq: num(s.mq, 9), pq: num(s.pq, 9), xq: num(s.xq, 9), sq: num(s.sq, 9),
+  return { nick: txt(body.nick, 14) || '¿?', lvl: num(s.lvl, 99), tut: num(s.tut, 1), mq: num(s.mq, 9), pq: num(s.pq, 9), xq: num(s.xq, 9), sq: num(s.sq, 9), cq: num(s.cq, 9),
     defeated: num(s.defeated, 99), coins: num(s.coins), place: txt(s.place, 40), goal: txt(s.goal, 200) };
 }
 
@@ -64,16 +65,16 @@ export async function handle(request, env) {
       let code = txt(body.code, 20).trim().toUpperCase();
       if (code) {
         if (!CODE_RE.test(code)) return json({ error: 'Código no válido.' }, 400);
-        const r = await env.DB.prepare(`UPDATE players SET nick=?, save=?, lvl=?, tut=?, mq=?, pq=?, xq=?, sq=?, defeated=?, coins=?, place=?, goal=?, updated_at=? WHERE code=?`)
-          .bind(m.nick, save, m.lvl, m.tut, m.mq, m.pq, m.xq, m.sq, m.defeated, m.coins, m.place, m.goal, now, code).run();
+        const r = await env.DB.prepare(`UPDATE players SET nick=?, save=?, lvl=?, tut=?, mq=?, pq=?, xq=?, sq=?, cq=?, defeated=?, coins=?, place=?, goal=?, updated_at=? WHERE code=?`)
+          .bind(m.nick, save, m.lvl, m.tut, m.mq, m.pq, m.xq, m.sq, m.cq, m.defeated, m.coins, m.place, m.goal, now, code).run();
         if (!r.meta || !r.meta.changes) return json({ error: 'Ese código ya no existe.' }, 404);
         return json({ code });
       }
       for (let i = 0; i < 12; i++) { // código nuevo (si choca con otro, se prueba otro)
         code = newCode();
         try {
-          await env.DB.prepare(`INSERT INTO players (code, nick, save, lvl, tut, mq, pq, xq, sq, defeated, coins, place, goal, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-            .bind(code, m.nick, save, m.lvl, m.tut, m.mq, m.pq, m.xq, m.sq, m.defeated, m.coins, m.place, m.goal, now, now).run();
+          await env.DB.prepare(`INSERT INTO players (code, nick, save, lvl, tut, mq, pq, xq, sq, cq, defeated, coins, place, goal, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+            .bind(code, m.nick, save, m.lvl, m.tut, m.mq, m.pq, m.xq, m.sq, m.cq, m.defeated, m.coins, m.place, m.goal, now, now).run();
           return json({ code }, 201);
         } catch (e) { if (i == 11) throw e; }
       }
@@ -83,7 +84,7 @@ export async function handle(request, env) {
       if (!env.TEACHER_KEY) return json({ error: 'Falta la variable secreta TEACHER_KEY en Cloudflare.' }, 503);
       if (!same(request.headers.get('x-teacher-key') || '', env.TEACHER_KEY)) return json({ error: 'Clave incorrecta.' }, 401);
       if (method == 'GET') {
-        const { results } = await env.DB.prepare('SELECT code, nick, lvl, tut, mq, pq, xq, sq, defeated, coins, place, goal, created_at, updated_at FROM players ORDER BY updated_at DESC LIMIT 1000').all();
+        const { results } = await env.DB.prepare('SELECT code, nick, lvl, tut, mq, pq, xq, sq, cq, defeated, coins, place, goal, created_at, updated_at FROM players ORDER BY updated_at DESC LIMIT 1000').all();
         return json({ players: results, now: Date.now() });
       }
       if (method == 'DELETE') {

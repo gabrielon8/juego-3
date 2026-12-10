@@ -98,7 +98,7 @@ async function syncSave(force) {
   if (!SYNC.on || !S || profe || SYNC.busy) return;
   const now = Date.now(); if (!force && now - SYNC.t < 15000) return;
   const k = JSON.stringify(S); if (!force && k == SYNC.last && SYNC.code) return;
-  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, defeated: S.defeated.length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
+  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, cq: S.cq || 0, defeated: S.defeated.filter(id => ['leo', 'clara', 'bruno', 'elvira'].includes(id)).length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
   SYNC.busy = true; SYNC.t = now; let again = false;
   try {
     const r = await syncFetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: SYNC.code, nick: S.name, save: S, sum }) });
@@ -705,6 +705,8 @@ const CHECKPOINTS = [
   { name: 'Capítulo 1 casi acabado', desc: 'Todos los aprendices vencidos, nivel 3, 150 monedas.', map: 'bosque', x: 10, y: 10, dir: 'up', s: { tut: 1, mq: 5, coins: 150, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Misión del móvil', desc: 'En casa, con todos los aprendices vencidos y 80 monedas: habla con mamá.', map: 'casa', x: 6, y: 5, dir: 'down', s: { tut: 1, mq: 5, coins: 80, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Misión del amigo (Tom)', desc: 'En el bosque, más abajo de la guarida del Trol, con el móvil: sube unos pasos y mamá te llamará.', map: 'bosque', x: 7, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
+  { name: 'Ciudad · comisaría (Alcalde por un día)', desc: 'En la Ciudad de Concordia, ya avisado de las elecciones: ve a la comisaría y supera a los 3 agentes.', map: 'ciudad', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 1, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · al ayuntamiento', desc: 'Inscrito en la comisaría: delante del ayuntamiento, a hablar con el alcalde.', map: 'ciudad', x: 22, y: 9, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 2, coins: 80, xp: 110, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · entrada de la cueva', desc: 'Junto a las rocas de la guarida, con las misiones 1 a 3 hechas: lee la placa.', map: 'bosque', x: 10, y: 2, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
   { name: 'Leyenda · pista 2 (zorro)', desc: 'En el bosque, junto a la hierba alta: sale seguro el Zorro Pergamino. Código 4827.', map: 'bosque', x: 9, y: 27, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 2, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · pista 3 (Abuelo)', desc: 'En el pueblo, delante del Abuelo Tomás (duelo de repaso). Código 4827.', map: 'pueblo', x: 10, y: 8, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 3, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },

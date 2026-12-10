@@ -211,6 +211,7 @@ const BLD = {
   town: { roof: ['#4a5a9a', '#323f78', '#7a8ac8'], wall: '#f2ead6', line: '#ddd0b2', style: 'stone' },
   station: { roof: ['#3a6ad0', '#264a9a', '#6a96ec'], wall: '#efe8d8', line: '#d8cfb8', style: 'brick' },
   palace: { roof: ['#9298a8', '#6a7080', '#c0c6d4'], wall: '#ece6da', line: '#d4ccbc', style: 'stone' },
+  police: { roof: ['#2a4a8a', '#1c3366', '#5a7ac0'], wall: '#e8ecf4', line: '#cfd6e4', style: 'brick' },
   oldA: { roof: ['#b8643a', '#8a4422', '#d88a5e'], wall: '#eadcc0', line: '#d2c0a0', style: 'stone', chimney: true },
   oldB: { roof: ['#7a6a5a', '#564a3e', '#a8987e'], wall: '#e4d6bc', line: '#cdbd9e', style: 'brick', chimney: true }
 };
@@ -264,6 +265,11 @@ function building(c, ox, oy, o) {
   if (o.kind == 'palace') { // columnas y bandera en lo alto
     for (let tx = 0; tx < o.w; tx++) { if (tx == doorX) continue; const cx = ox + tx * 16 + 4; R(c, cx, oy + roofH, 8, Hp - roofH - 3, '#f8f4ec'); R(c, cx + 6, oy + roofH, 2, Hp - roofH - 3, '#cfc8b8'); R(c, cx - 1, oy + roofH, 10, 2, '#e0d8c6'); R(c, cx - 1, oy + Hp - 5, 10, 2, '#e0d8c6'); }
     const fx = ox + Wp / 2 - 1; R(c, fx, oy - 12, 2, 14, '#808890'); R(c, fx + 2, oy - 12, 12, 3, '#d8302a'); R(c, fx + 2, oy - 9, 12, 3, '#f6d040'); R(c, fx + 2, oy - 6, 12, 3, '#d8302a');
+  }
+  if (o.kind == 'police') { // escudo con estrella sobre la puerta y luces azul y roja en el tejado
+    const bx = dx - 6, by = dy - 16; R(c, bx, by, 28, 13, OUT); R(c, bx + 1, by + 1, 26, 11, '#2a4a8a');
+    for (const [x, y] of [[14, 3], [13, 4], [14, 4], [15, 4], [11, 5], [12, 5], [13, 5], [14, 5], [15, 5], [16, 5], [17, 5], [12, 6], [13, 6], [14, 6], [15, 6], [16, 6], [13, 7], [15, 7], [12, 8], [16, 8]]) P(c, bx + x, by + y, '#f6d040');
+    R(c, ox + 6, oy - 5, 7, 6, OUT); R(c, ox + 7, oy - 4, 5, 4, '#e03c3c'); R(c, ox + Wp - 13, oy - 5, 7, 6, OUT); R(c, ox + Wp - 12, oy - 4, 5, 4, '#3a7ae8');
   }
   if (o.kind == 'station') { // cartel azul con las estrellas de Europa
     const bx = dx - 6, by = dy - 16; R(c, bx, by, 28, 13, OUT); R(c, bx + 1, by + 1, 26, 11, '#2a4cc0');

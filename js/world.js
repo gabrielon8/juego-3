@@ -57,6 +57,10 @@ const LOOK = {
   guarda: { hair: '#6a4a2a', cap: '#3a7a3a', shirt: '#4a8a4a', pants: '#5a4a30', shoes: '#3a2a1a' },
   policia: { hair: '#2a2230', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230' },
   alcalde: { hair: '#c8c8d0', shirt: '#2a2a3a', pants: '#2a2a3a', shoes: '#1a1a22', glasses: true },
+  inspectora: { hair: '#5a2a1a', cap: '#1a2a5a', shirt: '#2f4f8f', pants: '#1a2438', shoes: '#1a1a22', skin: '#e8b088' },
+  poli1: { hair: '#2a2230', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230', skin: '#c88a5a' },
+  poli2: { hair: '#7a3a1a', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230', skin: '#f6d0b0' },
+  poli3: { hair: '#c0702a', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230' },
   guia: { hair: '#2a2230', cap: '#3a7ad8', shirt: '#f0b43a', pants: '#2a3448', skin: '#e8b088' },
   obrero: { hair: '#4a3020', cap: '#f0c040', shirt: '#e8782a', pants: '#3a4a8a', shoes: '#5a3418' }
 };
@@ -156,7 +160,7 @@ M.bosque.warp(10, 35, 'pueblo', 14, 1, 'down').warp(11, 35, 'pueblo', 15, 1, 'do
 /* ---------- CIUDAD DE CONCORDIA (Sociales, unidad 3: la localidad) ---------- */
 M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   /* calles y plazas */
-  .rect(':', 0, 18, 44, 2).rect(':', 22, 20, 2, 8).rect('q', 14, 8, 18, 10).rect('q', 8, 28, 30, 3).rect(':', 22, 31, 2, 2)
+  .rect(':', 0, 18, 44, 2).rect(':', 22, 20, 2, 8).rect(':', 16, 25, 6, 1).rect('q', 14, 8, 18, 10).rect('q', 8, 28, 30, 3).rect(':', 22, 31, 2, 2)
   /* Barrio Viejo: callejones estrechos (1 casilla), casas bajas y plaza con monumento */
   .rect(':', 2, 9, 12, 1).rect(':', 2, 13, 12, 1).rect(':', 6, 2, 1, 16).rect('q', 8, 14, 5, 4)
   .rect('*', 2, 3, 3, 2).rect('*', 9, 3, 3, 2)
@@ -181,12 +185,15 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .obj('lamp', 35, 5).obj('lamp', 38, 5).obj('lamp', 35, 13).obj('lamp', 38, 13).obj('bench', 40, 10).obj('lamp', 41, 9)
   .obj('bush', 43, 9).obj('tree', 29, 3)
   .sign(34, 17, ['BARRIO NUEVO', 'Es un barrio moderno: se construyó hace poco tiempo.', 'Tiene calles anchas y grandes bloques de pisos.'])
+  /* Comisaría (junto a la estación): Misión 5 · Alcalde por un día */
+  .building('police', 16, 21, 5, 4, 2, 'comisaria', 5, 8)
+  .sign(20, 26, ['COMISARÍA DE CONCORDIA', 'Aquí trabaja la policía local: vigila las calles y ayuda a los vecinos.'])
   /* Sur: lo que todavía está cerrado (se abrirá en otros temas) */
   .decor('station', 8, 22, 8, 6, 4, { closed: true }).decor('palace', 30, 22, 10, 6, 5, { closed: true })
   .sign(11, 28, ['ESTACIÓN DE EUROPA', 'Cerrada por obras. ¡Muy pronto abrirá!', 'De aquí saldrán los trenes hacia otras provincias y países.'])
   .sign(34, 28, ['PALACIO DE LA ASAMBLEA', 'Cerrado por reformas. ¡Muy pronto abrirá!'])
   .obj('lamp', 21, 21).obj('lamp', 24, 21).obj('lamp', 21, 26).obj('lamp', 24, 26)
-  .obj('tree', 18, 22).obj('tree', 18, 25).obj('tree', 26, 22).obj('tree', 26, 25).obj('bush', 17, 21).obj('bush', 27, 27)
+  .obj('tree', 26, 22).obj('tree', 26, 25).obj('bush', 27, 27)
   .obj('fence', 22, 33).obj('fence', 23, 33).obj('cone', 21, 32).obj('cone', 24, 32)
   .sign(21, 31, ['CARRETERA A OTRAS CIUDADES', 'Cerrada por obras. Todavía no se puede pasar.'])
   /* vecinos */
@@ -207,6 +214,30 @@ M.ayto = room('ayto', 'Ayuntamiento de Concordia', 16, 12, 'c').rect('r', 5, 4, 
   .npc('alcalde', 'Alcalde Rafael', 8, 5, LOOK.alcalde, ['Soy el alcalde de Concordia. El ayuntamiento lo formamos el alcalde y los concejales, y nos eligen los vecinos cada cuatro años.', 'Cada concejalía cuida un servicio de la ciudad. Hoy las seis están cerradas, pero pronto necesitaré a alguien con sabiduría para ayudarme…'], { dir: 'down' })
   .npc('bedel', 'Conserje Marcos', 3, 9, LOOK.fermin, ['Buenos días. Las puertas de los despachos están cerradas por ahora.', 'Lee los carteles de colores: cada uno dice qué servicio municipal hay detrás.'], { wander: 1 })
   .warp(7, 10, 'ciudad', 22, 8, 'down');
+
+/* ---------- COMISARÍA (Misión 5): tres agentes ponen a prueba al aspirante; la inspectora inscribe ---------- */
+M.comisaria = room('comisaria', 'Comisaría de Concordia', 12, 10, 'c').rect('m', 5, 8, 1, 1)
+  .obj('board', 4, 1, { w: 4 })
+  .obj('desk', 2, 3).obj('desk', 3, 3).obj('desk', 7, 3).obj('desk', 8, 3)
+  .obj('plant', 1, 5).obj('plant', 10, 3).obj('plant', 1, 8).obj('plant', 10, 8)
+  .npc('inspectora', 'Inspectora Marta', 5, 3, LOOK.inspectora, ['Gracias por ayudar a la policía de Concordia.'], { dir: 'down' })
+  .npc('andra2', 'Andra', 9, 6, LOOK.andra, ['…'], { dir: 'left', show: S => !!S && S.cq >= 1 && S.cq <= 2 })
+  .trainer('pol1', 'Agente Quique', 1, 7, LOOK.poli1, 'right', 9, {
+    level: 1, hp: 20, atk: 3, topic: 'ciudad1',
+    intro: ['¡Alto! Soy el agente Quique. Para ayudar a la policía hay que saber leer y contar bien.', 'Te pongo a prueba con Lengua y Mates.'],
+    win: ['¡Muy bien! Has superado mi prueba.', 'Sigue con mis compañeros: Nuria y Samuel.'],
+    after: ['Mi prueba ya la has pasado. ¡Ánimo con las demás!'] })
+  .trainer('pol2', 'Agente Nuria', 10, 5, LOOK.poli2, 'left', 9, {
+    level: 1, hp: 20, atk: 3, topic: 'ciudad2',
+    intro: ['Soy la agente Nuria. En una ciudad llegan visitantes de todo el mundo y hay que cuidar la naturaleza.', 'Mi prueba es de Inglés y Naturales.'],
+    win: ['¡Fantástico! Has superado mi prueba.', 'Solo te falta el agente Samuel.'],
+    after: ['Mi prueba ya la has pasado. ¡Ánimo con las demás!'] })
+  .trainer('pol3', 'Agente Samuel', 1, 4, LOOK.poli3, 'right', 9, {
+    level: 1, hp: 20, atk: 3, topic: 'ciudad3',
+    intro: ['Soy el agente Samuel. Un buen ayudante conoce su ciudad: las calles, el tráfico y el ayuntamiento.', 'Mi prueba es de Sociales.'],
+    win: ['¡Excelente! Conoces bien tu ciudad.', 'Habla ahora con la Inspectora Marta.'],
+    after: ['Mi prueba ya la has pasado. ¡Habla con la inspectora!'] })
+  .warp(5, 8, 'ciudad', 18, 25, 'down');
 
 /* ---------- CASA ---------- */
 M.casa = room('casa', 'Tu casa', 10, 9, 'w').rect('r', 3, 4, 3, 2).rect('m', 4, 7, 1, 1)
@@ -479,6 +510,15 @@ const STORY = {
     'Allí está la Ciudad de Concordia, con su ayuntamiento, sus barrios… Es muy distinta de nuestro pueblo.',
     'Ve a verla con calma y observa: fíjate en cómo son las calles, los edificios y los servicios.'
   ],
+  /* Misión 5 · Alcalde por un día (S.cq) */
+  cqAviso: ['¡Eh, {nombre}! ¡Qué suerte que llegues justo hoy!', 'En Concordia se van a celebrar elecciones para elegir a quienes gobiernan la ciudad.', 'Pero corre un rumor: alguien está intentando amañarlas. ¡No quiere que las elecciones salgan bien!', 'La policía busca ayudantes para vigilar que todo el proceso funcione, y paga monedas a quien colabore.', 'Ve a la comisaría: está al sur de la plaza, junto a la estación. ¡Pregunta por la Inspectora Marta!'],
+  cqInsp: ['Soy la Inspectora Marta. Para inscribirte como ayudante tienes que superar las pruebas de mis tres agentes.', 'Están en esta sala: Quique (Lengua y Mates), Nuria (Inglés y Naturales) y Samuel (Sociales).', 'Cuando los hayas superado, vuelve conmigo.'],
+  cqInspOk: ['¡Los tres agentes me dicen que eres digno de confianza!', 'Quedas inscrito como ayudante de la policía. Toma 20 monedas: es un adelanto de la recompensa.', 'Ahora ve al ayuntamiento y habla con el alcalde Rafael: necesita ayuda para que las elecciones salgan bien.', 'Y date prisa… la otra aspirante ya se ha inscrito.'],
+  cqInsp2: ['Ya estás inscrito, {nombre}. Ve al ayuntamiento y habla con el alcalde Rafael.'],
+  cqInsp3: ['Gracias por tu ayuda, {nombre}. ¡La ciudad cuenta contigo!'],
+  cqAndra: ['¡{nombre}! ¡Tú por aquí! Me he inscrito antes que tú, ¿eh?', 'Yo también quiero ayudar a que las elecciones salgan bien… ¡y ser la más sabia de Saberia!', 'Pero no te preocupes: somos amigos. ¡Que gane el mejor… o la mejor!'],
+  cqAlcalde: ['¡Ah, {nombre}! La Inspectora Marta me ha hablado de ti. ¡Bienvenido al ayuntamiento!', 'Dentro de poco los vecinos de Concordia votarán y elegirán a quienes les gobernarán durante cuatro años.', 'Pero alguien anda enredando para que las elecciones salgan mal. Todavía no sé quién es… ¡pero lo descubriremos!', 'Antes de nada, quiero comprobar que cada concejalía funciona bien: Servicios Sociales, Sanidad, Educación, Movilidad, Urbanismo y Limpieza.', 'Hoy están todas reunidas, gestionando asuntos urgentes. En cuanto se abra la primera, te aviso.', 'Mientras tanto, echa un vistazo a los carteles de las puertas.'],
+  cqAlcalde3: ['Las concejalías siguen reunidas, {nombre}…', 'En cuanto se abra la primera, te aviso. ¡Un poco de paciencia!'],
   conc: {
     sociales: ['CONCEJALÍA DE SERVICIOS SOCIALES', 'Cerrada por ahora.', 'Ayuda y atiende a todas las personas que lo necesitan.'],
     sanidad: ['CONCEJALÍA DE SANIDAD Y CONSUMO', 'Cerrada por ahora.', 'Se ocupa de cuidar nuestra salud y de controlar los productos que consumimos.'],

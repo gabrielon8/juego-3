@@ -55,9 +55,9 @@ const $ = s => document.querySelector(s), main = $('#main');
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let key = ''; try { key = sessionStorage.getItem('profeKey') || ''; } catch (e) {}
 let players = [], now = Date.now(), q = '';
-const STEPS = ['Tutorial', 'Misión 1 · Mapamundi', 'Aprendices del bosque', 'Misión 2 · Móvil', 'Misión 3 · Tom', 'Misión 4 · La leyenda'];
-const done = r => [r.tut >= 1, r.mq >= 5, r.defeated >= 4, r.pq >= 3, r.xq >= 2, r.sq >= 6];
-const stage = r => { const d = done(r), i = d.indexOf(false); return i < 0 ? 'Listo para el Trol' : i == 5 ? `${STEPS[i]} (${Math.max(0, (r.sq || 0) - 1)}/5 pistas)` : STEPS[i]; };
+const STEPS = ['Tutorial', 'Misión 1 · Mapamundi', 'Aprendices del bosque', 'Misión 2 · Móvil', 'Misión 3 · Tom', 'Misión 4 · La leyenda', 'Misión 5 · Alcalde por un día'];
+const done = r => [r.tut >= 1, r.mq >= 5, r.defeated >= 4, r.pq >= 3, r.xq >= 2, r.sq >= 6, r.cq >= 9];
+const stage = r => { const d = done(r), i = d.indexOf(false); return i < 0 ? 'Listo para el Trol' : i == 5 ? `${STEPS[i]} (${Math.max(0, (r.sq || 0) - 1)}/5 pistas)` : i == 6 ? `${STEPS[i]} (paso ${r.cq || 0})` : STEPS[i]; };
 const ago = t => { const m = Math.max(0, Math.round((now - t) / 60000)); return m < 1 ? 'ahora mismo' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
 
 function login(msg) {

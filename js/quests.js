@@ -16,6 +16,11 @@
    3 pista 2 (Zorro Pergamino, hierba del bosque; duelo) · 4 pista 3 (Abuelo Tomás; duelo)
    5 pista 4 (piedras del claro; puzzle de sílabas) · 6 código metido: cueva abierta
    Los duelos son de repaso del 1.er trimestre (CONTENT.challenge('repaso')).
+   Misión 5 · Alcalde por un día (S.cq), en la Ciudad de Concordia (tras la leyenda, sq 6):
+   0 sin dar (al pisar la ciudad, la Guía Lía avisa de las elecciones) · 1 ve a la comisaría y
+   supera a los 3 agentes (pol1-3, duelos 'ciudad1-3'); la Inspectora Marta te inscribe ·
+   2 inscrito: ve al ayuntamiento · 3 el alcalde habla: las concejalías están reunidas
+   (PENDIENTE: abrirlas en orden, probar cada una, proceso electoral, el gruñón y el búho).
    ========================================================= */
 const QUESTS = (() => {
 const ANDRA_HOUSE = 36;
@@ -31,6 +36,9 @@ const fillPQ = (lines, S) => lines.map(l => l.replace(/\{F\}/g, S.pqF).replace(/
 /* hablar con alguien: devuelve true si la misión se encarga */
 function talk(n, G) {
   const S = G.S;
+  if (n.id == 'inspectora' && (S.sq | 0) >= LEY) { inspectora(n, G); return true; }
+  if (n.id == 'andra2') { G.say(n.name, T().cqAndra); return true; }
+  if (n.id == 'alcalde' && S.cq >= 2) { alcalde(n, G); return true; }
   if (n.id == 'guarda') { G.say(n.name, T().guarda); return true; }
   if (n.id == 'guarda2') { G.say(n.name, T().guardaOpen); return true; }
   if (n.id == 'guardian' && S.xq >= 2) { silvio(n, G); return true; }
@@ -102,6 +110,26 @@ function decide(G) {
     } }
   ]);
 }
+/* Misión 5 · Alcalde por un día */
+const POLIS = ['pol1', 'pol2', 'pol3'];
+const polisBeaten = S => POLIS.every(id => S.defeated.includes(id));
+function inspectora(n, G) {
+  const S = G.S;
+  if (S.cq < 1) return G.say(n.name, T().cqInsp);
+  if (S.cq == 1 && !polisBeaten(S)) return G.say(n.name, T().cqInsp);
+  if (S.cq == 1) {
+    return G.say(n.name, T().cqInspOk, () => {
+      S.cq = 2; S.coins += 20; G.refresh(); G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
+      G.banner('Objetivo: habla con el alcalde');
+    });
+  }
+  G.say(n.name, S.cq == 2 ? T().cqInsp2 : T().cqInsp3);
+}
+function alcalde(n, G) {
+  const S = G.S;
+  if (S.cq == 2) return G.say(n.name, T().cqAlcalde, () => { S.cq = 3; G.refresh(); G.save(); G.sfx(990, .2); G.banner('Misión: Alcalde por un día'); });
+  G.say(n.name, T().cqAlcalde3);
+}
 /* al cruzar una puerta: si le dijo que no a mamá, lo piensa al salir de casa */
 function enter(from, to, G) {
   const S = G.S;
@@ -143,6 +171,11 @@ function endChat(G) {
 /* al andar: cerca de la guarida del Trol, mamá llama (una sola vez) */
 function step(mapId, P, G) {
   const S = G.S;
+  if (mapId == 'ciudad' && (S.sq | 0) >= LEY && !S.cq) { // al llegar a la ciudad, la Guía Lía cuenta lo de las elecciones
+    S.cq = 1; G.save(); G.sfx(1320, .08);
+    G.say('Guía Lía', T().cqAviso, () => G.banner('Misión: Alcalde por un día'));
+    return true;
+  }
   if (S.xq >= 2 && (S.sq | 0) >= LEY && !S.msgs.some(m => m.id == 'ciudad1')) G.msg('ciudad1', 'Profe Luna', T().msgCiudad); // el árbol ya no corta el camino
   if (S.xq >= 2 && !S.msgs.some(m => m.id == 'leyenda1')) G.msg('leyenda1', 'Profe Luna', T().msgLeyenda1); // la misión de la leyenda llega por el móvil
   if (mapId != 'bosque' || P.y > 8 || S.xq || S.pq < 3 || !allBeaten(S)) return false;
@@ -291,6 +324,9 @@ function goalEnd(S) {
   if (S.pq == 3 && !S.xq) return 'Acércate a la guarida del Trol, al norte del bosque.';
   if (S.xq == 1) return 'Vuelve a casa: mamá te ha llamado, ha llegado Tom, un amigo que solo habla inglés.';
   if (S.xq >= 2 && S.sq < LEY) return goalLey(S);
+  if (S.xq >= 2 && S.cq == 1) return polisBeaten(S) ? 'Habla con la Inspectora Marta, en la comisaría, para inscribirte.' : `Ve a la comisaría (al sur de la plaza de Concordia) y supera a los 3 agentes (${POLIS.filter(id => S.defeated.includes(id)).length}/3).`;
+  if (S.xq >= 2 && S.cq == 2) return 'Ve al ayuntamiento de Concordia y habla con el alcalde Rafael.';
+  if (S.xq >= 2 && S.cq >= 3) return 'Las concejalías de Concordia están reunidas… En cuanto se abra la primera, el alcalde te avisará.';
   if (S.xq >= 2) return 'El camino del este se ha abierto: visita la Ciudad de Concordia, a la derecha del pueblo.';
   return null;
 }
