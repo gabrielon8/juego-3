@@ -25,3 +25,14 @@ Con esto los alumnos tienen un código tipo `LUNA-4827` para seguir su partida e
 Solo se guardan el apodo, el código y la partida: nada de nombres reales ni correos. Código en `functions/api/[[route]].js` (API) y `profe.html` (panel).
 
 El juego no tiene compilación ni dependencias: son `index.html` y la carpeta `js/`. Las partidas se guardan en el navegador de cada jugador y se conservan al actualizar.
+
+
+## Publicar como Worker de Cloudflare (alternativa a Pages)
+
+El repositorio también sirve para un proyecto **Workers** conectado a GitHub: `wrangler.jsonc` + `src/worker.js` sirven el juego y la API (`/api/*`) desde el mismo Worker. `.assetsignore` evita publicar `CLAUDE.md`, `functions/`, etc.
+
+1. En el proyecto del Worker → Settings → Builds: repositorio `juego-3`, rama `main`, comando de compilación vacío, comando de despliegue `npx wrangler deploy`.
+2. Base de datos: Storage & Databases → D1 → crear `aventura`. Si el despliegue no la enlaza solo, copia su `database_id` en `wrangler.jsonc` (dentro de `d1_databases`, `"database_id": "..."`).
+3. Settings → Variables and Secrets → secreto `TEACHER_KEY` (la clave del panel).
+4. Abre `/profe.html` con esa clave. Ahí está el botón «Abrir la ciudad».
+5. No cambies la dirección: la partida de cada niño se guarda ligada a ella.
