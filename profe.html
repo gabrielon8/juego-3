@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="robots" content="noindex,nofollow">
 <title>Panel del profe · Aventura en el Cole</title>
 <link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
@@ -74,19 +74,20 @@ async function load() {
   try { const j = await api('GET', '/api/teacher'); players = j.players; now = j.now; try { cfg = await api('GET', '/api/config'); } catch (e) {} try { sessionStorage.setItem('profeKey', key); } catch (e) {} draw(); }
   catch (e) { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (x) {} login(e.status == 404 ? 'Aún no está activada la base de datos de Cloudflare (mira el README).' : e.message); }
 }
+const hm = s => { s = s || 0; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; };
 function draw() {
   const list = players.filter(r => !q || (r.nick + ' ' + r.code).toLowerCase().includes(q.toLowerCase()));
   const today = players.filter(r => now - r.updated_at < 86400000).length, ready = players.filter(r => done(r).every(Boolean)).length;
   const rows = list.map(r => { const d = done(r);
     return `<tr><td class="nm"><b>${esc(r.nick)}</b><br><span class="code">${esc(r.code)}</span></td>
       <td data-l="Camino"><div class="bar" title="${esc(stage(r))}">${d.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</div><b>${esc(stage(r))}</b><br><span class="sm">${esc(r.goal)}</span></td>
-      <td class="n" data-l="Nivel">${r.lvl}</td><td class="n" data-l="Duelos">${r.defeated}/4</td><td class="n" data-l="Monedas">${r.coins}</td>
+      <td class="n" data-l="Nivel">${r.lvl}</td><td class="n" data-l="Duelos">${r.defeated}/4</td><td class="n" data-l="Monedas">${r.coins}</td><td class="n" data-l="Tiempo">${hm(r.tm)}</td>
       <td data-l="Última vez" class="when ${now - r.updated_at < 600000 ? 'hot' : ''}">${ago(r.updated_at)}<br><span class="sm">${esc(r.place)}</span></td>
       <td><button class="d" data-del="${esc(r.code)}">Borrar</button></td></tr>`; }).join('');
   const ciudadBox = `<div class="ciudad"><div><b>Ciudad de Concordia: ${cfg.ciudad ? 'ABIERTA' : 'cerrada'}</b><br><span class="sm">${cfg.ciudad ? 'Quien haya acabado la leyenda puede pasar: el árbol caído ya no corta el camino.' : 'Aunque acaben la leyenda, el árbol caído les corta el camino hasta que la abras.'} Los alumnos lo ven al recargar el juego o al volver a la pestaña.</span></div><button id="ci">${cfg.ciudad ? 'Cerrar de nuevo' : 'Abrir la ciudad'}</button></div>`;
   main.innerHTML = ciudadBox + `<div class="stats"><div class="stat"><b>${players.length}</b><span>alumnos</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
     <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="out">Salir</button></div>
-    ${list.length ? `<table><thead><tr><th>Alumno</th><th>Camino hasta el Trol</th><th class="n">Nivel</th><th class="n">Duelos</th><th class="n">Monedas</th><th>Última vez</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+    ${list.length ? `<table><thead><tr><th>Alumno</th><th>Camino hasta el Trol</th><th class="n">Nivel</th><th class="n">Duelos</th><th class="n">Monedas</th><th class="n">Tiempo</th><th>Última vez</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
       : `<div class="empty">${players.length ? 'Nadie coincide con la búsqueda.' : 'Todavía no ha jugado nadie con códigos. Cuando alguien empiece, aparecerá aquí.'}</div>`}
     <p class="sm">Solo se guardan el apodo, el código y el progreso. Pide a los alumnos que usen un apodo, no su nombre real.</p>`;
   $('#q').oninput = e => { q = e.target.value; const p = e.target.selectionStart; draw(); $('#q').focus(); $('#q').setSelectionRange(p, p); };

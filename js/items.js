@@ -111,6 +111,7 @@ function migrate(S) {
   if (S.pq == null) S.pq = 0; // misión del móvil: 0 sin dar · 1 cuentas hechas, falta decidir · 2 dijo que no · 3 hecha (S.pqF = monedas que faltan)
   if (S.sq == null) S.sq = 0; // misión de la leyenda del Trol: 0 sin dar · 1 leída la placa · 2 pista 1 (roca gris) · 3 pista 2 (zorro) · 4 pista 3 (Abuelo) · 5 pista 4 (piedras) · 6 cueva abierta
   if (S.cq == null) S.cq = 0; // Alcalde por un día: 0 sin dar · 1 avisado, ve a la comisaría · 2 inscrito · 3 el alcalde habla (concejalías reunidas)
+  if (S.tm == null) S.tm = 0; // segundos jugados (solo cuenta con la pestaña visible y en el mapa)
   if (S.sqCode == null) S.sqCode = ''; // código de 4 dígitos de esta partida, ej. '4827'
   delete S.rq; delete S.rqMet; delete S.rqA; S.owned = S.owned.filter(id => id != 'sello'); // restos de la primera versión de la misión 4
   if (!S.msgs) S.msgs = []; // mensajes del móvil {id, from, text[], read}

@@ -108,7 +108,7 @@ async function syncSave(force) {
   if (!SYNC.on || !S || profe || SYNC.busy) return;
   const now = Date.now(); if (!force && now - SYNC.t < 15000) return;
   const k = JSON.stringify(S); if (!force && k == SYNC.last && SYNC.code) return;
-  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, cq: S.cq || 0, defeated: S.defeated.filter(id => ['leo', 'clara', 'bruno', 'elvira'].includes(id)).length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
+  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, cq: S.cq || 0, defeated: S.defeated.filter(id => ['leo', 'clara', 'bruno', 'elvira'].includes(id)).length, coins: S.coins, tm: Math.floor(S.tm || 0), place: MAP ? MAP.def.name : '', goal: goal() };
   SYNC.busy = true; SYNC.t = now; let again = false;
   try {
     const r = await syncFetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: SYNC.code, nick: S.name, save: S, sum }) });
@@ -131,6 +131,15 @@ function announceCode() {
   }, 700);
 }
 addEventListener('visibilitychange', () => { if (document.hidden) syncSave(true); });
+/* tiempo jugado: suma 1 s por segundo con la pestaña visible, jugando (no en el título) y sin modo profe;
+   si pasan más de 3 s entre ticks (pestaña dormida) no se cuenta lo que falte */
+let tmLast = Date.now();
+setInterval(() => { const n = Date.now(), d = n - tmLast; tmLast = n; if (S && !profe && mode == 'play' && !document.hidden && d < 3000) S.tm = (S.tm || 0) + d / 1000; }, 1000);
+/* sin zoom: se bloquean el pellizco y Ctrl+rueda/+/-; el doble toque ya lo evita touch-action:none (algunos navegadores ignoran user-scalable=no) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(e => document.addEventListener(e, ev => ev.preventDefault()));
+document.addEventListener('touchmove', ev => { if (ev.touches.length > 1) ev.preventDefault(); }, { passive: false });
+document.addEventListener('wheel', ev => { if (ev.ctrlKey) ev.preventDefault(); }, { passive: false });
+addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && ['+', '-', '=', '0'].includes(ev.key)) ev.preventDefault(); });
 
 async function cloudList() {
   if (!CLOUD.db) return null;
