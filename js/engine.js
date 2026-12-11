@@ -580,7 +580,6 @@ function toggleMenu() {
       <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div>${SYNC.code ? `<div><span>Código de partida</span><b>${SYNC.code}</b></div>` : ''}<p class="goal">Objetivo: ${goal()}</p>`;
     $('mStats').querySelector('b').textContent = S.name;
     $('mNew').textContent = 'Nueva partida'; delete $('mNew').dataset.sure;
-    $('mGen').textContent = 'Me hablan como: ' + (S.g == 'a' ? 'chica' : 'chico');
     $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
     const unread = S.msgs.filter(m => !m.read).length;
     $('mPhone').hidden = !ITEMS.has(S, 'movil'); $('mPhone').innerHTML = 'Móvil' + (unread ? `<span class="pip">${unread}</span>` : '');
@@ -619,7 +618,6 @@ $('mSave').onclick = () => {
 $('mCoins').onclick = () => { S.coins += 500; save(); blip(990, .1); $('mCoins').textContent = `+500 monedas (tienes ${S.coins})`; };
 $('mLevel').onclick = () => { S.xp = ITEMS.xpFor(BATTLE.lvlOf(S.xp) + 1); S.pts++; S.hp = BATTLE.maxHp(S); save(); blip(990, .1); $('mLevel').textContent = `Subir de nivel (ahora: ${BATTLE.lvlOf(S.xp)})`; };
 $('mProfeOut').onclick = () => location.reload();
-$('mGen').onclick = () => { S.g = S.g == 'a' ? 'o' : 'a'; save(); $('mGen').textContent = 'Me hablan como: ' + (S.g == 'a' ? 'chica' : 'chico'); blip(660, .05); };
 $('mCoords').onclick = () => { debug = !debug; $('mCoords').textContent = 'Coordenadas: ' + (debug ? 'sí' : 'no'); };
 $('mHome').onclick = () => { toggleMenu(); warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }); };
 $('mNew').onclick = () => {
@@ -640,7 +638,17 @@ const saved = loadSave();
 $('tGo').textContent = saved ? `Pulsa A para continuar (${saved.name})` : 'Pulsa A para empezar';
 function titleGo() {
   unlockAudio(); blip(660, .08); $('title').hidden = true;
-  if (saved && WORLD.MAPS[saved.map]) { S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
+  if (saved && WORLD.MAPS[saved.map]) {
+    S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir);
+    // partidas de antes de elegir chico/chica: se pregunta una sola vez
+    if (S.g !== 'o' && S.g !== 'a') {
+      const set = g => { S.g = g; save(); };
+      setTimeout(() => choose('¿Eres chico o chica?', 'Así el juego te hablará bien.', [
+        { badge: '♂', name: 'Chico', desc: '', label: 'Chico', fn: () => set('o') },
+        { badge: '♀', name: 'Chica', desc: '', label: 'Chica', fn: () => set('a') }]), 400);
+    }
+    return;
+  }
   mode = 'story'; storyI = -1; $('story').hidden = false; storyNext();
 }
 let storyI = 0;
