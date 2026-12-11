@@ -12,7 +12,7 @@ const WORDS = ['LUNA', 'SOL', 'MAR', 'NUBE', 'PINO', 'ROSA', 'LORO', 'GATO', 'PA
   'LIBRO', 'PLUMA', 'TINTA', 'MAPA', 'ROBLE', 'TRIGO', 'MIEL', 'FRESA', 'PERA', 'UVA', 'LIMON', 'COCO', 'NIEVE', 'VIENTO',
   'RAYO', 'TRUENO', 'PERLA', 'BRUJULA', 'CASTILLO', 'DRAGON', 'HADA', 'DUENDE', 'ZORRO', 'BUHO', 'TUCAN', 'DELFIN'];
 const CODE_RE = /^[A-Z]{2,8}-\d{4}$/;
-const MAX_BODY = 20000;
+const MAX_BODY = 200000; // los mensajes del móvil se guardan enteros: la partida crece con las misiones
 let ready = false;
 
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' } });
@@ -38,7 +38,7 @@ function newCode() {
 /* resumen que se muestra al profe (calculado en el servidor a partir de lo que manda el juego) */
 function summary(body) {
   const s = body.sum || {};
-  return { nick: txt(body.nick, 14) || '¿?', lvl: num(s.lvl, 99), tut: num(s.tut, 1), mq: num(s.mq, 9), pq: num(s.pq, 9), xq: num(s.xq, 9), sq: num(s.sq, 9), cq: num(s.cq, 9),
+  return { nick: txt(body.nick, 14) || '¿?', lvl: num(s.lvl, 99), tut: num(s.tut, 1), mq: num(s.mq, 9), pq: num(s.pq, 9), xq: num(s.xq, 9), sq: num(s.sq, 9), cq: num(s.cq, 99),
     defeated: num(s.defeated, 99), coins: num(s.coins), place: txt(s.place, 40), goal: txt(s.goal, 200) };
 }
 

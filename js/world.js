@@ -154,12 +154,12 @@ M.bosque = map('bosque', 'Bosque del Saber', 24, 36, '.', { enc: { rate: .12 } }
   .trainer('elvira', 'Sabia Elvira', 8, 11, LOOK.vecina, 'left', 2, {
     level: 3, hp: 48, atk: 6,
     intro: ['Soy la última prueba antes de la guarida del Trol.', 'Muéstrame toda tu sabiduría.'],
-    win: ['Lo has conseguido. Eres digno de enfrentarte al Trol Trocapalabras.', 'Cuando la guarida se abra, estarás preparado.'],
+    win: ['Lo has conseguido. Tienes lo que hace falta para enfrentarte al Trol Trocapalabras.', 'Cuando la guarida se abra, tendrás tu oportunidad.'],
     after: ['La sabiduría no se gana en un día: se gana paso a paso.'] })
   .npc('explora', 'Exploradora Nuria', 18, 23, LOOK.explora, ['Llevo días estudiando a los Saberones.', 'Te ponen a prueba con preguntas de todas las asignaturas. ¡Cuidado!'])
   .npc('nino2', 'Hugo', 12, 16, LOOK.nino2, ['Me he perdido… ¿El pueblo estaba al sur?'], { wander: 1 })
   .npc('decano', 'Decano Augusto', 13, 30, LOOK.decano, ['Sigue el camino al norte y cruza el puente. Los grandes sabios te esperan.'], { dir: 'up' })
-  .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando estés preparado, volverás a por él.']);
+  .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando llegue el momento, volverás a por él.']);
 M.bosque.warp(10, 35, 'pueblo', 14, 1, 'down').warp(11, 35, 'pueblo', 15, 1, 'down');
 
 /* ---------- CIUDAD DE CONCORDIA (Sociales, unidad 3: la localidad) ---------- */
@@ -285,7 +285,7 @@ for (const x of [1, 2, 9, 10]) M.biblioteca.obj('shelf', x, 4);
 M.tienda = room('tienda', 'Tienda del Saber', 10, 8, 'q').rect('m', 4, 6, 1, 1)
   .obj('counter', 1, 4, { w: 3 }).obj('winIn', 3, 1)
   .obj('shelf', 6, 1, { kind: 'potions' }).obj('shelf', 7, 1, { kind: 'potions' }).obj('shelf', 8, 1, { kind: 'potions' }).obj('plant', 8, 3)
-  .npc('tendero', 'Don Ernesto', 2, 3, LOOK.tendero, ['¡Bienvenido a la Tienda del Saber, {nombre}!', 'Aquí tengo pócimas, conjuros, ataques y equipo para que seas aún más sabio. ¡Echa un vistazo!'])
+  .npc('tendero', 'Don Ernesto', 2, 3, LOOK.tendero, ['¡Hola, {nombre}! Te doy la bienvenida a la Tienda del Saber.', 'Aquí tengo pócimas, conjuros, ataques y equipo para que sepas aún más. ¡Echa un vistazo!'])
   .warp(4, 6, 'pueblo', 21, 15, 'down');
 
 /* ---------- HISTORIA ---------- */
@@ -313,7 +313,7 @@ const STORY = {
     'HABLAR: ponte delante de una persona o de un cartel y pulsa A.',
     'LA HIERBA ALTA: ahí se esconden los Saberones, criaturas que te ponen a prueba con preguntas de todas las asignaturas. Si caminas por ella, ¡pueden saltar sobre ti!',
     'LOS DUELOS: en cada turno te haré una pregunta. Si aciertas, lanzas un Golpe de Sabiduría. Si fallas, el rival te quita energía.',
-    'Lo mejor es practicar. ¡Te reto a un duelo de prueba! Tranquilo: en este no pierdes energía.'
+    'Lo mejor es practicar. ¡Te reto a un duelo de prueba! Y tranquilidad: en este no pierdes energía.'
   ],
   tutorial2: [
     '¡Muy bien! Así se gana un duelo.',
@@ -367,7 +367,7 @@ const STORY = {
     'Es mamá.',
     '«¿{nombre}? ¡Menos mal que te encuentro! Ha llegado un amigo de intercambio, Tom, para pasar unos días con nosotros.»',
     '«El problema es que solo habla inglés y yo no consigo entenderle. ¿Puedes volver a casa un momentito?»',
-    '«Seguro que a ti, que eres tan sabio, te entiende mejor que a mí. ¡Te espero!»'
+    '«Seguro que a ti, que sabes tanto, te entiende mejor que a mí. ¡Te espero!»'
   ],
   xqMama: ['¡Ya has llegado! Tom está en el salón. Habla con él, anda: yo solo le entiendo cuando dice «okay».'],
   xqTom: ['Un chico pelirrojo con una mochila enorme te sonríe y te saluda con la mano.', 'Habla otro idioma, pero con calma y con gestos se le entiende bastante.'],
@@ -469,7 +469,7 @@ const STORY = {
   pqGot: ['Al rato, mamá vuelve con una caja envuelta en papel de regalo.', '¡Has conseguido un MÓVIL!', 'Está en Menú → Móvil: ahí puedes leer los mensajes y llamar a mamá.'],
   pqNo: ['Vale, cariño. No pasa nada, son tus monedas.', 'Ya buscaré la manera. ¡Ve con cuidado!'],
   pqThink: [
-    'Sales de casa… pero algo no te deja tranquilo.',
+    'Sales de casa… pero hay algo que no se te va de la cabeza.',
     'Mamá te cuida cada vez que vuelves sin energía. Nunca te ha pedido nada a cambio.',
     'Ella ha ahorrado casi todo y solo le faltan {F} monedas. Y el móvil… ¡era para ti!',
     'Ser sabio no es solo saber muchas cosas. También es saber compartir y ayudar a quien te ayuda.',

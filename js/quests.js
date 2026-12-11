@@ -369,7 +369,7 @@ function codeLock(G) {
     ...d.map((v, i) => ({ badge: String(v), name: `Rueda ${i + 1}: ${v}`, desc: `Dígito ${i + 1} del código`, btn: { label: 'Girar', fn: () => { d[i] = (d[i] + 1) % 10; G.sfx(660, .04); return ''; } } })),
     { badge: 'OK', name: `Probar el código ${d.join(' ')}`, desc: 'Si es correcto, la roca se abre.', btn: { label: 'Probar', fn: () => {
       if (d.join('') != S.sqCode) { G.sfx(150, .15); return 'La roca no se mueve. Algún dígito no es el correcto: mira el Pergamino de la leyenda (Menú → Mochila).'; }
-      SHOP.close(() => { S.sq = LEY; G.save(); G.recompile(); // el árbol caído desaparece G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
+      SHOP.close(() => { S.sq = LEY; G.save(); G.recompile(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130); // recompila: el árbol caído desaparece si la ciudad ya está abierta
         G.say('', T().sqOpen, () => { G.banner('Misión cumplida: la vieja leyenda'); setTimeout(() => G.msg('leyenda2', 'Profe Luna', T().msgLeyenda2), 2500); }); });
       return '';
     } } }

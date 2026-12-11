@@ -94,8 +94,12 @@ function recado(target) {
 /* misión del móvil: restas con llevadas (rebaja, lo que falta y lo que te queda) */
 function movil(coins) {
   let F, M, P, D, P0;
-  do { F = R(20, 38); M = R(96, 139); P = M + F; } while (units(P) >= units(M));
-  do { D = R(21, 48); P0 = P + D; } while (units(P0) >= units(D));
+  // las dos restas con llevada; si el precio acaba en 0 no hay rebaja posible con llevada, así que se repite todo
+  let k = 0;
+  do {
+    do { F = R(20, 38); M = R(96, 139); P = M + F; } while (units(P) >= units(M));
+    D = R(21, 48); P0 = P + D;
+  } while (units(P0) >= units(D) && ++k < 500);
   const res = (q, a, b, r, exp) => ({ q, ok: String(r), opts: mathOpts(r, [noBorrow(a, b), r + 10, r - 10, r + 1]), exp,
     hint: units(a) < units(b) ? RESTA : 'Resta primero las unidades y después las decenas.' });
   const pz = [
