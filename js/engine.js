@@ -14,12 +14,18 @@ const tallTiles = [0, 1, 2].map(f => { const c = document.createElement('canvas'
 
 /* ---------- compilar mapas ---------- */
 const compiled = {};
+/* ¿se cumple la condición de un objeto del mapa? ('!' delante = al revés) */
+function needOk(need) {
+  if (need[0] == '!') return !needOk(need.slice(1));
+  if (need == 'ciudad') return WORLD.cityOpen(S);
+  return !!S && (need.startsWith('town:') ? S.town.includes(need.slice(5)) : need.startsWith('sq:') ? (S.sq | 0) >= +need.slice(3) : need.startsWith('cq:') ? (S.cq | 0) >= +need.slice(3) : ITEMS.has(S, need));
+}
 function compile(id) {
   if (compiled[id]) return compiled[id];
   const def = WORLD.MAPS[id], { w, h, g } = def;
   const solid = new Uint8Array(w * h);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (PX.SOLID_GROUND.includes(g[y][x])) solid[y * w + x] = 1;
-  const objs = def.objs.filter(o => !o.need || (S && (o.need.startsWith('town:') ? S.town.includes(o.need.slice(5)) : ITEMS.has(S, o.need)))).map(o => { const s = PX.OBJ[o.type]; return { ...o, w: o.w || s.w || 1, h: o.h || s.h || 1, pass: !!s.pass }; });
+  const objs = def.objs.filter(o => !o.need || needOk(o.need)).map(o => { const s = PX.OBJ[o.type]; return { ...o, w: o.w || s.w || 1, h: o.h || s.h || 1, pass: !!s.pass }; });
   for (const o of objs) if (!o.pass) for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) { const X = o.x + i, Y = o.y + j; if (X >= 0 && Y >= 0 && X < w && Y < h) solid[Y * w + X] = 1; }
   for (const wp of def.warps) solid[wp.y * w + wp.x] = 0;
   const frames = [0, 1, 2].map(f => {
@@ -31,7 +37,7 @@ function compile(id) {
     for (const o of objs.slice().sort((a, b) => (a.y + a.h) - (b.y + b.h))) PX.OBJ[o.type].draw(x, o.x * TS, o.y * TS, o);
     return c;
   });
-  const signs = {}; for (const o of objs) if (o.type == 'sign') signs[o.x + ',' + o.y] = o.lines;
+  const signs = {}; for (const o of objs) if (o.type == 'sign' && !o.act) signs[o.x + ',' + o.y] = o.lines;
   const counters = new Set(); for (const o of objs) if (o.type == 'counter') for (let i = 0; i < o.w; i++) counters.add((o.x + i) + ',' + o.y);
   const acts = {}; for (const o of objs) if (o.act) for (let j = 0; j < o.h; j++) for (let i = 0; i < o.w; i++) acts[(o.x + i) + ',' + (o.y + j)] = o.act;
   const warps = {}; for (const wp of def.warps) warps[wp.x + ',' + wp.y] = wp;
@@ -88,12 +94,21 @@ function cloudSave(force) {
 const SYNC = { on: false, code: '', t: 0, last: '', busy: false };
 try { SYNC.code = localStorage.getItem('aventura_code') || ''; } catch (e) {}
 const syncFetch = (path, opt) => fetch(path, { cache: 'no-store', ...opt });
+/* interruptor de la ciudad desde el panel del profe (si hay API): manda sobre js/config.js */
+async function loadConfig() {
+  if (profe) return;
+  try {
+    const r = await syncFetch('/api/config'); const j = r.ok && await r.json();
+    if (j && typeof j.ciudad == 'boolean' && j.ciudad != WORLD.FLAGS.ciudad) { WORLD.FLAGS.ciudad = j.ciudad; if (S && MAP) { recompile(); refresh(); } }
+  } catch (e) {}
+}
+loadConfig(); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadConfig(); });
 (async () => { try { const r = await syncFetch('/api/ping'); const j = r.ok && await r.json(); if (j && j.ok) { SYNC.on = true; $('tCodeBtn').hidden = false; } } catch (e) {} })();
 async function syncSave(force) {
   if (!SYNC.on || !S || profe || SYNC.busy) return;
   const now = Date.now(); if (!force && now - SYNC.t < 15000) return;
   const k = JSON.stringify(S); if (!force && k == SYNC.last && SYNC.code) return;
-  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, rq: S.rq || 0, defeated: S.defeated.length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
+  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, cq: S.cq || 0, defeated: S.defeated.filter(id => ['leo', 'clara', 'bruno', 'elvira'].includes(id)).length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
   SYNC.busy = true; SYNC.t = now; let again = false;
   try {
     const r = await syncFetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: SYNC.code, nick: S.name, save: S, sum }) });
@@ -261,15 +276,17 @@ function talk(n) {
   const T = WORLD.STORY;
   if (n.id == 'alcaldesa' && ITEMS.WORKS.some(w => !S.town.includes(w.id))) return say(n.name, T.alcaldesa, () => sheet('works'));
   if (n.id == 'lola') return say(n.name, T.lola, () => sheet('market'));
-  if (n.id == 'biblio' && S.tut && !S.owl) return say(n.name, T.rosaOwl, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', T.owlGot); });
   if (n.id == 'biblio' && S.town.includes('aula')) return say(n.name, T.rosaClass, () => sheet('classes'));
   if (!n.trainer && n.id != 'tom' && Math.random() < .4) return say(n.name, tip());
   say(n.name, n.lines);
 }
-/* teoría útil para lo que estás haciendo: cuentas con el recado, sílabas el resto del capítulo 1 */
+/* teoría útil para lo que estás haciendo: cuentas con el recado; el resto del capítulo 1, repaso de todas las asignaturas */
 let tipLast = {};
 function tip() {
-  const X = WORLD.TIPS, topic = S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : S.xq >= 2 && S.rq < 31 ? 'repaso' : 'silabas', L = X[topic];
+  const X = WORLD.TIPS; let topic = MAP && (MAP.def.id == 'ciudad' || MAP.def.id == 'ayto') ? 'ciudad' : S.mq == 2 || (S.pq < 3 && ['leo', 'clara', 'bruno', 'elvira'].every(beaten)) ? 'cuentas' : 'repaso';
+  /* en la ciudad la teoría se reparte entre las 5 asignaturas de la unidad */
+  if (topic == 'ciudad') topic += ['', 'Lengua', 'Mates', 'Ingles', 'Nat'][Math.random() * 5 | 0];
+  const L = X[topic];
   let i; do i = Math.random() * L.length | 0; while (L.length > 1 && i == tipLast[topic]);
   tipLast[topic] = i;
   return [X.intro[Math.random() * X.intro.length | 0], ...L[i]];
@@ -277,6 +294,7 @@ function tip() {
 
 /* objetos que se usan con A: la fuente y el puesto de Lola */
 function useObj(a) {
+  if (QUESTS.act(a, API)) return;
   if (a == 'fuente') return say('', WORLD.STORY.fuente, () => { S.hp = BATTLE.maxHp(S); save(); blip(990, .2); });
   if (a == 'lola') { const n = MAP.act.find(n => n.id == 'lola'); return n ? talk(n) : null; }
 }
@@ -286,6 +304,11 @@ function choose(title, hello, opts) {
   busy = true; held.length = 0; touchDir = null; showPad(null);
   SHOP.open({ title, hello, onClose: next => { busy = false; save(); next && next(); },
     rows: () => opts.map(o => ({ badge: o.badge, name: o.name, desc: o.desc, tag: o.tag, btn: { label: o.label, off: o.off, why: o.why, fn: () => { SHOP.close(o.fn); } } })) });
+}
+/* panel libre para misiones (puzzles): igual que choose, pero con filas que cambian */
+function panel(title, hello, rows) {
+  busy = true; held.length = 0; touchDir = null; showPad(null);
+  SHOP.open({ title, hello, onClose: next => { busy = false; save(); next && next(); }, rows });
 }
 /* mensajes al móvil (sirven para dar misiones estés donde estés) */
 function phoneMsg(id, from, text) {
@@ -297,7 +320,7 @@ function phoneMsg(id, from, text) {
 /* ---------- tutorial con la Profe Luna ---------- */
 function tutorial(n) {
   const T = WORLD.STORY;
-  say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 23, atk: 0, practice: true }, 'silabas', () =>
+  say(n.name, T.tutorial1, () => fight({ name: n.name, look: n.look, level: 1, hp: 23, atk: 0, practice: true }, 'repaso', () =>
     say(n.name, T.tutorial2, () => { S.tut = 1; S.coins += 10; save(); blip(990, .2); QUESTS.talk(n, API); }))); // y da la misión del Mapamundi
 }
 function goal() {
@@ -305,7 +328,7 @@ function goal() {
   if (!S.mq) return 'Vuelve al colegio: la Profe Luna tiene una misión para ti.';
   if (!beaten('leo')) return 'Sal del pueblo por el norte y supera al aprendiz Leo.';
   const q = QUESTS.goal(S); if (q) return q;
-  const order = [['clara', 'Cruza el puente del Bosque de las Sílabas.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
+  const order = [['clara', 'Cruza el puente del Bosque del Saber.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
   for (const [id, t] of order) if (!beaten(id)) return t;
   return QUESTS.goalEnd(S) || 'La guarida del Trol se abrirá muy pronto…';
 }
@@ -345,8 +368,9 @@ function fight(foe, topic, done) {
 }
 const MCOL = ['#8ac85a', '#e8a040', '#6aa8e8', '#d87ad0', '#e86a6a'];
 function encounter() {
-  const lv = 1 + (Math.random() < .35 ? 1 : 0);
-  fight({ name: 'Silabón', level: lv, hp: 19 + lv * 4, atk: 2 + lv, wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'silabas', won => { if (!won) lost(); });
+  if (QUESTS.wildSpecial(S, MAP.def.id)) return QUESTS.animal(API); // pista 2 de la leyenda: sale el Zorro Pergamino
+  const lv = Math.max(1, BATTLE.lvlOf(S.xp) + [-1, 0, 0, 1][Math.random() * 4 | 0]); // los Saberones crecen contigo
+  fight({ name: 'Saberón', level: lv, ...ITEMS.foe(lv, true), wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'repaso', won => { if (!won) lost(); });
 }
 function lost() {
   say('', WORLD.STORY.lose, () => warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }, () => { S.hp = BATTLE.maxHp(S); save(); say('Mamá', WORLD.STORY.home); }));
@@ -385,11 +409,14 @@ function closeMap() {
 const mapOn = () => $('wmap').classList.contains('on');
 function drawMap(blink) {
   // la región: el bosque encima del pueblo, unidos por el camino del norte
+  const open = WORLD.cityOpen(S); // con el camino del este abierto, el mapa incluye la Ciudad de Concordia
   const k = 6, pu = compile('pueblo'), bo = compile('bosque'), place = { bosque: [6, 5], pueblo: [2, 41] };
-  const cv = $('wmCv'), c = cv.getContext('2d'); cv.width = 34 * k; cv.height = 73 * k;
+  if (open) place.ciudad = [32, 38];
+  $('wmCity').hidden = !open;
+  const cv = $('wmCv'), c = cv.getContext('2d'); cv.width = (open ? 80 : 34) * k; cv.height = (open ? 75 : 73) * k;
   c.fillStyle = '#e9d6a4'; c.fillRect(0, 0, cv.width, cv.height);
   c.imageSmoothingEnabled = true;
-  for (const [m, id] of [[bo, 'bosque'], [pu, 'pueblo']]) {
+  for (const [m, id] of [[bo, 'bosque'], [pu, 'pueblo'], ...(open ? [[compile('ciudad'), 'ciudad']] : [])]) {
     const [tx, ty] = place[id];
     c.drawImage(m.frames[0], tx * k, ty * k, m.w * k, m.h * k);
   }
@@ -485,7 +512,7 @@ function arrive() {
   if (QUESTS.step(MAP.def.id, P, API)) return;
   encCool--;
   const enc = MAP.def.enc;
-  if (enc && MAP.g[P.y][P.x] == '"' && encCool <= 0 && Math.random() < enc.rate) { encCool = 5; encounter(); }
+  if (enc && MAP.g[P.y][P.x] == '"' && encCool <= 0 && Math.random() < (QUESTS.wildSpecial(S, MAP.def.id) ? .3 : enc.rate)) { encCool = 5; encounter(); }
 }
 
 /* ---------- dibujo ---------- */
@@ -546,7 +573,7 @@ function toggleMenu() {
   if (on && (busy || P.moving)) return;
   m.classList.toggle('on', on); busy = on;
   if (on) {
-    const lv = BATTLE.lvlOf(S.xp), next = lv * 50;
+    const lv = BATTLE.lvlOf(S.xp), next = ITEMS.xpFor(lv + 1);
     $('mStats').innerHTML = `<div><span>Nombre</span><b></b></div><div><span>Nivel</span><b>${lv}</b></div>
       <div><span>Energía</span><b>${S.hp}/${BATTLE.maxHp(S)}</b></div><div><span>Experiencia</span><b>${S.xp} (próximo nivel: ${next})</b></div>
       <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div>${SYNC.code ? `<div><span>Código de partida</span><b>${SYNC.code}</b></div>` : ''}<p class="goal">Objetivo: ${goal()}</p>`;
@@ -588,7 +615,7 @@ $('mSave').onclick = () => {
   setTimeout(() => { b.textContent = 'Guardar partida'; b.classList.remove('done'); }, 1800);
 };
 $('mCoins').onclick = () => { S.coins += 500; save(); blip(990, .1); $('mCoins').textContent = `+500 monedas (tienes ${S.coins})`; };
-$('mLevel').onclick = () => { S.xp = BATTLE.lvlOf(S.xp) * 50; S.pts++; S.hp = BATTLE.maxHp(S); save(); blip(990, .1); $('mLevel').textContent = `Subir de nivel (ahora: ${BATTLE.lvlOf(S.xp)})`; };
+$('mLevel').onclick = () => { S.xp = ITEMS.xpFor(BATTLE.lvlOf(S.xp) + 1); S.pts++; S.hp = BATTLE.maxHp(S); save(); blip(990, .1); $('mLevel').textContent = `Subir de nivel (ahora: ${BATTLE.lvlOf(S.xp)})`; };
 $('mProfeOut').onclick = () => location.reload();
 $('mCoords').onclick = () => { debug = !debug; $('mCoords').textContent = 'Coordenadas: ' + (debug ? 'sí' : 'no'); };
 $('mHome').onclick = () => { toggleMenu(); warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }); };
@@ -687,8 +714,19 @@ const CHECKPOINTS = [
   { name: 'Capítulo 1 casi acabado', desc: 'Todos los aprendices vencidos, nivel 3, 150 monedas.', map: 'bosque', x: 10, y: 10, dir: 'up', s: { tut: 1, mq: 5, coins: 150, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Misión del móvil', desc: 'En casa, con todos los aprendices vencidos y 80 monedas: habla con mamá.', map: 'casa', x: 6, y: 5, dir: 'down', s: { tut: 1, mq: 5, coins: 80, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Misión del amigo (Tom)', desc: 'En el bosque, más abajo de la guarida del Trol, con el móvil: sube unos pasos y mamá te llamará.', map: 'bosque', x: 7, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
-  { name: 'Misión del Sello (repaso)', desc: 'En el bosque, junto al Guardián Silvio, con las misiones 1 a 3 hechas: habla con él.', map: 'bosque', x: 9, y: 4, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
-  { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 210, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], all: true } }
+  { name: 'Ciudad · comisaría (Alcalde por un día)', desc: 'En la Ciudad de Concordia, ya avisado de las elecciones: ve a la comisaría y supera a los 3 agentes.', map: 'ciudad', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 1, coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · al ayuntamiento', desc: 'Inscrito en la comisaría: delante del ayuntamiento, a hablar con el alcalde.', map: 'ciudad', x: 22, y: 9, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 2, coins: 80, xp: 270, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · concejalías (en orden)', desc: 'Dentro del ayuntamiento, con el alcalde ya hablado: la 1.ª concejalía (Servicios Sociales) está abierta; al acabar se abre la siguiente.', map: 'ayto', x: 8, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 3, coins: 80, xp: 300, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · proceso electoral', desc: 'Con las 6 concejalías revisadas: habla con el alcalde para empezar la campaña, la votación y las pistas del gruñón.', map: 'ayto', x: 8, y: 6, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 9, coins: 120, xp: 420, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · recuento (2.ª parte electoral)', desc: 'Con campaña, votación y testigo hechos: habla con el alcalde para el recuento; luego pistas 2 y 3, el gruñón, Andra y Plumo.', map: 'ayto', x: 8, y: 6, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 13, coins: 150, xp: 520, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Leyenda · entrada de la cueva', desc: 'Junto a las rocas de la guarida, con las misiones 1 a 3 hechas: lee la placa.', map: 'bosque', x: 10, y: 2, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
+  { name: 'Leyenda · pista 2 (zorro)', desc: 'En el bosque, junto a la hierba alta: sale seguro el Zorro Pergamino. Código 4827.', map: 'bosque', x: 9, y: 27, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 2, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Leyenda · pista 3 (Abuelo)', desc: 'En el pueblo, delante del Abuelo Tomás (duelo de repaso). Código 4827.', map: 'pueblo', x: 10, y: 8, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 3, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Leyenda · puzzle del claro', desc: 'En el claro junto a la cueva, con las piedras brillando. Código 4827.', map: 'bosque', x: 17, y: 4, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 4, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Leyenda · el código', desc: 'Delante de la roca gris del pueblo, con los 4 dígitos (4 · 8 · 2 · 7).', map: 'pueblo', x: 25, y: 13, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 5, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · camino cortado (árbol)', desc: 'En el pueblo, delante del árbol caído y del Guarda Olmo: no se puede pasar todavía.', map: 'pueblo', x: 25, y: 15, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 5, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad de Concordia', desc: 'Con la leyenda resuelta: el árbol ya no está y puedes entrar en la ciudad.', map: 'ciudad', x: 2, y: 18, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 225, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], xq: 2, sq: 6, sqCode: '4827', pq: 3, all: true } }
 ];
 function profePanel() {
   SHOP.open({ title: 'Modo profe', hello: 'Elige desde dónde quieres probar. Se guarda en una partida aparte: la tuya no se toca.',
@@ -709,7 +747,7 @@ async function testersPanel() {
       tag: t.at ? ago(t.at) : '' })) });
 }
 function profeStart(c) {
-  KEY = 'aventura_save_profe'; profe = true;
+  KEY = 'aventura_save_profe'; profe = true; WORLD.FLAGS.ciudad = true; // en modo profe la ciudad siempre está abierta
   const { all, ...s } = c.s;
   S = ITEMS.migrate({ v: 1, name: 'Profe', look: 0, hp: 20, xp: 0, coins: 0, defeated: [], ...JSON.parse(JSON.stringify(s)) });
   if (all) for (const it of ITEMS.LIST) if (it.perm && it.cat != 'clave' && !ITEMS.has(S, it.id)) S.owned.push(it.id);
@@ -724,7 +762,11 @@ let last = performance.now();
 function loop(now) { const dt = Math.min(.05, (now - last) / 1000); last = now; update(dt); draw(); requestAnimationFrame(loop); }
 requestAnimationFrame(loop);
 /* lo que usan las misiones */
-const API = { get S() { return S; }, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, msg: phoneMsg,
+/* Plumo: lo regala el alcalde al final de la Misión 5 (todavía no se consigue en ningún otro sitio) */
+function giveOwl(name, lines, after) {
+  say(name, lines, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', WORLD.STORY.owlGot, after); });
+}
+const API = { get S() { return S; }, giveOwl, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, panel, lost, recompile, msg: phoneMsg,
   face: d => { P.dir = d; }, phone: () => sheet('phone') };
-window.GAME = { fmt, call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
+window.GAME = { fmt, tip, giveOwl, call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();

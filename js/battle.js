@@ -6,7 +6,7 @@ const BATTLE = (() => {
 const $ = id => document.getElementById(id);
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 let st = null;
-const lvlOf = xp => 1 + Math.floor(xp / 50);
+const lvlOf = ITEMS.lvlOf;
 const maxHp = S => 18 + 2 * lvlOf(S.xp);
 
 function sprite(cvs, src, fx, size) {
@@ -147,8 +147,8 @@ function useSel() {
 }
 function win() {
   const S = st.S, f = st.foe, before = lvlOf(S.xp);
-  const xp = f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 4 : 10 + f.level * 8;
-  const coins = f.practice || f.puzzle ? 0 : f.wild ? 2 + f.level * 2 : 8 + f.level * 6;
+  const xp = f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 3 : 10 + f.level * 8;
+  const coins = f.practice || f.puzzle ? 0 : f.wild ? 2 + f.level : 8 + 5 * Math.min(f.level, 5);
   S.xp += xp; S.coins += coins;
   const owlHeal = !f.practice && !f.puzzle && ITEMS.owlLevel(S) >= 3 ? Math.min(4, maxHp(S) - S.hp) : 0; S.hp += owlHeal;
   $('bFoe').classList.add('gone'); GAME.sfx(660, .1);
@@ -185,7 +185,7 @@ function start(o) {
   $('bOpts').hidden = true; $('bBag').hidden = true; $('bMsg').textContent = ''; $('bMsg').classList.remove('more');
   if (o.foe.intro) { const L = o.foe.intro, nx = i => i < L.length ? msg(L[i], () => nx(i + 1)) : ask(); setTimeout(() => nx(0), 700); return; }
   setTimeout(() => msg(o.foe.wild ? `¡Un ${o.foe.name} salvaje salta de la hierba!` : o.foe.practice ? `¡Duelo de práctica con ${o.foe.name}!` : `¡${o.foe.name} te reta a un duelo de sabiduría!`,
-    () => msg(o.foe.practice ? 'Elige la respuesta tocándola (o con los números 1-4). ¡Adelante!' : o.foe.wild ? 'Los Silabones rompen las palabras. ¡Demuestra que sabes separarlas bien!' : '¡Responde bien para lanzar Golpes de Sabiduría!', ask)), 700);
+    () => msg(o.foe.practice ? 'Elige la respuesta tocándola (o con los números 1-4). ¡Adelante!' : o.foe.wild ? 'Los Saberones te ponen a prueba con todo lo aprendido. ¡Demuestra lo que sabes!' : '¡Responde bien para lanzar Golpes de Sabiduría!', ask)), 700);
 }
 function a() {
   if (!st) return;

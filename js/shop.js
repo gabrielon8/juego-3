@@ -186,7 +186,7 @@ function bag(onClose) {
         if (it.cat == 'ropa' || it.cat == 'hogar' || it.cat == 'buho') continue; // se ven en Armario, tu cuarto y Plumo
         if (it.cat == 'clave') {
           r.tag = it.id == 'recado' && S.mq >= 3 ? `Casa n.º ${QUESTS.ANDRA_HOUSE}` : 'Objeto clave';
-          r.btn = { label: it.id == 'recado' ? 'Leer' : 'Ver', fn: () => { close(() => GAME.useKey(it.id)); } };
+          r.btn = { label: it.id == 'recado' || it.id == 'leyenda' ? 'Leer' : 'Ver', fn: () => { close(() => GAME.useKey(it.id)); } };
         }
         else if (it.cat == 'equipo') r.tag = `Nivel ${ITEMS.eqLevel(S, it.id)}`;
         else if (it.cat == 'ataques') r.tag = 'En duelos';

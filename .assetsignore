@@ -1,0 +1,14 @@
+# Lo que NO se publica en la web (solo el juego)
+CLAUDE.md
+README.md
+functions
+src
+wrangler.jsonc
+.assetsignore
+.gitignore
+.gitattributes
+.github
+node_modules
+.wrangler
+*.zip
+shots

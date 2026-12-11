@@ -50,7 +50,7 @@ const LIST = [
     desc: 'Plumo aprende leyéndolo contigo. Le da 35 puntos de crecimiento.' },
   /* ropa (Mercadillo): cambia el aspecto, se pone en el Armario */
   { id: 'gorraAzul', cat: 'ropa', slot: 'cap', val: '#3f7ad8', name: 'Gorra azul', price: 40, perm: true, icon: ['cap', '#3f7ad8'], desc: 'Para los días de sol.' },
-  { id: 'gorraVerde', cat: 'ropa', slot: 'cap', val: '#2fa860', name: 'Gorra verde', price: 40, perm: true, icon: ['cap', '#2fa860'], desc: 'Del color del Bosque de las Sílabas.' },
+  { id: 'gorraVerde', cat: 'ropa', slot: 'cap', val: '#2fa860', name: 'Gorra verde', price: 40, perm: true, icon: ['cap', '#2fa860'], desc: 'Del color del Bosque del Saber.' },
   { id: 'birrete', cat: 'ropa', slot: 'cap', val: '#2a2230', name: 'Birrete de graduado', price: 150, perm: true, icon: ['cap', '#2a2230'], desc: 'El gorro de los sabios de la Universidad.' },
   { id: 'camMorada', cat: 'ropa', slot: 'shirt', val: '#8a5ad0', name: 'Camiseta morada', price: 50, perm: true, icon: ['shirt', '#8a5ad0'], desc: 'Morada como las tapas del diccionario.' },
   { id: 'camRoja', cat: 'ropa', slot: 'shirt', val: '#e03c3c', name: 'Camiseta roja', price: 50, perm: true, icon: ['shirt', '#e03c3c'], desc: 'Para que te vean de lejos.' },
@@ -68,7 +68,7 @@ const LIST = [
   { id: 'recado', cat: 'clave', name: 'Recado del Decano', key: true, perm: true, icon: ['scroll', '#c8502a'],
     desc: 'Un recado para Andra, escrito en clave de cuentas.' },
   { id: 'movil', cat: 'clave', name: 'Móvil', key: true, perm: true, icon: ['phone', '#3a8ad8'], desc: 'El regalo de mamá. Mensajes y llamadas: Menú → Móvil.' },
-  { id: 'sello', cat: 'clave', name: 'Sello de Saberia', key: true, perm: true, icon: ['star', '#f0c040'], desc: 'Lo da el Guardián Silvio al superar las 5 pruebas del repaso.' },
+  { id: 'leyenda', cat: 'clave', name: 'Pergamino de la leyenda', key: true, perm: true, icon: ['scroll', '#8a6a30'], desc: 'Apunta las pistas de la vieja leyenda y los dígitos del código para abrir la cueva del Trol.' },
   { id: 'mapamundi', cat: 'clave', name: 'Mapamundi', key: true, perm: true, icon: ['map', '#4aa860'],
     desc: 'El mapa del Reino de Saberia. Te muestra dónde estás.' }
 ];
@@ -109,16 +109,24 @@ function migrate(S) {
   if (S.owl === undefined) S.owl = null; // { xp } cuando Rosa te da a Plumo
   if (S.xq == null) S.xq = 0; // misión del amigo de intercambio: 0 sin dar · 1 llamada recibida (Tom espera en casa) · 2 hecha
   if (S.pq == null) S.pq = 0; // misión del móvil: 0 sin dar · 1 cuentas hechas, falta decidir · 2 dijo que no · 3 hecha (S.pqF = monedas que faltan)
-  if (S.rq == null) S.rq = 0; // misión del Sello (repaso del 3.er trimestre): pruebas hechas, un bit por prueba (31 = las 5)
-  if (S.rqA === undefined) S.rqA = null; // {prueba: 'musica'|'plastica'|'ef'}: en qué 2 pruebas va la pregunta sorpresa de arte
+  if (S.sq == null) S.sq = 0; // misión de la leyenda del Trol: 0 sin dar · 1 leída la placa · 2 pista 1 (roca gris) · 3 pista 2 (zorro) · 4 pista 3 (Abuelo) · 5 pista 4 (piedras) · 6 cueva abierta
+  if (S.cq == null) S.cq = 0; // Alcalde por un día: 0 sin dar · 1 avisado, ve a la comisaría · 2 inscrito · 3 el alcalde habla (concejalías reunidas)
+  if (S.sqCode == null) S.sqCode = ''; // código de 4 dígitos de esta partida, ej. '4827'
+  delete S.rq; delete S.rqMet; delete S.rqA; S.owned = S.owned.filter(id => id != 'sello'); // restos de la primera versión de la misión 4
   if (!S.msgs) S.msgs = []; // mensajes del móvil {id, from, text[], read}
   if (S.mq == null) S.mq = 0; // misión del Mapamundi: 0 sin dar · 1 buscar al Decano · 2 recado · 3 descifrado · 4 entregado · 5 hecho
   if (S.pts == null) {
-    const lv = 1 + Math.floor((S.xp || 0) / 50);
+    const lv = lvlOf(S.xp || 0);
     S.pts = lv - 1; // puntos de los niveles que ya se habían subido
   }
   return S;
 }
+/* niveles: los primeros cuestan 50 de experiencia; a partir del nivel 4 cada uno cuesta más (75, 100, 125…) para que los rivales siempre estén a la altura */
+const lvlStep = L => Math.max(50, 25 * (L - 1));
+const xpFor = L => { let c = 0; for (let i = 1; i < L; i++) c += lvlStep(i); return c; };
+const lvlOf = xp => { let L = 1, c = 0; while (xp >= c + lvlStep(L)) { c += lvlStep(L); L++; } return L; };
+/* fuerza de un rival según su nivel (el nivel que se espera que tenga el jugador): entrenadores y Saberones salvajes */
+const foe = (lv, wild) => wild ? { hp: 15 + 9 * lv, atk: 2 + lv } : { hp: 18 + 10 * lv, atk: 3 + lv };
 const count = (S, id) => S.bag[id] || 0;
 const has = (S, id) => S.owned.includes(id);
 function equipBonus(S) {
@@ -157,5 +165,5 @@ function look(base, S) {
   for (const slot in S.wear) { const it = BY[S.wear[slot]]; if (it) l[slot] = it.val; }
   return l;
 }
-return { ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
+return { ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, lvlStep, xpFor, lvlOf, foe, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
 })();

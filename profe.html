@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Panel del profe · Aventura en el Cole</title>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: panel de trabajo claro y tranquilo, con el mismo morado y las mismas fichas del juego.
+   IDEA: una lista de clase: una fila por alumno, con su barra de camino hasta el Trol.
+   PICTURE: la propia tabla de progreso, con la barra de cinco etapas de cada alumno.
+   COLOUR and TYPE: morado noche #2b2440, papel #fdfdf8, acento rojo #e5503e y verde #2f9e4b; Andika.
+   LAYOUT: cabecera, resumen, buscador y tabla; en móvil cada alumno es una tarjeta. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f0f8,#1c1830);--card:light-dark(#fff,#2b2440);--ink:light-dark(#2a2230,#f4f0ff);--mut:light-dark(#6a6280,#b4acd0);--line:light-dark(#e2deef,#42395f);--acc:#e5503e;--ok:#2f9e4b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Andika,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+header{background:#2b2440;color:#fff6d8;padding:18px max(5vw,16px)}
+header h1{margin:0;font-size:clamp(22px,4vw,32px);line-height:1.1}
+header p{margin:4px 0 0;color:#cfc6ee}
+main{padding:20px max(5vw,16px) 48px;max-width:1240px;margin:0 auto}
+.login{max-width:420px;margin:48px auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:10px}
+input,button{font:inherit;min-height:44px;border-radius:10px}
+input{border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 12px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid #5a8ad8;outline-offset:2px}
+button{border:0;cursor:pointer;padding:8px 16px;background:#e8e4f4;color:#2a2230;font-weight:700}
+button.p{background:var(--acc);color:#fff}
+button.d{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.err{color:var(--acc);min-height:1.4em;margin:0}
+.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.top input{flex:1 1 220px;max-width:420px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:clamp(24px,4vw,32px);line-height:1.1}
+.stat span{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+th,td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--mut);font-weight:700;background:light-dark(#f7f5fc,#332b4f)}
+td.n,th.n{text-align:right;white-space:nowrap}
+.code{font-weight:700;white-space:nowrap;letter-spacing:.3px}
+.ciudad{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px}.ciudad button{font:inherit;font-weight:700;padding:10px 16px;border-radius:10px;border:0;background:var(--ok);color:#fff;cursor:pointer}
+.bar{display:flex;gap:3px;margin:4px 0}.bar i{flex:1;height:8px;border-radius:4px;background:var(--line)}.bar i.on{background:var(--ok)}
+.sm{color:var(--mut);font-size:14px}
+.when{white-space:nowrap}.hot{color:var(--ok);font-weight:700}
+.empty{padding:32px;text-align:center;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:12px}
+@media(max-width:700px){thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{padding:10px 12px;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0;text-align:left!important}td.n{white-space:normal}td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}td.nm::before{display:none}}
+@media(prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover{filter:brightness(.95)}}
+</style>
+</head>
+<body>
+<header><h1>Panel del profe</h1><p>Aventura en el Cole · progreso de cada alumno</p></header>
+<main id="main"></main>
+<script>
+{
+const $ = s => document.querySelector(s), main = $('#main');
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let key = ''; try { key = sessionStorage.getItem('profeKey') || ''; } catch (e) {}
+let players = [], now = Date.now(), q = '', cfg = { ciudad: false };
+const STEPS = ['Tutorial', 'Misión 1 · Mapamundi', 'Aprendices del bosque', 'Misión 2 · Móvil', 'Misión 3 · Tom', 'Misión 4 · La leyenda', 'Misión 5 · Alcalde por un día'];
+const done = r => [r.tut >= 1, r.mq >= 5, r.defeated >= 4, r.pq >= 3, r.xq >= 2, r.sq >= 6, r.cq >= 20]; /* cq 3-8 = concejalía abierta, 9 = las 6 revisadas, 10-19 = proceso electoral, 20 = final */
+const stage = r => { const d = done(r), i = d.indexOf(false); return i < 0 ? 'Listo para el Trol' : i == 5 ? `${STEPS[i]} (${Math.max(0, (r.sq || 0) - 1)}/5 pistas)` : i == 6 ? `${STEPS[i]} (paso ${r.cq || 0})` : STEPS[i]; };
+const ago = t => { const m = Math.max(0, Math.round((now - t) / 60000)); return m < 1 ? 'ahora mismo' : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m / 60)} h` : `hace ${Math.round(m / 1440)} días`; };
+
+function login(msg) {
+  main.innerHTML = `<form class="login"><label for="k"><b>Clave del profe</b></label>
+    <input id="k" type="password" autocomplete="current-password" autofocus><p class="err" id="e">${esc(msg || '')}</p><button class="p" id="go">Entrar</button></form>`;
+  main.querySelector('form').onsubmit = e => { e.preventDefault(); key = $('#k').value; load(); };
+}
+async function api(method, path) {
+  const r = await fetch(path, { method, headers: { 'x-teacher-key': key }, cache: 'no-store' });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Error'), { status: r.status }); return j;
+}
+async function load() {
+  try { const j = await api('GET', '/api/teacher'); players = j.players; now = j.now; try { cfg = await api('GET', '/api/config'); } catch (e) {} try { sessionStorage.setItem('profeKey', key); } catch (e) {} draw(); }
+  catch (e) { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (x) {} login(e.status == 404 ? 'Aún no está activada la base de datos de Cloudflare (mira el README).' : e.message); }
+}
+function draw() {
+  const list = players.filter(r => !q || (r.nick + ' ' + r.code).toLowerCase().includes(q.toLowerCase()));
+  const today = players.filter(r => now - r.updated_at < 86400000).length, ready = players.filter(r => done(r).every(Boolean)).length;
+  const rows = list.map(r => { const d = done(r);
+    return `<tr><td class="nm"><b>${esc(r.nick)}</b><br><span class="code">${esc(r.code)}</span></td>
+      <td data-l="Camino"><div class="bar" title="${esc(stage(r))}">${d.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</div><b>${esc(stage(r))}</b><br><span class="sm">${esc(r.goal)}</span></td>
+      <td class="n" data-l="Nivel">${r.lvl}</td><td class="n" data-l="Duelos">${r.defeated}/4</td><td class="n" data-l="Monedas">${r.coins}</td>
+      <td data-l="Última vez" class="when ${now - r.updated_at < 600000 ? 'hot' : ''}">${ago(r.updated_at)}<br><span class="sm">${esc(r.place)}</span></td>
+      <td><button class="d" data-del="${esc(r.code)}">Borrar</button></td></tr>`; }).join('');
+  const ciudadBox = `<div class="ciudad"><div><b>Ciudad de Concordia: ${cfg.ciudad ? 'ABIERTA' : 'cerrada'}</b><br><span class="sm">${cfg.ciudad ? 'Quien haya acabado la leyenda puede pasar: el árbol caído ya no corta el camino.' : 'Aunque acaben la leyenda, el árbol caído les corta el camino hasta que la abras.'} Los alumnos lo ven al recargar el juego o al volver a la pestaña.</span></div><button id="ci">${cfg.ciudad ? 'Cerrar de nuevo' : 'Abrir la ciudad'}</button></div>`;
+  main.innerHTML = ciudadBox + `<div class="stats"><div class="stat"><b>${players.length}</b><span>alumnos</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
+    <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="out">Salir</button></div>
+    ${list.length ? `<table><thead><tr><th>Alumno</th><th>Camino hasta el Trol</th><th class="n">Nivel</th><th class="n">Duelos</th><th class="n">Monedas</th><th>Última vez</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
+      : `<div class="empty">${players.length ? 'Nadie coincide con la búsqueda.' : 'Todavía no ha jugado nadie con códigos. Cuando alguien empiece, aparecerá aquí.'}</div>`}
+    <p class="sm">Solo se guardan el apodo, el código y el progreso. Pide a los alumnos que usen un apodo, no su nombre real.</p>`;
+  $('#q').oninput = e => { q = e.target.value; const p = e.target.selectionStart; draw(); $('#q').focus(); $('#q').setSelectionRange(p, p); };
+  $('#ci').onclick = async () => { const on = !cfg.ciudad; if (!confirm(on ? '¿Abrir la Ciudad de Concordia a todos los alumnos que hayan acabado la leyenda?' : '¿Volver a cerrar la ciudad? Los alumnos que estén dentro no pierden nada: solo se corta el camino de entrada.')) return;
+    try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ ciudad: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
+  $('#re').onclick = load; $('#out').onclick = () => { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (e) {} login(); };
+  main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
+    const r = players.find(p => p.code == b.dataset.del);
+    if (!confirm(`¿Borrar a ${r.nick} (${r.code})? Perderá su partida y no se puede deshacer.`)) return;
+    try { await api('DELETE', '/api/teacher?code=' + encodeURIComponent(r.code)); load(); } catch (e) { alert(e.message); }
+  });
+}
+key ? load() : login();
+setInterval(() => { if (key && !document.hidden && document.activeElement.id != 'q') load(); }, 60000);
+}
+</script>
+</body>
+</html>
