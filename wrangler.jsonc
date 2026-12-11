@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "ancient-silence-aa72",
+  "name": "calm-wind-ff4a",
   "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
