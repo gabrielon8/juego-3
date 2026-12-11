@@ -106,7 +106,7 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
     level: 1, hp: 28, atk: 4,
     intro: ['¡Alto ahí! Nadie sale del pueblo sin demostrar lo que sabe.', '¡Te reto a un duelo de sabiduría con todo lo que hemos aprendido este trimestre!'],
     win: ['¡Vaya! Sabes más de lo que parece.', 'Puedes pasar. El Bosque del Saber está al norte.'],
-    after: ['Dicen que en la hierba alta se esconden los Saberones…', '¡Practica con ellos para hacerte más sabio!'] })
+    after: ['Dicen que en la hierba alta se esconden los Saberones…', '¡Practica con ellos para hacerte más sabi{o}!'] })
   .npc('vecina', 'Marta', 11, 5, LOOK.vecina, ['¡Buenos días! Hoy hace un día perfecto para aprender algo nuevo.'], { wander: 2 })
   .npc('abuelo', 'Abuelo Tomás', 10, 9, LOOK.abuelo, ['Cuando yo iba al colegio, aprendíamos de todo un poco: letras, cuentas, plantas, mapas…', 'Lo importante es repasar un poquito cada día. ¡Así no se olvida nada!'])
   .npc('nina', 'Sara', 18, 12, LOOK.nina1, ['La biblioteca está a la derecha, con el tejado verde.', '¡La bibliotecaria sabe muchísimas cosas!'], { wander: 2 });
@@ -205,7 +205,7 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .obj('fence', 22, 33).obj('fence', 23, 33).obj('cone', 21, 32).obj('cone', 24, 32)
   .sign(21, 31, ['CARRETERA A OTRAS CIUDADES', 'Cerrada por obras. Todavía no se puede pasar.'])
   /* vecinos */
-  .npc('guia', 'Guía Lía', 3, 17, LOOK.guia, ['¡Bienvenido a Concordia, {nombre}! Es una ciudad grande, no un pueblo como el tuyo.', 'Al noroeste está el Barrio Viejo, al este el Barrio Nuevo y en el centro, el Ayuntamiento.', 'La estación y el palacio, al sur, están cerrados por ahora.'], { dir: 'down' })
+  .npc('guia', 'Guía Lía', 3, 17, LOOK.guia, ['¡Bienvenid{o} a Concordia, {nombre}! Es una ciudad grande, no un pueblo como el tuyo.', 'Al noroeste está el Barrio Viejo, al este el Barrio Nuevo y en el centro, el Ayuntamiento.', 'La estación y el palacio, al sur, están cerrados por ahora.'], { dir: 'down' })
   .npc('testigo', 'Doña Remedios', 21, 14, LOOK.testigo, ['…'], { dir: 'right', show: S => S && S.cq >= 12 && S.cq <= 14 })
   .npc('gruñon', 'Don Cascarrabias', 11, 17, LOOK.gruñon, ['…'], { dir: 'left', show: S => S && S.cq >= 17 && S.cq <= 19 })
   .npc('andra3', 'Andra', 9, 17, LOOK.andra, ['…'], { dir: 'right', show: S => S && S.cq == 18 })
@@ -348,7 +348,7 @@ const STORY = {
     '¿Un recado de mi padre? ¡A ver, a ver!',
     '«Querida Andra: ha llegado el día. Ya estás preparada para salir de viaje y buscar la sabiduría por todo el reino. Estoy muy orgulloso de ti. Papá».',
     '¡¡Por fin!! ¡Llevaba muchísimo tiempo esperando este momento!',
-    'Gracias por traérmelo, {nombre}. Oye… tú también quieres ser el Gran Sabio de Saberia, ¿verdad?',
+    'Gracias por traérmelo, {nombre}. Oye… tú también quieres ser {el} Gran Sabi{o} de Saberia, ¿verdad?',
     'Pues que lo sepas: yo también voy a ser la persona más sabia del mundo.',
     'Así que desde hoy somos amigos… ¡y rivales! Nos veremos por el camino. ¡Y no pienso ponértelo fácil!',
     '¡Hasta pronto!'
@@ -531,11 +531,11 @@ const STORY = {
   /* Misión 5 · Alcalde por un día (S.cq) */
   cqAviso: ['¡Eh, {nombre}! ¡Qué suerte que llegues justo hoy!', 'En Concordia se van a celebrar elecciones para elegir a quienes gobiernan la ciudad.', 'Pero corre un rumor: alguien está intentando amañarlas. ¡No quiere que las elecciones salgan bien!', 'La policía busca ayudantes para vigilar que todo el proceso funcione, y paga monedas a quien colabore.', 'Ve a la comisaría: está al sur de la plaza, junto a la estación. ¡Pregunta por la Inspectora Marta!'],
   cqInsp: ['Soy la Inspectora Marta. Para inscribirte como ayudante tienes que superar las pruebas de mis tres agentes.', 'Están en esta sala: Quique (Lengua y Mates), Nuria (Inglés y Naturales) y Samuel (Sociales).', 'Cuando los hayas superado, vuelve conmigo.'],
-  cqInspOk: ['¡Los tres agentes me dicen que eres digno de confianza!', 'Quedas inscrito como ayudante de la policía. Toma 20 monedas: es un adelanto de la recompensa.', 'Ahora ve al ayuntamiento y habla con el alcalde Rafael: necesita ayuda para que las elecciones salgan bien.', 'Y date prisa… la otra aspirante ya se ha inscrito.'],
-  cqInsp2: ['Ya estás inscrito, {nombre}. Ve al ayuntamiento y habla con el alcalde Rafael.'],
+  cqInspOk: ['¡Los tres agentes me dicen que eres dign{o} de confianza!', 'Quedas inscrit{o} como ayudante de la policía. Toma 20 monedas: es un adelanto de la recompensa.', 'Ahora ve al ayuntamiento y habla con el alcalde Rafael: necesita ayuda para que las elecciones salgan bien.', 'Y date prisa… la otra aspirante ya se ha inscrito.'],
+  cqInsp2: ['Ya estás inscrit{o}, {nombre}. Ve al ayuntamiento y habla con el alcalde Rafael.'],
   cqInsp3: ['Gracias por tu ayuda, {nombre}. ¡La ciudad cuenta contigo!'],
-  cqAndra: ['¡{nombre}! ¡Tú por aquí! Me he inscrito antes que tú, ¿eh?', 'Yo también quiero ayudar a que las elecciones salgan bien… ¡y ser la más sabia de Saberia!', 'Pero no te preocupes: somos amigos. ¡Que gane el mejor… o la mejor!'],
-  cqAlcalde: ['¡Ah, {nombre}! La Inspectora Marta me ha hablado de ti. ¡Bienvenido al ayuntamiento!', 'Dentro de poco los vecinos de Concordia votarán y elegirán a quienes les gobernarán durante cuatro años.', 'Pero alguien anda enredando para que las elecciones salgan mal. Todavía no sé quién es… ¡pero lo descubriremos!', 'Antes de nada, quiero comprobar que cada concejalía funciona bien: Servicios Sociales, Sanidad, Educación, Movilidad, Urbanismo y Limpieza.', 'Las concejalías están reunidas, gestionando asuntos urgentes, y se abrirán de una en una.', 'La primera, Servicios Sociales, ya está abierta: ve a comprobarla. Cuando termines, se abrirá la siguiente.'],
+  cqAndra: ['¡{nombre}! ¡Tú por aquí! Me he inscrito antes que tú, ¿eh?', 'Yo también quiero ayudar a que las elecciones salgan bien… ¡y ser la más sabia de Saberia!', 'Pero no te preocupes: somos amig{o}s. ¡Que gane el mejor… o la mejor!'],
+  cqAlcalde: ['¡Ah, {nombre}! La Inspectora Marta me ha hablado de ti. ¡Bienvenid{o} al ayuntamiento!', 'Dentro de poco los vecinos de Concordia votarán y elegirán a quienes les gobernarán durante cuatro años.', 'Pero alguien anda enredando para que las elecciones salgan mal. Todavía no sé quién es… ¡pero lo descubriremos!', 'Antes de nada, quiero comprobar que cada concejalía funciona bien: Servicios Sociales, Sanidad, Educación, Movilidad, Urbanismo y Limpieza.', 'Las concejalías están reunidas, gestionando asuntos urgentes, y se abrirán de una en una.', 'La primera, Servicios Sociales, ya está abierta: ve a comprobarla. Cuando termines, se abrirá la siguiente.'],
   cqAlcaldeNext: ['{conc}', 'Las demás siguen reunidas, gestionando asuntos urgentes. Se abrirán de una en una, a medida que compruebes que la anterior funciona.'],
   elecIntro: ['¡Ahí estás, {nombre}! Gracias a ti las concejalías funcionan.', 'Ahora toca lo más importante: las elecciones. Un proceso electoral tiene cuatro fases: la campaña, la votación, el recuento y la formación del gobierno.', 'Y alguien está enredando para que salgan mal… Iremos fase a fase y buscaremos pistas por el camino.', 'Empezamos por la campaña: ayúdame a preparar los carteles de los candidatos.'],
   elecCampanaWin: ['¡Carteles listos! Las mejores campañas explican bien sus propuestas y no tienen faltas.', 'Pero acaban de avisarme: ¡un cartel ha aparecido arrancado en la Plaza Vieja, en el Barrio Viejo! Ve a examinarlo, a ver si hay alguna pista.'],
@@ -547,8 +547,8 @@ const STORY = {
   elecVotacionIntro: ['¡Buen trabajo, {nombre}! «Votar no sirve para nada»… ¡qué cosas! Pues vamos a demostrar que sí sirve.', 'Segunda fase: la votación. Ayúdame a montar la mesa electoral y a dejar claras las normas.'],
   elecVotacionWin: ['¡Mesa lista! Cada persona se identifica, elige su papeleta en la cabina, la mete en un sobre y el sobre en la urna.', 'Y el voto es secreto: nadie tiene por qué saber a quién votas.', 'Una vecina de la plaza, Doña Remedios, dice que vio algo raro esta mañana. Pero solo se lo cuenta a quien demuestre que es muy sabio… ¡Ve a hablar con ella!'],
   elecTestigo: ['Doña Remedios, en la plaza, vio algo raro. Solo habla con quien le gane en un duelo de sabiduría.'],
-  testigoIntro: ['¡Ah, eres el ayudante del alcalde! Vi algo esta mañana, sí… pero no se lo cuento a cualquiera.', 'Antes tienes que demostrarme que sabes mucho. ¡Un duelo de sabiduría, jovencito! Y no te lo pondré fácil.'],
-  testigoWin: ['¡Vaya, qué listo eres! Está bien, te lo cuento.', 'Vi a un hombre refunfuñando junto a las urnas. Llevaba una bolsa llena de papeletas y decía: «¡Total, para qué votar!».', 'Se marchó hacia el Barrio Viejo con la gorra calada… y sus zapatos hacían «clic, clic» al andar.', '¡Cuéntaselo al alcalde!'],
+  testigoIntro: ['¡Ah, eres el ayudante del alcalde! Vi algo esta mañana, sí… pero no se lo cuento a cualquiera.', 'Antes tienes que demostrarme que sabes mucho. ¡Un duelo de sabiduría, jovencit{o}! Y no te lo pondré fácil.'],
+  testigoWin: ['¡Vaya, qué list{o} eres! Está bien, te lo cuento.', 'Vi a un hombre refunfuñando junto a las urnas. Llevaba una bolsa llena de papeletas y decía: «¡Total, para qué votar!».', 'Se marchó hacia el Barrio Viejo con la gorra calada… y sus zapatos hacían «clic, clic» al andar.', '¡Cuéntaselo al alcalde!'],
   testigoDone: ['Ya te lo he contado todo, {nombre}. ¡Ve con el alcalde!'],
   elecRecuentoIntro: ['¡Con el testimonio de Doña Remedios ya sabemos algo del saboteador: un hombre gruñón con la gorra calada y zapatos que hacen «clic»!', 'Pero antes, la tercera fase: el recuento. Hay que contar los votos con mucho cuidado. ¡Ayúdame con las cuentas!'],
   elecRecuentoWin: ['¡Recuento terminado! Gana quien tiene más votos: la mitad es más que un cuarto.', 'Pero… faltan papeletas de reserva. ¡Alguien las ha escondido! Doña Remedios las vio en una bolsa. Busca en los contenedores de reciclaje del Barrio Nuevo, al este.'],
@@ -563,11 +563,11 @@ const STORY = {
   notaWin: ['Ya la has leído entera: «Soy Don Cascarrabias. No pienso votar. Votar no sirve de nada y nadie me escucha.»', '¡Por fin sabes quién es! Vive en este barrio y suele estar en la Plaza Vieja. Ve a hablar con él… sin enfadarte.'],
   notaDone: ['La nota arrugada sigue aquí: «Soy Don Cascarrabias. No pienso votar. Nadie me escucha.»'],
   elecGruñon: ['Don Cascarrabias está en la Plaza Vieja, en el Barrio Viejo.', 'Habla con él: no hace falta pelear, hace falta convencerle.'],
-  gruñonIntro: ['¡Mmm! ¿Qué quieres, chaval? ¡Déjame en paz!', '¿Has venido a decirme que vote? ¡Votar no sirve para nada!', '…Anda, di lo que quieras. Pero no creo que me convenzas.'],
+  gruñonIntro: ['¡Mmm! ¿Qué quieres, chaval{a}? ¡Déjame en paz!', '¿Has venido a decirme que vote? ¡Votar no sirve para nada!', '…Anda, di lo que quieras. Pero no creo que me convenzas.'],
   gruñonWin: ['…Vaya. Nadie me había explicado nunca las cosas así de bien.', 'Es verdad que me sentía ignorado y quería llamar la atención. Escondí las papeletas… y rompí los carteles. No debí hacerlo.', 'Votaré, y propondré cosas al ayuntamiento… con respeto. ¡Gracias, {nombre}!'],
   gruñonDone: ['¡Voy a votar el domingo! Y a proponer mejoras para mi calle. ¡Gracias, {nombre}!', 'Por cierto, lo de los zapatos que hacen clic… ¡ya los he cambiado!'],
   andraIntro: ['¡Eh, {nombre}! ¡Lo he visto todo! Has convencido a Don Cascarrabias antes que yo… ¡No me lo puedo creer!', '¡Esto no se queda así! Soy tu amiga, pero también tu rival: ¡quiero ganarte! ¡Un duelo de sabiduría ahora mismo!'],
-  andraWin: ['¡Auch! Me has ganado… otra vez. Pero la próxima será la mía, ¡te lo prometo!', 'Por cierto, ¿sabes qué me han contado? Que en la cueva del Trol ocurren cosas mágicas… ¡dicen que se puede viajar en el tiempo!', '¡Estoy deseando ver cómo vivían en la antigüedad! Iré yo primero… ¡o quizá nos veamos allí!', '¡Hasta pronto, amigo-rival! ¡Que gane el más sabio!'],
+  andraWin: ['¡Auch! Me has ganado… otra vez. Pero la próxima será la mía, ¡te lo prometo!', 'Por cierto, ¿sabes qué me han contado? Que en la cueva del Trol ocurren cosas mágicas… ¡dicen que se puede viajar en el tiempo!', '¡Estoy deseando ver cómo vivían en la antigüedad! Iré yo primero… ¡o quizá nos veamos allí!', '¡Hasta pronto, amig{o}-rival! ¡Que gane quien más sepa!'],
   andraDone: ['¡Te estaré esperando en la cueva del Trol! ¡Y la próxima vez te gano yo!'],
   elecFin: ['¡Gracias a ti, Concordia ha votado con seguridad y sin trampas, {nombre}!', 'La misión de Concordia ha terminado. La cueva del Trol se abrirá más adelante.', 'Vuelve a verme cuando quieras: ¡el ayuntamiento siempre tiene sitio para quien ayuda a su ciudad!'],
   concClosed: ['Está cerrada: los concejales están reunidos, gestionando asuntos urgentes.', 'Vuelve más tarde. El alcalde te avisará cuando se abra.'],
@@ -580,7 +580,7 @@ const STORY = {
   /* cada concejalía: quién te atiende, qué hace (intro) y qué dice al terminar (outro) */
   conc: {
     sociales: { who: 'Concejala Alicia', name: 'Servicios Sociales', title: 'CONCEJALÍA DE SERVICIOS SOCIALES', desc: 'Ayuda y atiende a todas las personas que lo necesitan.',
-      intro: ['¡Bienvenido a Servicios Sociales, {nombre}! Aquí ayudamos a las personas que lo necesitan: mayores, familias, gente que se ha quedado sin casa…', 'Organizamos el comedor social, el reparto de mantas y la ayuda a domicilio.', 'El alcalde quiere comprobar que todo funciona. ¡Revisa conmigo los repartos!'],
+      intro: ['¡Bienvenid{o} a Servicios Sociales, {nombre}! Aquí ayudamos a las personas que lo necesitan: mayores, familias, gente que se ha quedado sin casa…', 'Organizamos el comedor social, el reparto de mantas y la ayuda a domicilio.', 'El alcalde quiere comprobar que todo funciona. ¡Revisa conmigo los repartos!'],
       outro: ['¡Perfecto! Los repartos salen exactos. Ayudar bien también es contar bien.', 'Dile al alcalde que Servicios Sociales funciona.'] },
     sanidad: { who: 'Concejal Mateo', name: 'Sanidad y Consumo', title: 'CONCEJALÍA DE SANIDAD Y CONSUMO', desc: 'Se ocupa de cuidar nuestra salud y de controlar los productos que consumimos.',
       intro: ['Soy Mateo, de Sanidad y Consumo. Cuidamos la salud de la ciudad: centros de salud, campañas de vacunas…', 'Y revisamos que los mercados y las tiendas vendan comida en buen estado.', 'Vamos a comprobar que todo está en orden. ¡Ayúdame con la inspección!'],

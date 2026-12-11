@@ -84,6 +84,8 @@ Juego de rol educativo en pixel art 2D, al estilo de los Pokémon de Game Boy Ad
 
 ## Cómo trabajar
 - Revisión de diciembre de 2026 (antes de Navidad): partida completa automatizada (nueva partida → leyenda cumplida, sin errores), pruebas aleatorias desde cada punto de control, comprobación de miles de preguntas generadas. Arreglado: bloqueo del juego en la misión del móvil (bucle infinito si el precio acababa en 0), duelo compacto en pantallas pequeñas (`@container` en `#sbox`), límite de tamaño de la partida en la API (200 KB; los mensajes del móvil se guardan enteros), `cq` del resumen hasta 99, `.git` fuera de los archivos publicados.
+- **Género**: al crear el personaje se elige «Como chico / Como chica» (`S.g` = 'o' / 'a'; partidas antiguas = 'o'; se cambia en Menú → «Me hablan como»). En los textos que se dicen al jugador usar marcas que `fmt` sustituye: `{o}` → o/a (`list{o}`, `Bienvenid{o}`), `{a}` → nada/a (`chaval{a}`), `{el}` → el/la (`{el} Gran Sabi{o}`). Solo funcionan en textos que pasan por `say`/mensajes (no en la tienda ni en los duelos).
+- Zoom: se bloquea el pellizco/doble toque de Safari (`gesturestart`, `dblclick`); los campos de texto tienen ≥16 px para que iOS no amplíe al escribir.
 - Al cambiar archivos JS, subir el `?v=` de los `<script>` en `index.html` (evita copias antiguas en caché) y añadir los archivos nuevos a la comprobación de «faltan archivos» del final.
 - Publicación: Cloudflare Pages (el profe ya tiene cuenta).
 - Antes de dar algo por terminado, probarlo de verdad (por ejemplo con Playwright): recorrido, puertas, diálogos, combates, y capturas en tableta horizontal/vertical y móvil.

@@ -95,6 +95,10 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
       #cLooks button{background:#2b2440;border:3px solid #4a4068;border-radius:12px;padding:8px;min-height:64px}
       #cLooks button.sel{border-color:#ffd84a;background:#3a3156}
       #cLooks canvas{width:100%;max-width:64px;image-rendering:pixelated;display:block;margin:auto}
+      #cGen{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+      #cGen button{background:#2b2440;border:3px solid #4a4068;border-radius:12px;padding:10px;min-height:48px;color:#f6f0ff;font-size:18px;font-weight:700}
+      #cGen button.sel{border-color:#ffd84a;background:#3a3156}
+      #cGen.need button{border-color:#e5503e}
       #cGo{background:#e5503e;color:#fff;font-weight:700;font-size:20px;border-radius:12px;padding:10px;min-height:48px;box-shadow:0 4px 0 #9a3226}
       </style>
       <div id="story" hidden>
@@ -106,6 +110,8 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
           <input id="cName" maxlength="14" autocomplete="off" placeholder="Tu apodo">
           <label>Elige tu personaje</label>
           <div id="cLooks"></div>
+          <label>¿Cómo quieres que te hablen en el juego?</label>
+          <div id="cGen"><button type="button" data-g="o">Como chico</button><button type="button" data-g="a">Como chica</button></div>
           <button id="cGo" type="button">¡Empezar la aventura!</button>
         </form>
       </div>
@@ -216,6 +222,7 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <button id="mWard" hidden>Armario</button>
         <button id="mClose">Cerrar</button>
         <button id="mHome">Volver a casa</button>
+        <button id="mGen">Me hablan como: chico</button>
         <button id="mCoords">Coordenadas: no</button>
         <button id="mNew">Nueva partida</button>
         <div id="mProfe" hidden>
@@ -371,17 +378,17 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 </div>
 
 <!-- ?v= evita que el navegador use copias antiguas: súbelo al publicar cambios -->
-<script src="js/config.js?v=23"></script>
-<script src="js/pixel.js?v=23"></script>
-<script src="js/world.js?v=23"></script>
-<script src="js/content-3.js?v=23"></script>
-<script src="js/repaso-3.js?v=23"></script>
-<script src="js/ciudad-3.js?v=23"></script>
-<script src="js/items.js?v=23"></script>
-<script src="js/battle.js?v=23"></script>
-<script src="js/shop.js?v=23"></script>
-<script src="js/quests.js?v=23"></script>
-<script src="js/engine.js?v=23"></script>
+<script src="js/config.js?v=24"></script>
+<script src="js/pixel.js?v=24"></script>
+<script src="js/world.js?v=24"></script>
+<script src="js/content-3.js?v=24"></script>
+<script src="js/repaso-3.js?v=24"></script>
+<script src="js/ciudad-3.js?v=24"></script>
+<script src="js/items.js?v=24"></script>
+<script src="js/battle.js?v=24"></script>
+<script src="js/shop.js?v=24"></script>
+<script src="js/quests.js?v=24"></script>
+<script src="js/engine.js?v=24"></script>
 <script>
 /* si falta algún archivo del juego, avisarlo en el título en vez de quedarse parado */
 (() => {

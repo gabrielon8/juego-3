@@ -138,7 +138,8 @@ async function cloudList() {
   const snap = await Promise.race([q, new Promise((_, no) => setTimeout(() => no('tiempo'), 10000))]);
   return snap.docs.map(d => d.data()).sort((a, b) => (b.at || 0) - (a.at || 0));
 }
-const fmt = t => t.replace(/\{nombre\}/g, S ? S.name : '');
+/* {nombre} y marcas de género: {o} → o/a (list{o}), {a} → nada/a (chaval{a}), {el} → el/la */
+const fmt = t => { const f = S && S.g == 'a'; return t.replace(/\{nombre\}/g, S ? S.name : '').replace(/\{o\}/g, f ? 'a' : 'o').replace(/\{a\}/g, f ? 'a' : '').replace(/\{el\}/g, f ? 'la' : 'el'); };
 const beaten = id => S && S.defeated.includes(id);
 
 function enter(id, x, y, dir, quiet) {
@@ -579,6 +580,7 @@ function toggleMenu() {
       <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div>${SYNC.code ? `<div><span>Código de partida</span><b>${SYNC.code}</b></div>` : ''}<p class="goal">Objetivo: ${goal()}</p>`;
     $('mStats').querySelector('b').textContent = S.name;
     $('mNew').textContent = 'Nueva partida'; delete $('mNew').dataset.sure;
+    $('mGen').textContent = 'Me hablan como: ' + (S.g == 'a' ? 'chica' : 'chico');
     $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
     const unread = S.msgs.filter(m => !m.read).length;
     $('mPhone').hidden = !ITEMS.has(S, 'movil'); $('mPhone').innerHTML = 'Móvil' + (unread ? `<span class="pip">${unread}</span>` : '');
@@ -617,6 +619,7 @@ $('mSave').onclick = () => {
 $('mCoins').onclick = () => { S.coins += 500; save(); blip(990, .1); $('mCoins').textContent = `+500 monedas (tienes ${S.coins})`; };
 $('mLevel').onclick = () => { S.xp = ITEMS.xpFor(BATTLE.lvlOf(S.xp) + 1); S.pts++; S.hp = BATTLE.maxHp(S); save(); blip(990, .1); $('mLevel').textContent = `Subir de nivel (ahora: ${BATTLE.lvlOf(S.xp)})`; };
 $('mProfeOut').onclick = () => location.reload();
+$('mGen').onclick = () => { S.g = S.g == 'a' ? 'o' : 'a'; save(); $('mGen').textContent = 'Me hablan como: ' + (S.g == 'a' ? 'chica' : 'chico'); blip(660, .05); };
 $('mCoords').onclick = () => { debug = !debug; $('mCoords').textContent = 'Coordenadas: ' + (debug ? 'sí' : 'no'); };
 $('mHome').onclick = () => { toggleMenu(); warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }); };
 $('mNew').onclick = () => {
@@ -654,10 +657,16 @@ $('cLooks').querySelectorAll('button').forEach((b, i) => {
   const c = b.querySelector('canvas').getContext('2d'); c.drawImage(PX.makeSprite(WORLD.PLAYERS[i]), 0, 0, 16, 16, 0, 0, 16, 16);
   b.onclick = () => { lookI = i; $('cLooks').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); };
 });
+/* evitar el zoom accidental en tabletas (Safari no respeta user-scalable=no al pellizcar ni al tocar dos veces) */
+for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+let genI = null;
+$('cGen').querySelectorAll('button').forEach(b => b.onclick = () => { genI = b.dataset.g; $('cGen').classList.remove('need'); $('cGen').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
 $('cGo').onclick = () => {
   const nm = $('cName').value.trim().replace(/\s+/g, ' ');
   if (!nm) { $('cName').focus(); $('cName').placeholder = '¡Escribe tu nombre!'; return; }
-  S = ITEMS.migrate({ v: 1, name: nm.charAt(0).toUpperCase() + nm.slice(1, 14), look: lookI, hp: 20, xp: 0, coins: 0, defeated: [] });
+  if (!genI) { $('cGen').classList.add('need'); blip(200, .1); return; }
+  S = ITEMS.migrate({ v: 1, name: nm.charAt(0).toUpperCase() + nm.slice(1, 14), look: lookI, g: genI, hp: 20, xp: 0, coins: 0, defeated: [] });
   restyle(); for (const k in compiled) delete compiled[k]; $('cName').blur();
   $('fade').classList.add('on');
   setTimeout(() => {
