@@ -30,6 +30,7 @@ async function init(db) {
   try { await db.prepare('ALTER TABLE players ADD COLUMN cq INTEGER DEFAULT 0').run(); } catch (e) { /* ya existe */ }
   try { await db.prepare('ALTER TABLE players ADD COLUMN tm INTEGER DEFAULT 0').run(); } catch (e) { /* ya existe */ }
   try { await db.prepare('ALTER TABLE players ADD COLUMN tc INTEGER DEFAULT 0').run(); } catch (e) { /* ya existe */ }
+  for (const c of ['sellos', 'pr', 'ac']) try { await db.prepare(`ALTER TABLE players ADD COLUMN ${c} INTEGER DEFAULT 0`).run(); } catch (e) { /* ya existe */ } // sellos del pasaporte, preguntas contestadas y aciertos (a la primera)
   await db.prepare('CREATE TABLE IF NOT EXISTS config (k TEXT PRIMARY KEY, v TEXT)').run();
   ready = true;
 }
@@ -40,7 +41,7 @@ function newCode() {
 /* resumen que se muestra al profe (calculado en el servidor a partir de lo que manda el juego) */
 function summary(body) {
   const s = body.sum || {};
-  return { nick: txt(body.nick, 14) || '¿?', lvl: num(s.lvl, 99), tut: num(s.tut, 1), mq: num(s.mq, 9), pq: num(s.pq, 9), xq: num(s.xq, 9), sq: num(s.sq, 9), cq: num(s.cq, 9), tc: num(s.tc, 9), tm: num(s.tm, 1e7),
+  return { nick: txt(body.nick, 14) || '¿?', lvl: num(s.lvl, 99), tut: num(s.tut, 1), mq: num(s.mq, 9), pq: num(s.pq, 9), xq: num(s.xq, 9), sq: num(s.sq, 9), cq: num(s.cq, 9), tc: num(s.tc, 9), tm: num(s.tm, 1e7), sellos: num(s.sellos, 9), pr: num(s.pr, 1e6), ac: num(s.ac, 1e6),
     defeated: num(s.defeated, 99), coins: num(s.coins), place: txt(s.place, 40), goal: txt(s.goal, 200) };
 }
 
@@ -88,16 +89,16 @@ export async function handle(request, env) {
       let code = txt(body.code, 20).trim().toUpperCase();
       if (code) {
         if (!CODE_RE.test(code)) return json({ error: 'Código no válido.' }, 400);
-        const r = await env.DB.prepare(`UPDATE players SET nick=?, save=?, lvl=?, tut=?, mq=?, pq=?, xq=?, sq=?, cq=?, tc=?, tm=?, defeated=?, coins=?, place=?, goal=?, updated_at=? WHERE code=?`)
-          .bind(m.nick, save, m.lvl, m.tut, m.mq, m.pq, m.xq, m.sq, m.cq, m.tc, m.tm, m.defeated, m.coins, m.place, m.goal, now, code).run();
+        const r = await env.DB.prepare(`UPDATE players SET nick=?, save=?, lvl=?, tut=?, mq=?, pq=?, xq=?, sq=?, cq=?, tc=?, tm=?, sellos=?, pr=?, ac=?, defeated=?, coins=?, place=?, goal=?, updated_at=? WHERE code=?`)
+          .bind(m.nick, save, m.lvl, m.tut, m.mq, m.pq, m.xq, m.sq, m.cq, m.tc, m.tm, m.sellos, m.pr, m.ac, m.defeated, m.coins, m.place, m.goal, now, code).run();
         if (!r.meta || !r.meta.changes) return json({ error: 'Ese código ya no existe.' }, 404);
         return json({ code });
       }
       for (let i = 0; i < 12; i++) { // código nuevo (si choca con otro, se prueba otro)
         code = newCode();
         try {
-          await env.DB.prepare(`INSERT INTO players (code, nick, save, lvl, tut, mq, pq, xq, sq, cq, tc, tm, defeated, coins, place, goal, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
-            .bind(code, m.nick, save, m.lvl, m.tut, m.mq, m.pq, m.xq, m.sq, m.cq, m.tc, m.tm, m.defeated, m.coins, m.place, m.goal, now, now).run();
+          await env.DB.prepare(`INSERT INTO players (code, nick, save, lvl, tut, mq, pq, xq, sq, cq, tc, tm, sellos, pr, ac, defeated, coins, place, goal, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`)
+            .bind(code, m.nick, save, m.lvl, m.tut, m.mq, m.pq, m.xq, m.sq, m.cq, m.tc, m.tm, m.sellos, m.pr, m.ac, m.defeated, m.coins, m.place, m.goal, now, now).run();
           return json({ code }, 201);
         } catch (e) { if (i == 11) throw e; }
       }
@@ -121,7 +122,7 @@ export async function handle(request, env) {
         return json({ code, nick: row.nick, lvl: row.lvl, tm: row.tm, stats: s.stats && typeof s.stats == 'object' ? s.stats : {} });
       }
       if (method == 'GET') {
-        const { results } = await env.DB.prepare('SELECT code, nick, lvl, tut, mq, pq, xq, sq, cq, tc, tm, defeated, coins, place, goal, created_at, updated_at FROM players ORDER BY updated_at DESC LIMIT 1000').all();
+        const { results } = await env.DB.prepare('SELECT code, nick, lvl, tut, mq, pq, xq, sq, cq, tc, tm, sellos, pr, ac, defeated, coins, place, goal, created_at, updated_at FROM players ORDER BY updated_at DESC LIMIT 1000').all();
         return json({ players: results, now: Date.now() });
       }
       if (method == 'DELETE') {
