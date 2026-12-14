@@ -112,7 +112,7 @@ async function syncSave(force) {
   if (!SYNC.on || !S || profe || SYNC.busy) return;
   const now = Date.now(); if (!force && now - SYNC.t < 15000) return;
   const k = JSON.stringify(S); if (!force && k == SYNC.last && SYNC.code) return;
-  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, cq: S.cq || 0, defeated: S.defeated.filter(id => ['leo', 'clara', 'bruno', 'elvira'].includes(id)).length, coins: S.coins, tc: S.tc || 0, tm: Math.floor(S.tm || 0), place: MAP ? MAP.def.name : '', goal: goal() };
+  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, cq: S.cq || 0, defeated: S.defeated.filter(id => ['leo', 'clara', 'bruno', 'elvira'].includes(id)).length, coins: S.coins, tc: S.tc || 0, tm: Math.floor(S.tm || 0), sellos: ITEMS.badgesEarned(S).length, ...(() => { let pr = 0, ac = 0; for (const t of Object.values(S.stats || {})) for (const [a, n] of Object.values(t)) { ac += a; pr += n; } return { pr, ac }; })(), place: MAP ? MAP.def.name : '', goal: goal() };
   SYNC.busy = true; SYNC.t = now; let again = false;
   try {
     const r = await syncFetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: SYNC.code, nick: S.name, save: S, sum }) });
