@@ -52,7 +52,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .subj h3{margin:0 0 2px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:20px}.subj h3 span{font-weight:400;color:var(--mut);font-size:15px}
 .meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;border-radius:6px}
 .t{display:grid;grid-template-columns:minmax(120px,1.2fr) 3fr auto;gap:10px;align-items:center;margin:6px 0}.t b{font-weight:700}.t .pc{text-align:right;white-space:nowrap}
-.hi{background:#2f9e4b}.mid{background:#e0a21c}.lo{background:#e5503e}.na{background:#a8a0c0}
+.hi{background:#2f9e4b}.mid{background:#e0a21c}.lo{background:#e5503e}.na{background:#a8a0c0}.fam .lo{background:#5a8ad8}.fam .tag.lo{color:#fff}
 .tag{font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}.tag.hi{color:#fff}.tag.mid{color:#2a2230}.tag.lo{color:#fff}.tag.na{color:#fff}
 .txt{margin:8px 0 0;color:var(--ink)}
 @media print{header,.acts,.top,.ciudad,.sm.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.subj,.sum{border-color:#bbb}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -118,7 +118,7 @@ const MIN = 10, FUERTE = 80, FLOJO = 60; // mínimo de preguntas para fiarse; % 
 const ORDEN = ['Lengua', 'Matemáticas', 'Naturales', 'Sociales', 'Inglés', 'Música, plástica y EF'];
 let rep = null, fam = false, viendoInforme = false;
 const pct = a => Math.round(100 * a[0] / a[1]);
-const cls = (p, n) => n < MIN ? 'na' : p >= FUERTE ? 'hi' : p >= FLOJO ? 'mid' : 'lo';
+const cls = (p, n) => n < MIN ? 'na' : p >= FUERTE ? 'hi' : p >= FLOJO ? 'mid' : 'lo'; // en la versión para familias el rojo se ve azul (más suave)
 const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
 const low = t => t.charAt(0).toLowerCase() + t.slice(1);
 function analiza(stats) {
@@ -159,10 +159,10 @@ function drawReport() {
   const cards = A.subjs.map(s => {
     const c = cls(s.p, s.n);
     const topics = s.tp.map(x => { const k = cls(x.p, x.n);
-      return `<div class="t"><b>${esc(x.t)}</b><div class="meter"><i class="${k}" style="width:${x.n >= MIN || !fam ? x.p : 0}%"></i></div><span class="pc">${fam && x.n < MIN ? '—' : x.p + ' %'} <span class="sm">(${x.n})</span></span></div>`; }).join('');
+      return `<div class="t"><b>${esc(x.t)}</b><div class="meter"><i class="${k}" style="width:${x.n >= MIN || !fam ? x.p : 0}%"></i></div><span class="pc">${fam && x.n < MIN ? '—' : x.p + ' %'}${fam ? '' : ` <span class="sm">(${x.n})</span>`}</span></div>`; }).join('');
     return `<section class="subj"><h3>${esc(s.name)} <span>${s.n >= MIN ? `<span class="tag ${c}">${s.p} %</span> ` : ''}${fam ? '' : s.n + ' preguntas'}</span></h3>
       ${s.n >= MIN ? `<div class="meter"><i class="${c}" style="width:${s.p}%"></i></div>` : ''}${topics}<p class="txt">${esc(frase(s))}</p></section>`; }).join('');
-  main.innerHTML = `<div class="rep"><div class="acts"><button id="bk">← Volver a la lista</button><button class="p" id="pr">Imprimir / guardar PDF</button><button id="fm">${fam ? 'Ver versión para el profe' : 'Ver versión para familias'}</button></div>
+  main.innerHTML = `<div class="rep${fam ? ' fam' : ''}"><div class="acts"><button id="bk">← Volver a la lista</button><button class="p" id="pr">Imprimir / guardar PDF</button><button id="fm">${fam ? 'Ver versión para el profe' : 'Ver versión para familias'}</button></div>
     <h2>Informe de ${nick}</h2><p class="sub">${fam ? 'Informe para las familias' : 'Informe para el profe'} · ${new Date(now).toLocaleDateString('es-ES')}${fam ? '' : ' · código ' + esc(rep.code)}</p>
     <div class="sum">${resumen}</div>${cards}</div>`;
   $('#bk').onclick = () => { viendoInforme = false; draw(); }; $('#pr').onclick = () => window.print(); $('#fm').onclick = () => { fam = !fam; drawReport(); };
