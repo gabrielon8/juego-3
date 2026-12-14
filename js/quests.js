@@ -336,6 +336,7 @@ function act(a, G) {
     else G.say('', T().sqRockOpen);
     return true;
   }
+  if (a == 'consola') { G.say('', T().tcConsole); return true; }
   if (a == 'arbol') { G.say('', T().arbol); return true; }
   if (a == 'casaarbol') {
     G.choose('Casa del árbol', T().tcHello, [

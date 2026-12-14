@@ -266,6 +266,8 @@ M.casa = room('casa', 'Tu casa', 10, 9, 'w').rect('r', 3, 4, 3, 2).rect('m', 4, 
 /* ---------- CASA DEL ÁRBOL (Tom) ---------- */
 M.casaarbol = room('casaarbol', 'Casa del árbol', 10, 8, 'w').rect('r', 3, 3, 4, 2).rect('m', 4, 6, 1, 1)
   .obj('shelf', 1, 1).obj('winIn', 3, 1).obj('winIn', 6, 1).obj('picture', 8, 1).obj('plant', 8, 3)
+  .obj('lights', 2, 1, { need: 'tLuces' }).obj('tvObj', 4, 2, { need: 'tTele' }).obj('consoleObj', 4, 3, { need: 'tConsola', act: 'consola' })
+  .obj('teddy', 2, 3, { need: 'tOso' }).obj('bunny', 7, 5, { need: 'tConejo' }).obj('pouf', 2, 5, { need: 'tPuf' }).obj('fishtank', 8, 5, { need: 'tPecera' })
   .npc('tom2', 'Tom', 6, 4, LOOK.tom, ['Isn\'t it great, {nombre}? I love our treehouse!', 'Come here whenever you want!'], { dir: 'left' })
   .warp(4, 6, 'pueblo', 15, 18, 'left');
 
@@ -404,6 +406,7 @@ const STORY = {
     ['The big tree is in front of you! Press A!', '(«¡El árbol grande está delante de ti! ¡Pulsa A!»)'],
     ['If you forget something, call me again. Bye!', '(«Si se te olvida algo, llámame otra vez. ¡Adiós!»)']
   ],
+  tcConsole: ['La consola se enciende con un «¡pi-pi!».', 'En la pantalla pone: «Próximamente: juegos para pensar».', 'Tom: «It\'s coming soon! (Significa: «¡Llegará pronto!»)»'],
   tcAsk: ['Tom habla en inglés y no has entendido todo. ¿Quieres que te lo cuente en español?'],
   tcHello: 'Es el gran árbol del pueblo… ¡y ahora tiene una casa entre las ramas! Una escalera de cuerda cuelga del tronco. ¿Quieres subir?',
   tcWelcome: [

@@ -94,9 +94,9 @@ function sellRows(S, cat) {
         why: full ? `No te caben más (máximo ${ITEMS.MAX_STACK}).` : `Te faltan ${it.price - S.coins} monedas. ¡Gánalas en duelos!`,
         fn: S2 => {
           const err = ITEMS.buy(S2, it.id); if (err) { GAME.sfx(150, .1); return err; } yay();
-          if (it.cat == 'hogar') GAME.recompile();
+          if (it.cat == 'hogar' || it.cat == 'arbol') GAME.recompile();
           return `¡Has comprado ${it.name}!` + ({ equipo: ' Tus atributos han mejorado. Más adelante podrás mejorarlo.', ataques: ' Podrás usarlo una vez en cada duelo.',
-            ropa: ' Póntelo en Menú → Armario.', hogar: ' Ya está en tu cuarto. ¡Ve a verlo!', buho: ' Dáselo a Plumo en Menú → Búho.' }[it.cat] || '');
+            ropa: ' Póntelo en Menú → Armario.', hogar: ' Ya está en tu cuarto. ¡Ve a verlo!', arbol: ' Ya está en tu casa del árbol. ¡Ve a verlo!', buho: ' Dáselo a Plumo en Menú → Búho.' }[it.cat] || '');
         }
       }
     };
@@ -104,7 +104,7 @@ function sellRows(S, cat) {
 }
 function shop(onClose) {
   open({
-    title: 'Tienda del Saber', tabs: S => ITEMS.CATS.filter(c => c.id != 'buho' || S.owl), head: coins, onClose,
+    title: 'Tienda del Saber', tabs: S => ITEMS.CATS.filter(c => (c.id != 'buho' || S.owl) && (c.id != 'arbol' || S.tc >= 2)), head: coins, onClose,
     hello: 'Don Ernesto: «Elige con calma. Las flechas izquierda y derecha cambian de sección».', rows: sellRows
   });
 }
@@ -183,7 +183,7 @@ function bag(onClose) {
       for (const it of [...ITEMS.LIST.filter(i => i.key), ...ITEMS.LIST.filter(i => !i.key)]) {
         if (it.perm ? !ITEMS.has(S, it.id) : !ITEMS.count(S, it.id)) continue;
         const r = { icon: it.icon, name: it.name, desc: it.desc };
-        if (it.cat == 'ropa' || it.cat == 'hogar' || it.cat == 'buho') continue; // se ven en Armario, tu cuarto y Plumo
+        if (it.cat == 'ropa' || it.cat == 'hogar' || it.cat == 'arbol' || it.cat == 'buho') continue; // se ven en Armario, tu cuarto y Plumo
         if (it.cat == 'clave') {
           r.tag = it.id == 'recado' && S.mq >= 3 ? `Casa n.º ${QUESTS.ANDRA_HOUSE}` : 'Objeto clave';
           r.btn = { label: it.id == 'recado' || it.id == 'leyenda' ? 'Leer' : 'Ver', fn: () => { close(() => GAME.useKey(it.id)); } };

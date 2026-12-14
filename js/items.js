@@ -15,7 +15,7 @@ const ATTR = [
    CATS = pestañas de la Tienda del Saber; ropa y hogar se venden en el Mercadillo de Lola */
 const CATS = [
   { id: 'pocimas', label: 'Pócimas' }, { id: 'conjuros', label: 'Conjuros' },
-  { id: 'ataques', label: 'Ataques' }, { id: 'equipo', label: 'Equipo' }, { id: 'buho', label: 'Búho' }
+  { id: 'ataques', label: 'Ataques' }, { id: 'equipo', label: 'Equipo' }, { id: 'buho', label: 'Búho' }, { id: 'arbol', label: 'Casa del árbol' }
 ];
 const MARKET = [{ id: 'ropa', label: 'Ropa' }, { id: 'hogar', label: 'Tu cuarto' }];
 const LIST = [
@@ -64,6 +64,14 @@ const LIST = [
   { id: 'globo', cat: 'hogar', name: 'Globo terráqueo', price: 120, perm: true, icon: ['globe', '#4f98e8'], desc: 'Para viajar sin moverte de casa.' },
   { id: 'pecera', cat: 'hogar', name: 'Pecera', price: 150, perm: true, icon: ['fish', '#f0a030'], desc: 'Con un pez naranja que se llama Acento.' },
   { id: 'telescopio', cat: 'hogar', name: 'Telescopio', price: 220, perm: true, icon: ['scope', '#c8a040'], desc: 'Para mirar las estrellas desde la ventana.' },
+  /* casa del árbol de Tom (Tienda del Saber, tras conseguir la casa): sitios fijos en el mapa `casaarbol` */
+  { id: 'tOso', cat: 'arbol', name: 'Peluche de oso', price: 40, perm: true, icon: ['bear', '#b87a3e'], desc: 'Un oso muy blandito para la casa del árbol.' },
+  { id: 'tConejo', cat: 'arbol', name: 'Peluche de conejo', price: 40, perm: true, icon: ['bunny', '#ffffff'], desc: 'Con orejas largas y nariz rosa.' },
+  { id: 'tPuf', cat: 'arbol', name: 'Puf gigante', price: 70, perm: true, icon: ['pouf', '#e8584a'], desc: 'Para sentarse a leer… o a pensar.' },
+  { id: 'tLuces', cat: 'arbol', name: 'Guirnalda de luces', price: 50, perm: true, icon: ['lights', '#ffd84a'], desc: 'Luces de colores para la pared.' },
+  { id: 'tPecera', cat: 'arbol', name: 'Pecera de Tom', price: 120, perm: true, icon: ['fish', '#f0a030'], desc: 'Un pececillo naranja que se llama Splash.' },
+  { id: 'tTele', cat: 'arbol', name: 'Tele', price: 160, perm: true, icon: ['tv', '#4f98e8'], desc: 'Una pantalla grande para la pared.' },
+  { id: 'tConsola', cat: 'arbol', name: 'Consola', price: 200, perm: true, icon: ['pad', '#7a58c8'], desc: 'Con juegos de pensar. ¡Solo se puede ganar premio la primera vez!' },
   /* objetos clave: no se venden; los da la historia */
   { id: 'recado', cat: 'clave', name: 'Recado del Decano', key: true, perm: true, icon: ['scroll', '#c8502a'],
     desc: 'Un recado para Andra, escrito en clave de cuentas.' },
