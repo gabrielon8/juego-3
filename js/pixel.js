@@ -362,6 +362,19 @@ function fountain(c, ox, oy) {
   R(c, ox + 9, oy + 4, 14, 4, OUT); R(c, ox + 10, oy + 5, 12, 2, '#d8d8e4');
   for (const [x, y] of [[11, 1], [13, 0], [16, 0], [18, 1], [10, 3], [21, 3], [8, 7], [23, 7], [7, 11], [24, 11]]) P(c, ox + x, oy + y, '#9fd0ff');
 }
+/* tienda de campaña (refugio, 2×2) */
+function tent(c, ox, oy) {
+  R(c, ox + 2, oy + 29, 28, 3, G.dark);
+  for (let y = 5; y <= 28; y++) {
+    const h = ((y - 5) * 14 / 23) | 0;
+    R(c, ox + 15 - h, oy + y, 2 * h + 2, 1, OUT);
+    if (y < 28) R(c, ox + 16 - h, oy + y, 2 * h, 1, y % 8 < 4 ? '#e8873a' : '#f0a050');
+  }
+  R(c, ox + 16, oy + 6, 1, 22, '#c86a28');
+  R(c, ox + 12, oy + 19, 8, 9, OUT); R(c, ox + 13, oy + 20, 6, 8, '#2a1c14'); R(c, ox + 15, oy + 20, 2, 8, '#3a2a20');
+  R(c, ox + 15, oy + 0, 1, 6, '#5a3418'); R(c, ox + 16, oy + 0, 5, 3, OUT); R(c, ox + 16, oy + 1, 4, 1, '#e03c3c');
+  R(c, ox + 1, oy + 28, 4, 2, '#8a6a40'); R(c, ox + 27, oy + 28, 4, 2, '#8a6a40');
+}
 function stall(c, ox, oy, o) {
   const Wp = o.w * 16;
   R(c, ox + 1, oy + 30, Wp - 2, 2, G.dark);
@@ -548,7 +561,7 @@ const OBJ = {
   building: { draw: building }, shelf: { w: 1, h: 2, draw: shelf }, table: { h: 1, draw: table },
   desk: { w: 1, h: 1, draw: desk }, board: { h: 2, draw: board }, counter: { h: 1, draw: counter },
   plant: { w: 1, h: 1, draw: plant }, bed: { w: 1, h: 2, draw: bed }, winIn: { w: 1, h: 1, draw: winIn, pass: true }, picture: { w: 1, h: 1, draw: picture, pass: true },
-  fountain: { w: 2, h: 2, draw: fountain }, stall: { h: 2, draw: stall },
+  fountain: { w: 2, h: 2, draw: fountain }, stall: { h: 2, draw: stall }, tent: { w: 2, h: 2, draw: tent },
   poster: { w: 1, h: 1, draw: poster, pass: true }, frameArt: { w: 1, h: 1, draw: frameArt, pass: true },
   globe: { w: 1, h: 1, draw: globeObj }, fishtank: { w: 1, h: 1, draw: fishtank }, telescope: { w: 1, h: 1, draw: telescope },
   fallen: { w: 2, h: 2, draw: fallen }, cone: { w: 1, h: 1, draw: cone }, lamp: { w: 1, h: 1, draw: lamp }, bench: { w: 1, h: 1, draw: bench },

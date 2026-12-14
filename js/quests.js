@@ -42,6 +42,7 @@ function talk(n, G) {
   if (n.id == 'testigo') { testigo(n, G); return true; }
   if (n.id == 'gruñon') { gruñon(n, G); return true; }
   if (n.id == 'andra3') { andra3(n, G); return true; }
+  if (n.id == 'andraCueva') { G.say(n.name, T().andraCueva); return true; }
   if (n.id == 'andra2') { G.say(n.name, T().cqAndra); return true; }
   if (n.id == 'alcalde' && S.cq >= 2) { alcalde(n, G); return true; }
   if (n.id == 'guarda') { G.say(n.name, (S.sq | 0) >= LEY ? T().guardaWait : T().guarda); return true; }
@@ -55,6 +56,10 @@ function talk(n, G) {
     if (!S.pq) { G.say(n.name, T().pqIntro, () => movilPuzzle(G)); return true; }
     G.say(n.name, fillPQ(S.pq == 2 ? T().pqAgain2 : T().pqAgain, S), () => decide(G));
     return true;
+  }
+  if (n.id == 'profe' && S.tut && S.mq && S.sq >= LEY) { // acabada la leyenda, Luna lo cuenta en persona
+    if (!S.sqL) { G.say(n.name, T().lunaLey, () => { S.sqL = 1; G.save(); G.sfx(990, .2); G.banner('Consejos de la Profe Luna'); }); return true; }
+    G.say(n.name, WORLD.cityOpen(S) ? T().lunaCity : T().lunaWait); return true;
   }
   if (n.id == 'profe' && S.tut && !S.mq) {
     const pass = !ITEMS.has(S, 'pasaporte');
@@ -371,6 +376,7 @@ function step(mapId, P, G) {
     return true;
   }
   if (S.xq >= 2 && WORLD.cityOpen(S) && !S.msgs.some(m => m.id == 'ciudad1')) G.msg('ciudad1', 'Profe Luna', T().msgCiudad); // el árbol ya no corta el camino
+  if (WORLD.caveOpen(S) && !S.msgs.some(m => m.id == 'cueva1')) G.msg('cueva1', 'Profe Luna', T().msgCueva); // la cueva se ha abierto
   if (S.xq >= 2 && !S.msgs.some(m => m.id == 'leyenda1')) G.msg('leyenda1', 'Profe Luna', T().msgLeyenda1); // la misión de la leyenda llega por el móvil
   if (S.sq >= LEY && !S.tc) { // acabada la leyenda, Tom llama: ha construido una casa en el árbol (misión secundaria)
     G.sfx(1320, .08); setTimeout(() => G.sfx(1320, .08), 180);
@@ -430,6 +436,13 @@ function act(a, G) {
     } else G.say('', T().sqCaveAgain);
     return true;
   }
+  if (a.startsWith('refugio:')) {
+    const id = a.slice(8), r = WORLD.REFUGIOS[id]; if (!r) return false;
+    if (S.resp == id) G.say('', T().refugioYa);
+    else { S.resp = id; G.save(); G.sfx(784, .12); G.say('', T().refugioSet, () => G.banner('Refugio apuntado')); }
+    return true;
+  }
+  if (a == 'portonCueva') { G.say('', T().portonCueva); return true; }
   if (a == 'roca') {
     if (S.sq == 0) G.say('', T().sqRockPlain);
     else if (S.sq == 1) G.say('', T().sqRock, () => { S.sq = 2; G.save(); G.sfx(784, .12); G.say('', fillD(T().sqClue1, dig(S, 0)), () => G.banner('Pista 1: dígito ' + dig(S, 0))); });
@@ -507,8 +520,8 @@ function codeLock(G) {
     ...d.map((v, i) => ({ badge: String(v), name: `Rueda ${i + 1}: ${v}`, desc: `Dígito ${i + 1} del código`, btn: { label: 'Girar', fn: () => { d[i] = (d[i] + 1) % 10; G.sfx(660, .04); return ''; } } })),
     { badge: 'OK', name: `Probar el código ${d.join(' ')}`, desc: 'Si es correcto, la roca se abre.', btn: { label: 'Probar', fn: () => {
       if (d.join('') != S.sqCode) { G.sfx(150, .15); return 'La roca no se mueve. Algún dígito no es el correcto: mira el Pergamino de la leyenda (Menú → Mochila).'; }
-      SHOP.close(() => { S.sq = LEY; G.save(); G.recompile(); // el árbol caído desaparece G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
-        G.say('', T().sqOpen, () => { G.banner('Misión cumplida: la vieja leyenda'); setTimeout(() => G.msg('leyenda2', 'Profe Luna', T().msgLeyenda2), 2500); }); });
+      SHOP.close(() => { S.sq = LEY; G.save(); G.recompile(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
+        G.say('', T().sqOpen, () => G.banner('Misión cumplida: la vieja leyenda')); });
       return '';
     } } }
   ]);
@@ -559,6 +572,7 @@ function goalEnd(S) {
   if (S.xq == 1) return 'Vuelve a casa: mamá te ha llamado, ha llegado Tom, un amigo que solo habla inglés.';
   if (S.xq >= 2 && S.sq < LEY) return goalLey(S);
   if (S.xq >= 2 && S.tc == 1) return T().tcGoal;
+  if (S.xq >= 2 && S.sq >= LEY && !S.sqL) return T().lunaGoal;
   if (S.xq >= 2 && S.cq == 1) return polisBeaten(S) ? 'Habla con la Inspectora Marta, en la comisaría, para inscribirte.' : `Ve a la comisaría (al sur de la plaza de Concordia) y supera a los 3 agentes (${POLIS.filter(id => S.defeated.includes(id)).length}/3).`;
   if (S.xq >= 2 && S.cq == 2) return 'Ve al ayuntamiento de Concordia y habla con el alcalde Rafael.';
   if (S.xq >= 2 && S.cq >= 3 && S.cq < 9) return `Ve a la concejalía de ${T().conc[CONCS[S.cq - 3]].name}, en el ayuntamiento, y comprueba que funciona.`;
@@ -573,7 +587,8 @@ function goalEnd(S) {
   if (S.xq >= 2 && S.cq == 17) return 'Habla con Don Cascarrabias, en la Plaza Vieja: no hace falta pelear, hace falta convencerle.';
   if (S.xq >= 2 && S.cq == 18) return 'Andra quiere un duelo contigo en la Plaza Vieja. ¡Acepta el reto!';
   if (S.xq >= 2 && S.cq == 19) return 'Vuelve con el alcalde Rafael: tiene un regalo para ti.';
-  if (S.xq >= 2 && S.cq >= 20) return 'Has terminado la misión de Concordia. La cueva del Trol se abrirá más adelante: ¡practica y mejora tu equipo!';
+  if (S.xq >= 2 && S.cq >= 20 && WORLD.caveOpen(S)) return 'La cueva del Trol está abierta: entra por el norte del bosque, donde estaban las rocas. ¡Andra ya ha entrado!';
+  if (S.xq >= 2 && S.cq >= 20) return 'Has terminado la misión de Concordia. La cueva del Trol se abrirá más adelante: ¡practica, abre cofres y mejora tu equipo!';
   if (S.xq >= 2 && !WORLD.cityOpen(S)) return S.tc >= 2 ? 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, decora tu casa del árbol, juega a la consola y busca cofres con candado!' : 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, practica y mejora tu equipo!';
   if (S.xq >= 2) return 'El camino del este se ha abierto: visita la Ciudad de Concordia, a la derecha del pueblo.';
   return null;

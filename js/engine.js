@@ -18,6 +18,7 @@ const compiled = {};
 function needOk(need) {
   if (need[0] == '!') return !needOk(need.slice(1));
   if (need == 'ciudad') return WORLD.cityOpen(S);
+  if (need == 'cueva') return WORLD.caveOpen(S);
   return !!S && (need.startsWith('town:') ? S.town.includes(need.slice(5)) : need.startsWith('sq:') ? (S.sq | 0) >= +need.slice(3) : need.startsWith('cq:') ? (S.cq | 0) >= +need.slice(3) : need.startsWith('tc:') ? (S.tc | 0) >= +need.slice(3) : ITEMS.has(S, need));
 }
 function compile(id) {
@@ -99,7 +100,10 @@ async function loadConfig() {
   if (profe) return;
   try {
     const r = await syncFetch('/api/config'); const j = r.ok && await r.json();
-    if (j && typeof j.ciudad == 'boolean' && j.ciudad != WORLD.FLAGS.ciudad) { WORLD.FLAGS.ciudad = j.ciudad; if (S && MAP) { recompile(); refresh(); } }
+    let ch = false;
+    if (j && typeof j.ciudad == 'boolean' && j.ciudad != WORLD.FLAGS.ciudad) { WORLD.FLAGS.ciudad = j.ciudad; ch = true; }
+    if (j && typeof j.cueva == 'boolean' && j.cueva != WORLD.FLAGS.cueva) { WORLD.FLAGS.cueva = j.cueva; ch = true; }
+    if (ch && S && MAP) { recompile(); refresh(); }
   } catch (e) {}
 }
 loadConfig(); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadConfig(); });
@@ -265,14 +269,18 @@ const DLG = { on: false, lines: [], i: 0, shown: 0, cb: null,
     if (this.i >= this.lines.length) { this.on = false; $('dlg').classList.remove('on'); busy = false; const cb = this.cb; this.cb = null; cb && cb(); return; }
     this.shown = 0;
   } };
-function say(name, lines, cb) {
+let lastSay = null; // último diálogo (para poder releerlo desde Ajustes)
+const TV = [28, 60, 150]; // velocidad del texto (caracteres por segundo): tranquilo, normal, rápido
+const TV_NAMES = ['Tranquilo', 'Normal', 'Rápido'];
+function say(name, lines, cb, again) {
   Object.assign(DLG, { on: true, lines: lines.map(fmt), i: 0, shown: 0, cb }); busy = true;
+  if (!again && name != null) lastSay = { name, lines: DLG.lines.slice() };
   $('dlgName').textContent = name; $('dlgName').hidden = !name; $('dlg').classList.add('on');
 }
 function updDlg(dt) {
   if (!DLG.on) return;
   const full = DLG.lines[DLG.i];
-  if (DLG.shown < full.length) DLG.shown = Math.min(full.length, DLG.shown + dt * 60);
+  if (DLG.shown < full.length) DLG.shown = Math.min(full.length, DLG.shown + dt * TV[(S && S.opts && S.opts.tv != null) ? S.opts.tv : 1]);
   $('dlgText').textContent = full.slice(0, DLG.shown | 0);
   $('dlg').classList.toggle('done', DLG.shown >= full.length);
 }
@@ -388,6 +396,8 @@ function encounter() {
   fight({ name: 'Saberón', level: lv, ...ITEMS.foe(lv, true), wild: true, monster: PX.makeMonster(MCOL[Math.random() * MCOL.length | 0]) }, 'repaso', won => { if (!won) lost(); });
 }
 function lost() {
+  const r = S.resp && WORLD.REFUGIOS[S.resp]; // si apuntaste un refugio, reapareces allí
+  if (r) return say('', WORLD.STORY.loseRef.map(l => l.replace('{refugio}', r.name)), () => warp({ to: r.map, tx: r.x, ty: r.y, dir: r.dir }, () => { S.hp = BATTLE.maxHp(S); save(); say('', WORLD.STORY.refugioBack); }));
   say('', WORLD.STORY.lose, () => warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }, () => { S.hp = BATTLE.maxHp(S); save(); say('Mamá', WORLD.STORY.home); }));
 }
 
@@ -589,7 +599,7 @@ function toggleMenu() {
   m.classList.toggle('on', on); busy = on;
   if (on) {
     const lv = BATTLE.lvlOf(S.xp), next = ITEMS.xpFor(lv + 1);
-    $('mStats').innerHTML = `<div><span>Nombre</span><b></b></div><div><span>Nivel</span><b>${lv}</b></div>
+    $('mStats').innerHTML = `<div><span>Nombre</span><b></b></div><div><span>Nivel</span><b>${lv} · ${ITEMS.rank(lv)}</b></div>
       <div><span>Energía</span><b>${S.hp}/${BATTLE.maxHp(S)}</b></div><div><span>Experiencia</span><b>${S.xp} (próximo nivel: ${next})</b></div>
       <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div>${SYNC.code ? `<div><span>Código de partida</span><b>${SYNC.code}</b></div>` : ''}<p class="goal">Objetivo: ${goal()}</p>`;
     $('mStats').querySelector('b').textContent = S.name;
@@ -625,6 +635,7 @@ $('mPhone').onclick = () => { toggleMenu(); sheet('phone', () => toggleMenu()); 
 $('mOwl').onclick = () => { toggleMenu(); sheet('owl', () => toggleMenu()); };
 $('mPass').onclick = () => { toggleMenu(); sheet('passport', () => toggleMenu()); };
 $('mWard').onclick = () => { toggleMenu(); sheet('wardrobe', () => toggleMenu()); };
+$('mOpts').onclick = () => { toggleMenu(); sheet('settings', () => toggleMenu()); };
 $('mMap').onclick = () => { toggleMenu(); showMap(() => toggleMenu()); };
 $('mSave').onclick = () => {
   save(true); blip(880, .08); setTimeout(() => blip(1175, .12), 90);
@@ -745,6 +756,7 @@ const CHECKPOINTS = [
   { name: 'Ciudad · concejalías (en orden)', desc: 'Dentro del ayuntamiento, con el alcalde ya hablado: la 1.ª concejalía (Servicios Sociales) está abierta; al acabar se abre la siguiente.', map: 'ayto', x: 8, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', cq: 3, coins: 80, xp: 300, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Ciudad · proceso electoral', desc: 'Con las 6 concejalías revisadas: habla con el alcalde para empezar la campaña, la votación y las pistas del gruñón.', map: 'ayto', x: 8, y: 6, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', cq: 9, coins: 120, xp: 420, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Ciudad · recuento (2.ª parte electoral)', desc: 'Con campaña, votación y testigo hechos: habla con el alcalde para el recuento; luego pistas 2 y 3, el gruñón, Andra y Plumo.', map: 'ayto', x: 8, y: 6, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', cq: 13, coins: 150, xp: 520, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Cueva del Trol (abierta)', desc: 'Con la ciudad terminada y Plumo: la cueva del Trol está abierta (en modo profe siempre lo está). Rocas al norte del bosque.', map: 'bosque', x: 10, y: 3, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqL: 1, tc: 2, sqCode: '4827', cq: 20, coins: 300, xp: 650, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owl: { xp: 0 }, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 225, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], xq: 2, sq: 6, tc: 2, sqCode: '4827', pq: 3, all: true } }
 ];
 function profePanel() {
@@ -766,7 +778,7 @@ async function testersPanel() {
       tag: t.at ? ago(t.at) : '' })) });
 }
 function profeStart(c) {
-  KEY = 'aventura_save_profe'; profe = true; WORLD.FLAGS.ciudad = true; // en modo profe la ciudad siempre está abierta
+  KEY = 'aventura_save_profe'; profe = true; WORLD.FLAGS.ciudad = true; WORLD.FLAGS.cueva = true; // en modo profe la ciudad siempre está abierta
   const { all, ...s } = c.s;
   S = ITEMS.migrate({ v: 1, name: 'Profe', look: 0, hp: 20, xp: 0, coins: 0, defeated: [], ...JSON.parse(JSON.stringify(s)) });
   if (all) for (const it of ITEMS.LIST) if (it.perm && it.cat != 'clave' && !ITEMS.has(S, it.id)) S.owned.push(it.id);
@@ -787,5 +799,5 @@ function giveOwl(name, lines, after) {
 }
 const API = { get S() { return S; }, giveOwl, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, panel, lost, recompile, msg: phoneMsg,
   face: d => { P.dir = d; }, phone: () => sheet('phone'), go: (map, x, y, dir, after) => warp({ to: map, tx: x, ty: y, dir }, after) };
-window.GAME = { fmt, tip, giveOwl, callTom: () => QUESTS.callTom(API), call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
+window.GAME = { lost, get code() { return SYNC.code; }, TV_NAMES, get lastSay() { return lastSay; }, reread: () => lastSay && say(lastSay.name, lastSay.lines, null, true), fmt, tip, giveOwl, callTom: () => QUESTS.callTom(API), call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();
