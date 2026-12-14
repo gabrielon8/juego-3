@@ -309,9 +309,9 @@ function useObj(a) {
 }
 
 /* elegir entre varias opciones (usa el mismo panel que la tienda) */
-function choose(title, hello, opts) {
+function choose(title, hello, opts, onCancel) {
   busy = true; held.length = 0; touchDir = null; showPad(null);
-  SHOP.open({ title, hello, onClose: next => { busy = false; save(); next && next(); },
+  SHOP.open({ title, hello, onClose: next => { busy = false; save(); if (next) next(); else if (onCancel) onCancel(); },
     rows: () => opts.map(o => ({ badge: o.badge, name: o.name, desc: o.desc, tag: o.tag, btn: { label: o.label, off: o.off, why: o.why, fn: () => { SHOP.close(o.fn); } } })) });
 }
 /* panel libre para misiones (puzzles): igual que choose, pero con filas que cambian */
@@ -725,6 +725,7 @@ const ALL = ['leo', 'clara', 'bruno', 'elvira'];
 const CHECKPOINTS = [
   { name: 'Empezar de cero', desc: 'En casa, recién levantado, antes del tutorial.', map: 'casa', x: 7, y: 4, dir: 'left', s: {} },
   { name: 'Tutorial hecho', desc: 'Sales del colegio con la misión del Mapamundi.', map: 'pueblo', x: 7, y: 15, dir: 'down', s: { tut: 1, mq: 1, coins: 10 } },
+  { name: 'El Reto (sala del cole)', desc: 'Dentro de la sala El Reto del colegio, nivel 3: habla con la presentadora para jugar.', map: 'reto', x: 5, y: 5, dir: 'up', s: { tut: 1, mq: 1, coins: 60, xp: 100 } },
   { name: 'Con el recado del Decano', desc: 'En el bosque, con el recado sin descifrar (cuentas).', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 2, coins: 24, xp: 18, defeated: ['leo'], owned: ['recado'] } },
   { name: 'Recado descifrado', desc: 'En la Calle del Ábaco, delante de la casa de Andra.', map: 'pueblo', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 3, coins: 24, xp: 28, defeated: ['leo'], owned: ['recado'] } },
   { name: 'Con el Mapamundi', desc: 'En el bosque, misión 1 terminada; faltan Clara, Bruno y Elvira.', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 5, coins: 40, xp: 40, defeated: ['leo'], owned: ['mapamundi'] } },

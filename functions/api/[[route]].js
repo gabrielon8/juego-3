@@ -101,6 +101,12 @@ export async function handle(request, env) {
     if (path == '/api/teacher') { // panel del profe: clave en la cabecera X-Teacher-Key
       if (!env.TEACHER_KEY) return json({ error: 'Falta la variable secreta TEACHER_KEY en Cloudflare.' }, 503);
       if (!same(request.headers.get('x-teacher-key') || '', env.TEACHER_KEY)) return json({ error: 'Clave incorrecta.' }, 401);
+      if (method == 'GET' && url.searchParams.get('class')) { // informe de clase: los aciertos de todos (sin apodos ni códigos; el panel los suma)
+        const { results } = await env.DB.prepare('SELECT save FROM players LIMIT 1000').all();
+        const alumnos = [];
+        for (const r of results) { try { const s = JSON.parse(r.save) || {}; if (s.stats && typeof s.stats == 'object') alumnos.push(s.stats); } catch (e) {} }
+        return json({ alumnos });
+      }
       if (method == 'GET' && url.searchParams.get('code')) { // informe de un alumno: sus aciertos por asignatura y tema
         const code = txt(url.searchParams.get('code'), 20).trim().toUpperCase();
         if (!CODE_RE.test(code)) return json({ error: 'Código no válido.' }, 400);

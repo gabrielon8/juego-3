@@ -47,7 +47,7 @@ td.n,th.n{text-align:right;white-space:nowrap}
 /* informe del alumno */
 .rep h2{margin:0 0 2px;font-size:clamp(22px,4vw,30px)}.rep .sub{color:var(--mut);margin:0 0 14px}
 .rep .acts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px}.sum p{margin:4px 0}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px}.sum p{margin:4px 0}.sum ul{margin:2px 0 8px 20px;padding:0}.sum li{margin:3px 0}
 .subj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:12px;break-inside:avoid}
 .subj h3{margin:0 0 2px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:20px}.subj h3 span{font-weight:400;color:var(--mut);font-size:15px}
 .meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;border-radius:6px}
@@ -98,14 +98,14 @@ function draw() {
       <td><button class="p" data-rep="${esc(r.code)}">Informe</button> <button class="d" data-del="${esc(r.code)}">Borrar</button></td></tr>`; }).join('');
   const ciudadBox = `<div class="ciudad"><div><b>Ciudad de Concordia: ${cfg.ciudad ? 'ABIERTA' : 'cerrada'}</b><br><span class="sm">${cfg.ciudad ? 'Quien haya acabado la leyenda puede pasar: el árbol caído ya no corta el camino.' : 'Aunque acaben la leyenda, el árbol caído les corta el camino hasta que la abras.'} Los alumnos lo ven al recargar el juego o al volver a la pestaña.</span></div><button id="ci">${cfg.ciudad ? 'Cerrar de nuevo' : 'Abrir la ciudad'}</button></div>`;
   main.innerHTML = ciudadBox + `<div class="stats"><div class="stat"><b>${players.length}</b><span>alumnos</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
-    <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="out">Salir</button></div>
+    <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="cl" class="p">Informe de clase</button><button id="out">Salir</button></div>
     ${list.length ? `<table><thead><tr><th>Alumno</th><th>Camino hasta el Trol</th><th class="n">Nivel</th><th class="n">Duelos</th><th class="n">Monedas</th><th class="n">Tiempo</th><th>Última vez</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
       : `<div class="empty">${players.length ? 'Nadie coincide con la búsqueda.' : 'Todavía no ha jugado nadie con códigos. Cuando alguien empiece, aparecerá aquí.'}</div>`}
     <p class="sm">Solo se guardan el apodo, el código y el progreso. Pide a los alumnos que usen un apodo, no su nombre real.</p>`;
   $('#q').oninput = e => { q = e.target.value; const p = e.target.selectionStart; draw(); $('#q').focus(); $('#q').setSelectionRange(p, p); };
   $('#ci').onclick = async () => { const on = !cfg.ciudad; if (!confirm(on ? '¿Abrir la Ciudad de Concordia a todos los alumnos que hayan acabado la leyenda?' : '¿Volver a cerrar la ciudad? Los alumnos que estén dentro no pierden nada: solo se corta el camino de entrada.')) return;
     try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ ciudad: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
-  $('#re').onclick = load; $('#out').onclick = () => { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (e) {} login(); };
+  $('#cl').onclick = openClass; $('#re').onclick = load; $('#out').onclick = () => { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (e) {} login(); };
   main.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => openReport(b.dataset.rep));
   main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const r = players.find(p => p.code == b.dataset.del);
@@ -166,6 +166,42 @@ function drawReport() {
     <h2>Informe de ${nick}</h2><p class="sub">${fam ? 'Informe para las familias' : 'Informe para el profe'} · ${new Date(now).toLocaleDateString('es-ES')}${fam ? '' : ' · código ' + esc(rep.code)}</p>
     <div class="sum">${resumen}</div>${cards}</div>`;
   $('#bk').onclick = () => { viendoInforme = false; draw(); }; $('#pr').onclick = () => window.print(); $('#fm').onclick = () => { fam = !fam; drawReport(); };
+}
+/* ---------- informe de clase: lo que más cuesta a todo el grupo ---------- */
+const MIN_C = 30, MIN_AL = 5; // preguntas de toda la clase para fiarse de un tema; preguntas de un alumno para contarlo en «alumnos flojos»
+const clsC = (p, n) => n < MIN_C ? 'na' : p >= FUERTE ? 'hi' : p >= FLOJO ? 'mid' : 'lo';
+function agrupa(alumnos) {
+  const mapa = {}; let con = 0;
+  for (const st of alumnos) { let tot = 0;
+    for (const [s, ts] of Object.entries(st)) for (const [t, a] of Object.entries(ts || {})) { if (!Array.isArray(a) || !(a[1] > 0)) continue; tot += a[1];
+      const x = (mapa[s] = mapa[s] || {})[t] = mapa[s][t] || { ok: 0, n: 0, al: 0, flojos: 0 };
+      x.ok += a[0]; x.n += a[1]; if (a[1] >= MIN_AL) { x.al++; if (pct(a) < FLOJO) x.flojos++; } }
+    if (tot > 0) con++; }
+  const subjs = ORDEN.concat(Object.keys(mapa).filter(k => !ORDEN.includes(k))).filter(k => mapa[k]).map(name => {
+    const tp = Object.entries(mapa[name]).map(([t, x]) => ({ t, ...x, p: Math.round(100 * x.ok / x.n) })).sort((a, b) => a.p - b.p);
+    const ok = tp.reduce((s, x) => s + x.ok, 0), n = tp.reduce((s, x) => s + x.n, 0);
+    return { name, tp, ok, n, p: Math.round(100 * ok / n) }; });
+  const todos = subjs.flatMap(s => s.tp.map(x => ({ ...x, s: s.name }))).filter(x => x.n >= MIN_C);
+  return { subjs, con, total: subjs.reduce((s, x) => s + x.n, 0), aciertos: subjs.reduce((s, x) => s + x.ok, 0),
+    repasar: todos.filter(x => x.p < FUERTE).sort((a, b) => a.p - b.p).slice(0, 5), fuertes: todos.filter(x => x.p >= FUERTE).sort((a, b) => b.p - a.p).slice(0, 3) };
+}
+function drawClass(alumnos) {
+  const C = agrupa(alumnos), li = x => `<li><b>${esc(x.t)}</b> <span class="sm">(${esc(x.s)})</span>: ${x.p} % de acierto${x.al ? ` · ${x.flojos} de ${x.al} alumnos por debajo del ${FLOJO} %` : ''}</li>`;
+  const resumen = !C.total ? '<p>Todavía no hay preguntas contestadas. El informe se irá llenando a medida que jueguen.</p>'
+    : `<p><b>${C.con}</b> alumno${C.con == 1 ? '' : 's'} con datos · <b>${C.total}</b> preguntas contestadas · acierto a la primera de la clase: <b>${Math.round(100 * C.aciertos / C.total)} %</b>.</p>`
+      + (C.repasar.length ? `<p><b>Para repasar en clase</b> (los temas que más cuestan):</p><ul>${C.repasar.map(li).join('')}</ul>` : '<p>No hay ningún tema por debajo del 80 % con datos suficientes. ¡Buen grupo!</p>')
+      + (C.fuertes.length ? `<p><b>Lo que mejor se les da:</b></p><ul>${C.fuertes.map(li).join('')}</ul>` : '')
+      + `<p class="sm">Se suman los primeros intentos de todos los alumnos. Un tema se valora a partir de ${MIN_C} preguntas entre toda la clase; «alumnos por debajo del ${FLOJO} %» cuenta a quienes han contestado al menos ${MIN_AL} de ese tema.</p>`;
+  const cards = C.subjs.map(s => { const c = clsC(s.p, s.n);
+    const topics = s.tp.map(x => { const k = clsC(x.p, x.n);
+      return `<div class="t"><b>${esc(x.t)}</b><div class="meter"><i class="${k}" style="width:${x.p}%"></i></div><span class="pc">${x.p} % <span class="sm">(${x.n})</span></span></div>`; }).join('');
+    return `<section class="subj"><h3>${esc(s.name)} <span>${s.n >= MIN_C ? `<span class="tag ${c}">${s.p} %</span> ` : ''}${s.n} preguntas</span></h3>${s.n >= MIN_C ? `<div class="meter"><i class="${c}" style="width:${s.p}%"></i></div>` : ''}${topics}</section>`; }).join('');
+  main.innerHTML = `<div class="rep"><div class="acts"><button id="bk">← Volver a la lista</button><button class="p" id="pr">Imprimir / guardar PDF</button></div>
+    <h2>Informe de clase</h2><p class="sub">Informe para el profe · ${new Date(now).toLocaleDateString('es-ES')} · sin nombres de alumnos</p><div class="sum">${resumen}</div>${cards}</div>`;
+  $('#bk').onclick = () => { viendoInforme = false; draw(); }; $('#pr').onclick = () => window.print();
+}
+async function openClass() {
+  try { const r = await api('GET', '/api/teacher?class=1'); viendoInforme = true; drawClass(r.alumnos || []); window.scrollTo(0, 0); } catch (e) { alert(e.message); }
 }
 async function openReport(code) {
   try { rep = await api('GET', '/api/teacher?code=' + encodeURIComponent(code)); viendoInforme = true; drawReport(); window.scrollTo(0, 0); } catch (e) { alert(e.message); }
