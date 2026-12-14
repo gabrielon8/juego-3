@@ -18,7 +18,7 @@ const compiled = {};
 function needOk(need) {
   if (need[0] == '!') return !needOk(need.slice(1));
   if (need == 'ciudad') return WORLD.cityOpen(S);
-  return !!S && (need.startsWith('town:') ? S.town.includes(need.slice(5)) : need.startsWith('sq:') ? (S.sq | 0) >= +need.slice(3) : need.startsWith('cq:') ? (S.cq | 0) >= +need.slice(3) : ITEMS.has(S, need));
+  return !!S && (need.startsWith('town:') ? S.town.includes(need.slice(5)) : need.startsWith('sq:') ? (S.sq | 0) >= +need.slice(3) : need.startsWith('cq:') ? (S.cq | 0) >= +need.slice(3) : need.startsWith('tc:') ? (S.tc | 0) >= +need.slice(3) : ITEMS.has(S, need));
 }
 function compile(id) {
   if (compiled[id]) return compiled[id];
@@ -108,7 +108,7 @@ async function syncSave(force) {
   if (!SYNC.on || !S || profe || SYNC.busy) return;
   const now = Date.now(); if (!force && now - SYNC.t < 15000) return;
   const k = JSON.stringify(S); if (!force && k == SYNC.last && SYNC.code) return;
-  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, cq: S.cq || 0, defeated: S.defeated.filter(id => ['leo', 'clara', 'bruno', 'elvira'].includes(id)).length, coins: S.coins, place: MAP ? MAP.def.name : '', goal: goal() };
+  const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, cq: S.cq || 0, defeated: S.defeated.filter(id => ['leo', 'clara', 'bruno', 'elvira'].includes(id)).length, coins: S.coins, tc: S.tc || 0, tm: Math.floor(S.tm || 0), place: MAP ? MAP.def.name : '', goal: goal() };
   SYNC.busy = true; SYNC.t = now; let again = false;
   try {
     const r = await syncFetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: SYNC.code, nick: S.name, save: S, sum }) });
@@ -131,6 +131,15 @@ function announceCode() {
   }, 700);
 }
 addEventListener('visibilitychange', () => { if (document.hidden) syncSave(true); });
+/* tiempo jugado: suma 1 s por segundo con la pestaña visible, jugando (no en el título) y sin modo profe;
+   si pasan más de 3 s entre ticks (pestaña dormida) no se cuenta lo que falte */
+let tmLast = Date.now();
+setInterval(() => { const n = Date.now(), d = n - tmLast; tmLast = n; if (S && !profe && mode == 'play' && !document.hidden && d < 3000) S.tm = (S.tm || 0) + d / 1000; }, 1000);
+/* sin zoom: se bloquean el pellizco y Ctrl+rueda/+/-; el doble toque ya lo evita touch-action:none (algunos navegadores ignoran user-scalable=no) */
+['gesturestart', 'gesturechange', 'gestureend'].forEach(e => document.addEventListener(e, ev => ev.preventDefault()));
+document.addEventListener('touchmove', ev => { if (ev.touches.length > 1) ev.preventDefault(); }, { passive: false });
+document.addEventListener('wheel', ev => { if (ev.ctrlKey) ev.preventDefault(); }, { passive: false });
+addEventListener('keydown', ev => { if ((ev.ctrlKey || ev.metaKey) && ['+', '-', '=', '0'].includes(ev.key)) ev.preventDefault(); });
 
 async function cloudList() {
   if (!CLOUD.db) return null;
@@ -714,19 +723,20 @@ const CHECKPOINTS = [
   { name: 'Capítulo 1 casi acabado', desc: 'Todos los aprendices vencidos, nivel 3, 150 monedas.', map: 'bosque', x: 10, y: 10, dir: 'up', s: { tut: 1, mq: 5, coins: 150, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Misión del móvil', desc: 'En casa, con todos los aprendices vencidos y 80 monedas: habla con mamá.', map: 'casa', x: 6, y: 5, dir: 'down', s: { tut: 1, mq: 5, coins: 80, xp: 110, defeated: ALL, owned: ['mapamundi'] } },
   { name: 'Misión del amigo (Tom)', desc: 'En el bosque, más abajo de la guarida del Trol, con el móvil: sube unos pasos y mamá te llamará.', map: 'bosque', x: 7, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
-  { name: 'Ciudad · comisaría (Alcalde por un día)', desc: 'En la Ciudad de Concordia, ya avisado de las elecciones: ve a la comisaría y supera a los 3 agentes.', map: 'ciudad', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 1, coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
-  { name: 'Ciudad · al ayuntamiento', desc: 'Inscrito en la comisaría: delante del ayuntamiento, a hablar con el alcalde.', map: 'ciudad', x: 22, y: 9, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 2, coins: 80, xp: 270, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
-  { name: 'Ciudad · concejalías (en orden)', desc: 'Dentro del ayuntamiento, con el alcalde ya hablado: la 1.ª concejalía (Servicios Sociales) está abierta; al acabar se abre la siguiente.', map: 'ayto', x: 8, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 3, coins: 80, xp: 300, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
-  { name: 'Ciudad · proceso electoral', desc: 'Con las 6 concejalías revisadas: habla con el alcalde para empezar la campaña, la votación y las pistas del gruñón.', map: 'ayto', x: 8, y: 6, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 9, coins: 120, xp: 420, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
-  { name: 'Ciudad · recuento (2.ª parte electoral)', desc: 'Con campaña, votación y testigo hechos: habla con el alcalde para el recuento; luego pistas 2 y 3, el gruñón, Andra y Plumo.', map: 'ayto', x: 8, y: 6, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', cq: 13, coins: 150, xp: 520, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · comisaría (Alcalde por un día)', desc: 'En la Ciudad de Concordia, ya avisado de las elecciones: ve a la comisaría y supera a los 3 agentes.', map: 'ciudad', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', cq: 1, coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · al ayuntamiento', desc: 'Inscrito en la comisaría: delante del ayuntamiento, a hablar con el alcalde.', map: 'ciudad', x: 22, y: 9, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', cq: 2, coins: 80, xp: 270, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · concejalías (en orden)', desc: 'Dentro del ayuntamiento, con el alcalde ya hablado: la 1.ª concejalía (Servicios Sociales) está abierta; al acabar se abre la siguiente.', map: 'ayto', x: 8, y: 11, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', cq: 3, coins: 80, xp: 300, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · proceso electoral', desc: 'Con las 6 concejalías revisadas: habla con el alcalde para empezar la campaña, la votación y las pistas del gruñón.', map: 'ayto', x: 8, y: 6, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', cq: 9, coins: 120, xp: 420, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Ciudad · recuento (2.ª parte electoral)', desc: 'Con campaña, votación y testigo hechos: habla con el alcalde para el recuento; luego pistas 2 y 3, el gruñón, Andra y Plumo.', map: 'ayto', x: 8, y: 6, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', cq: 13, coins: 150, xp: 520, defeated: [...ALL, 'pol1', 'pol2', 'pol3'], owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · entrada de la cueva', desc: 'Junto a las rocas de la guarida, con las misiones 1 a 3 hechas: lee la placa.', map: 'bosque', x: 10, y: 2, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil'] } },
   { name: 'Leyenda · pista 2 (zorro)', desc: 'En el bosque, junto a la hierba alta: sale seguro el Zorro Pergamino. Código 4827.', map: 'bosque', x: 9, y: 27, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 2, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · pista 3 (Abuelo)', desc: 'En el pueblo, delante del Abuelo Tomás (duelo de repaso). Código 4827.', map: 'pueblo', x: 10, y: 8, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 3, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · puzzle del claro', desc: 'En el claro junto a la cueva, con las piedras brillando. Código 4827.', map: 'bosque', x: 17, y: 4, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 4, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · el código', desc: 'Delante de la roca gris del pueblo, con los 4 dígitos (4 · 8 · 2 · 7).', map: 'pueblo', x: 25, y: 13, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 5, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Casa del árbol · Tom va a llamar', desc: 'Leyenda acabada, junto a la roca gris. Da un paso y Tom llama con las indicaciones (la ciudad sigue cerrada).', map: 'pueblo', x: 26, y: 14, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Ciudad · camino cortado (árbol)', desc: 'En el pueblo, delante del árbol caído y del Guarda Olmo: no se puede pasar todavía.', map: 'pueblo', x: 25, y: 15, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 5, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
-  { name: 'Ciudad de Concordia', desc: 'Con la leyenda resuelta: el árbol ya no está y puedes entrar en la ciudad.', map: 'ciudad', x: 2, y: 18, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
-  { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 225, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], xq: 2, sq: 6, sqCode: '4827', pq: 3, all: true } }
+  { name: 'Ciudad de Concordia', desc: 'Con la leyenda resuelta: el árbol ya no está y puedes entrar en la ciudad.', map: 'ciudad', x: 2, y: 18, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'Partida con todo', desc: 'Nivel 5, 5000 monedas, Plumo, las obras pagadas y todo comprado.', map: 'pueblo', x: 15, y: 13, dir: 'down', s: { tut: 1, mq: 5, coins: 5000, xp: 225, defeated: ALL, owl: { xp: 0 }, town: ['fuente', 'mercado', 'aula'], xq: 2, sq: 6, tc: 2, sqCode: '4827', pq: 3, all: true } }
 ];
 function profePanel() {
   SHOP.open({ title: 'Modo profe', hello: 'Elige desde dónde quieres probar. Se guarda en una partida aparte: la tuya no se toca.',
@@ -767,6 +777,6 @@ function giveOwl(name, lines, after) {
   say(name, lines, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', WORLD.STORY.owlGot, after); });
 }
 const API = { get S() { return S; }, giveOwl, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, panel, lost, recompile, msg: phoneMsg,
-  face: d => { P.dir = d; }, phone: () => sheet('phone') };
-window.GAME = { fmt, tip, giveOwl, call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
+  face: d => { P.dir = d; }, phone: () => sheet('phone'), go: (map, x, y, dir, after) => warp({ to: map, tx: x, ty: y, dir }, after) };
+window.GAME = { fmt, tip, giveOwl, callTom: () => QUESTS.callTom(API), call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();
