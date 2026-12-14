@@ -66,6 +66,10 @@ const LOOK = {
   poli3: { hair: '#c0702a', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230' },
   guia: { hair: '#2a2230', cap: '#3a7ad8', shirt: '#f0b43a', pants: '#2a3448', skin: '#e8b088' },
   gruñon: { hair: '#6a6a72', cap: '#8a8a94', shirt: '#7a6a4a', pants: '#3a3a44', shoes: '#2a2a30', skin: '#e8b088' },
+  gael: { hair: '#2a2230', shirt: '#e8a030', pants: '#4a3a5a', cap: '#58ac4a' },
+  vega: { hair: '#c8c8d0', shirt: '#3a3a8a', pants: '#2a3448', glasses: true },
+  flora: { hair: '#c0702a', shirt: '#58ac4a', pants: '#5a4030', skin: '#f6d0b0' },
+  dora: { hair: '#1e1a20', shirt: '#e0503e', pants: '#3a5a9a', skin: '#c88a5a' },
   testigo: { hair: '#8a8a98', shirt: '#7a5ab0', pants: '#4a3a5a', skin: '#e8b088', glasses: true },
   obrero: { hair: '#4a3020', cap: '#f0c040', shirt: '#e8782a', pants: '#3a4a8a', shoes: '#5a3418' }
 };
@@ -82,7 +86,10 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .building('library', 21, 3, 6, 4, 3, 'biblioteca', 5, 7)
   .building('school', 3, 10, 9, 5, 4, 'colegio', 6, 8)
   .building('shop', 19, 11, 5, 4, 2, 'tienda', 4, 5)
-  .obj('tree', 17, 18, { need: '!tc:1' }).obj('tree', 24, 18)
+  .obj('tree', 17, 18, { need: '!tc:1' })
+  .npc('gGael', 'Gael, el pintor', 5, 2, LOOK.gael, ['…'], { dir: 'down', show: S => S && S.tc >= 2 })
+  .npc('gVega', 'Vega, la astrónoma', 24, 2, LOOK.vega, ['…'], { dir: 'down', show: S => S && S.tc >= 2 })
+  .npc('gFlora', 'Flora, la jardinera', 20, 21, LOOK.flora, ['…'], { dir: 'left', show: S => S && S.tc >= 2 }).obj('tree', 24, 18)
   /* casa del árbol de Tom: el árbol grande junto al camino, desde que Tom llama (S.tc >= 1) */
   .obj('treehouse', 16, 17, { need: 'tc:1', act: 'casaarbol' }).obj('bush', 11, 21).obj('bush', 12, 21).obj('bush', 2, 5).obj('rock', 26, 13, { act: 'roca' })
   .sign(12, 2, ['PUEBLO ABECEDARIO', '«Donde cada letra cuenta».'])
@@ -216,6 +223,7 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .npc('nueva', 'Sofía', 36, 10, LOOK.nina1, ['Yo vivo en un bloque de pisos del Barrio Nuevo. ¡Desde mi ventana veo todo el bulevar!', 'Aquí las calles son anchas y hay mucho espacio para pasear.'], { wander: 2 })
   .npc('chico', 'Pablo', 18, 14, LOOK.nino1, ['Me encanta la plaza del Ayuntamiento. ¡Hay fuente, bancos y monumentos!'], { wander: 2 })
   .npc('obrero', 'Obrero Anselmo', 12, 29, LOOK.obrero, ['Estamos arreglando la estación. Cuando acabemos, saldrán trenes a otras provincias y comunidades.', 'Falta poco… ¡pero hoy está cerrada!'], { dir: 'up' });
+M.ciudad.npc('gDora', 'Dora, la cartógrafa', 8, 20, LOOK.dora, ['…'], { dir: 'right' })
 M.ciudad.warp(0, 18, 'pueblo', 27, 15, 'left').warp(0, 19, 'pueblo', 27, 16, 'left');
 
 M.ayto = room('ayto', 'Ayuntamiento de Concordia', 16, 12, 'c').rect('r', 5, 4, 6, 5).rect('m', 7, 10, 1, 1)
@@ -267,6 +275,7 @@ M.casa = room('casa', 'Tu casa', 10, 9, 'w').rect('r', 3, 4, 3, 2).rect('m', 4, 
 M.casaarbol = room('casaarbol', 'Casa del árbol', 10, 8, 'w').rect('r', 3, 3, 4, 2).rect('m', 4, 6, 1, 1)
   .obj('shelf', 1, 1).obj('winIn', 3, 1).obj('winIn', 6, 1).obj('picture', 8, 1).obj('plant', 8, 3)
   .obj('lights', 2, 1, { need: 'tLuces' }).obj('tvObj', 4, 2, { need: 'tTele' }).obj('consoleObj', 4, 3, { need: 'tConsola', act: 'consola' })
+  .obj('frameArt', 4, 1, { need: 'rCuadro' }).obj('telescope', 7, 3, { need: 'rCatalejo' }).obj('plant', 1, 6, { need: 'rPlanta' }).obj('globe', 8, 6, { need: 'rGlobo' })
   .obj('teddy', 2, 3, { need: 'tOso' }).obj('bunny', 7, 5, { need: 'tConejo' }).obj('pouf', 2, 5, { need: 'tPuf' }).obj('fishtank', 8, 5, { need: 'tPecera' })
   .npc('tom2', 'Tom', 6, 4, LOOK.tom, ['Isn\'t it great, {nombre}? I love our treehouse!', 'Come here whenever you want!'], { dir: 'left' })
   .warp(4, 6, 'pueblo', 15, 18, 'left');
@@ -409,6 +418,13 @@ const STORY = {
   tcConsole: ['La consola se enciende con un «¡pi-pi!».', 'Tom: «Let\'s play! Think carefully. (Significa: «¡A jugar! Piensa con calma.»)»'],
   tcConsoleHello: 'Elige un juego. Solo se gana premio la primera vez que lo superas.',
   tcConsolePz: ['Aquí no hay prisa ni castigo.', 'Si fallas, se tacha la respuesta y lo vuelves a intentar.'],
+  gift: {
+    gGael: { intro: ['¡Hola, {nombre}! Soy Gael, pinto paisajes de Saberia.', 'Dicen que tienes una casa en el árbol… ¡me encantaría decorarla!', 'Pero antes, un duelo de sabiduría: ¡quiero ver cuánto sabes!'], win: ['¡Qué listo eres! Me has ganado.', 'Toma, un cuadro pintado a mano para tu casa del árbol.'], done: ['¿Ya has colgado mi cuadro? Queda genial junto a la tele.'] },
+    gVega: { intro: ['Soy Vega, miro las estrellas desde pequeña.', '¿Tienes una casa en el árbol? ¡Allí se ve el cielo de maravilla!', 'Te regalaré mi telescopio… si me ganas en un duelo.'], win: ['¡Impresionante! Tienes cabeza de sabio.', 'Aquí tienes mi telescopio. ¡Mira las estrellas por la ventana!'], done: ['Cuando mires por el telescopio, piensa en mí. ¡Estrellas!'] },
+    gFlora: { intro: ['Soy Flora, cuido todas las plantas del pueblo.', 'Me han dicho que hay una casa en el árbol muy bonita.', 'Una planta le iría genial… pero ¡gánamela con un duelo!'], win: ['¡Bravo! Eres más sabio que un búho.', 'Te regalo una planta. Riégala de vez en cuando.'], done: ['¿Cómo va mi planta? Las plantas, como el saber, crecen con cuidado.'] },
+    gDora: { intro: ['¡Hola! Soy Dora, la cartógrafa de Concordia.', 'Dibujo mapas de todas partes. ¿Y tú tienes casa en el árbol?', 'Si me ganas en un duelo, te regalo un globo terráqueo.'], win: ['¡Fantástico! Sabes mucho.', 'Toma el globo. Con él puedes viajar con el dedo.'], done: ['El mundo es enorme. ¡Sigue explorando!'] }
+  },
+  giftMsg: 'Regalo para la casa del árbol: {item}',
   tcAsk: ['Tom habla en inglés y no has entendido todo. ¿Quieres que te lo cuente en español?'],
   tcHello: 'Es el gran árbol del pueblo… ¡y ahora tiene una casa entre las ramas! Una escalera de cuerda cuelga del tronco. ¿Quieres subir?',
   tcWelcome: [

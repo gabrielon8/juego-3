@@ -72,6 +72,11 @@ const LIST = [
   { id: 'tPecera', cat: 'arbol', name: 'Pecera de Tom', price: 120, perm: true, icon: ['fish', '#f0a030'], desc: 'Un pececillo naranja que se llama Splash.' },
   { id: 'tTele', cat: 'arbol', name: 'Tele', price: 160, perm: true, icon: ['tv', '#4f98e8'], desc: 'Una pantalla grande para la pared.' },
   { id: 'tConsola', cat: 'arbol', name: 'Consola', price: 200, perm: true, icon: ['pad', '#7a58c8'], desc: 'Con juegos de pensar. ¡Solo se puede ganar premio la primera vez!' },
+  /* regalos para la casa del árbol: no se venden, los dan 4 vecinos al ganarles un duelo (una sola vez) */
+  { id: 'rCuadro', cat: 'regalo', name: 'Cuadro de Gael', perm: true, icon: ['map', '#58ac4a'], desc: 'Pintado a mano por Gael.' },
+  { id: 'rCatalejo', cat: 'regalo', name: 'Telescopio de Vega', perm: true, icon: ['scope', '#c8a040'], desc: 'Para mirar las estrellas desde la casa.' },
+  { id: 'rPlanta', cat: 'regalo', name: 'Planta de Flora', perm: true, icon: ['clover', '#58ac4a'], desc: 'Una planta muy sana.' },
+  { id: 'rGlobo', cat: 'regalo', name: 'Globo de Dora', perm: true, icon: ['globe', '#4f98e8'], desc: 'Para viajar con el dedo.' },
   /* objetos clave: no se venden; los da la historia */
   { id: 'recado', cat: 'clave', name: 'Recado del Decano', key: true, perm: true, icon: ['scroll', '#c8502a'],
     desc: 'Un recado para Andra, escrito en clave de cuentas.' },

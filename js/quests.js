@@ -37,6 +37,7 @@ const fillPQ = (lines, S) => lines.map(l => l.replace(/\{F\}/g, S.pqF).replace(/
 function talk(n, G) {
   const S = G.S;
   if (n.id == 'inspectora' && (S.sq | 0) >= LEY) { inspectora(n, G); return true; }
+  if (GIFTS[n.id]) { giftDuel(n, G); return true; }
   if (n.id == 'testigo') { testigo(n, G); return true; }
   if (n.id == 'gruñon') { gruñon(n, G); return true; }
   if (n.id == 'andra3') { andra3(n, G); return true; }
@@ -116,6 +117,20 @@ function decide(G) {
 /* Misión 5 · las 6 concejalías, EN ORDEN: S.cq 3 = abierta la 1.ª … 8 = abierta la 6.ª, 9 = todas revisadas */
 const CONCS = ['sociales', 'sanidad', 'educacion', 'movilidad', 'urbanismo', 'limpieza'];
 const CONC_ICON = { sociales: ['cookie', '#e86a8a'], sanidad: ['potion', '#4ac8a0'], educacion: ['book', '#e8a83a'], movilidad: ['star', '#4a8ae8'], urbanismo: ['globe', '#8a6a40'], limpieza: ['clover', '#4aa84a'] };
+/* Casa del árbol · regalos: 4 vecinos te retan a un duelo y, si ganas (solo una vez), te regalan algo para la casa */
+const GIFTS = {
+  gGael: { item: 'rCuadro', lv: 3, topic: 'repaso' }, gVega: { item: 'rCatalejo', lv: 4, topic: 'repaso' },
+  gFlora: { item: 'rPlanta', lv: 3, topic: 'repaso' }, gDora: { item: 'rGlobo', lv: 5, topic: 'ciudad' }
+};
+function giftDuel(n, G) {
+  const S = G.S, g = GIFTS[n.id], t = T().gift[n.id];
+  if (S.owned.includes(g.item)) return G.say(n.name, t.done);
+  G.say(n.name, t.intro, () => G.fight({ name: n.name, look: n.look, level: g.lv, ...ITEMS.foe(g.lv, false) }, g.topic, won => {
+    if (!won) return G.lost();
+    give(S, g.item); G.recompile(); G.refresh(); G.save();
+    G.say(n.name, t.win, () => { G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130); G.banner(T().giftMsg.replace('{item}', ITEMS.BY[g.item].name)); });
+  }));
+}
 /* Casa del árbol · consola: minijuegos de pensar. Premio SOLO la 1.ª vez de cada uno (S.cons) para que no se pueda farmear */
 const CONSOLA = [
   { id: 'series', name: 'Series de números', desc: 'Descubre qué número sigue.', icon: 'tv', col: '#4f98e8' },
