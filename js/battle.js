@@ -7,7 +7,7 @@ const $ = id => document.getElementById(id);
 const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 let st = null;
 const lvlOf = ITEMS.lvlOf;
-const maxHp = S => 18 + 2 * lvlOf(S.xp);
+const maxHp = S => 22 + 2 * lvlOf(S.xp);
 
 function sprite(cvs, src, fx, size) {
   cvs.width = size; cvs.height = size; const c = cvs.getContext('2d'); c.imageSmoothingEnabled = false;
@@ -149,7 +149,7 @@ function useSel() {
 function win() {
   const S = st.S, f = st.foe, before = lvlOf(S.xp);
   const xp = f.noReward ? 0 : f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 3 : 10 + f.level * 8;
-  const coins = f.puzzle ? (f.prize | 0) : f.practice ? 0 : f.wild ? 2 + f.level : 8 + 5 * Math.min(f.level, 5);
+  const coins = f.puzzle ? (f.prize | 0) : f.practice ? 0 : Math.round((f.wild ? 2 + f.level : 8 + 5 * Math.min(f.level, 5)) * (f.coinsMul == null ? 1 : f.coinsMul));
   S.xp += xp; S.coins += coins;
   const owlHeal = !f.practice && !f.puzzle && ITEMS.owlLevel(S) >= 3 ? Math.min(4, maxHp(S) - S.hp) : 0; S.hp += owlHeal;
   $('bFoe').classList.add('gone'); GAME.sfx(660, .1);
@@ -172,7 +172,8 @@ function end(won) {
 /* arranque */
 function start(o) {
   st = { ...o, good: 0, step: 0, streak: 0, used: [], crossed: [], boost: null, ink: false, phase: 'intro' }; BATTLE.on = true;
-  st.foe = { ...o.foe, max: o.foe.hp };
+  const fhp = o.foe.hp + ITEMS.extraHp(o.foe);
+  st.foe = { ...o.foe, hp: fhp, max: fhp };
   const b = $('battle'); b.classList.remove('on'); void b.offsetWidth; b.classList.add('on');
   $('bFoe').classList.remove('gone', 'hit');
   if (o.foe.icon) sprite($('bFoeSpr'), o.foe.icon, 0, 12);

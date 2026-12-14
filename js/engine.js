@@ -373,7 +373,7 @@ function spotted(n) {
 }
 function challenge(n) {
   busy = true;
-  say(n.name, n.trainer.intro, () => fight({ name: n.name, look: n.look, level: n.trainer.level, hp: n.trainer.hp, atk: n.trainer.atk }, n.trainer.topic,
+  say(n.name, n.trainer.intro, () => fight({ name: n.name, look: n.look, level: n.trainer.level, hp: n.trainer.hp, atk: n.trainer.atk, coinsMul: n.trainer.coinsMul }, n.trainer.topic,
     won => { if (won) { S.defeated.push(n.id); save(); say(n.name, n.trainer.win, () => QUESTS.tick(API)); } else lost(); }));
 }
 function fight(foe, topic, done) {

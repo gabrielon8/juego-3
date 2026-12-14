@@ -17,7 +17,7 @@ function map(id, name, w, h, fill, opt = {}) {
   m.obj = (type, x, y, extra = {}) => { m.objs.push({ type, x, y, ...extra }); return m; };
   m.sign = (x, y, lines) => m.obj('sign', x, y, { lines });
   m.npc = (id, name, x, y, look, lines, extra = {}) => { m.npcs.push({ id, name, x, y, look, lines, dir: extra.dir || 'down', wander: extra.wander || 0, show: extra.show }); return m; };
-  m.trainer = (id, name, x, y, look, dir, range, o) => { m.npcs.push({ id, name, x, y, look, dir, wander: 0, lines: o.after, trainer: { range, topic: 'repaso', ...o } }); return m; };
+  m.trainer = (id, name, x, y, look, dir, range, o) => { m.npcs.push({ id, name, x, y, look, dir, wander: 0, lines: o.after, show: o.show, trainer: { range, topic: 'repaso', ...o } }); return m; };
   m.warp = (x, y, to, tx, ty, dir = 'down') => { m.warps.push({ x, y, to, tx, ty, dir }); return m; };
   m.building = (kind, x, y, w2, h2, door, to, tx, ty, num) => { m.obj('building', x, y, { kind, w: w2, h: h2, door, num }); return m.warp(x + door, y + h2 - 1, to, tx, ty, 'up'); };
   m.decor = (kind, x, y, w2, h2, door, extra = {}) => m.obj('building', x, y, { kind, w: w2, h: h2, door, ...extra }); // edificio que no se puede abrir
@@ -66,6 +66,7 @@ const LOOK = {
   poli3: { hair: '#c0702a', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230' },
   guia: { hair: '#2a2230', cap: '#3a7ad8', shirt: '#f0b43a', pants: '#2a3448', skin: '#e8b088' },
   gruñon: { hair: '#6a6a72', cap: '#8a8a94', shirt: '#7a6a4a', pants: '#3a3a44', shoes: '#2a2a30', skin: '#e8b088' },
+  zoe: { hair: '#1e1a20', cap: '#e8a030', shirt: '#58b0e0', pants: '#3a3a48', skin: '#c88a5a' },
   gael: { hair: '#2a2230', shirt: '#e8a030', pants: '#4a3a5a', cap: '#58ac4a' },
   vega: { hair: '#c8c8d0', shirt: '#3a3a8a', pants: '#2a3448', glasses: true },
   flora: { hair: '#c0702a', shirt: '#58ac4a', pants: '#5a4030', skin: '#f6d0b0' },
@@ -119,6 +120,12 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
     intro: ['¡Alto ahí! Nadie sale del pueblo sin demostrar lo que sabe.', '¡Te reto a un duelo de sabiduría con todo lo que hemos aprendido este trimestre!'],
     win: ['¡Vaya! Sabes más de lo que parece.', 'Puedes pasar. El Bosque del Saber está al norte.'],
     after: ['Dicen que en la hierba alta se esconden los Saberones…', '¡Practica con ellos para hacerte más sabio!'] })
+  /* aprendices OPCIONALES (no cuentan para la misión): más preguntas de práctica; la mitad de monedas */
+  .trainer('pili', 'Lectora Pili', 5, 17, LOOK.pilar, 'right', 3, {
+    level: 1, hp: 28, atk: 4, coinsMul: .5, show: S => !!S && S.defeated.includes('leo'),
+    intro: ['¡Hola! Leo siempre dice que eres muy listo.', '¿Hacemos un duelo de repaso? ¡Es solo por practicar!'],
+    win: ['¡Qué bien lo has hecho! Yo también repasaré más.'],
+    after: ['Repasar un poquito cada día es el truco de los sabios.'] })
   .npc('vecina', 'Marta', 11, 5, LOOK.vecina, ['¡Buenos días! Hoy hace un día perfecto para aprender algo nuevo.'], { wander: 2 })
   .npc('abuelo', 'Abuelo Tomás', 10, 9, LOOK.abuelo, ['Cuando yo iba al colegio, aprendíamos de todo un poco: letras, cuentas, plantas, mapas…', 'Lo importante es repasar un poquito cada día. ¡Así no se olvida nada!'])
   .npc('nina', 'Sara', 18, 12, LOOK.nina1, ['La biblioteca está a la derecha, con el tejado verde.', '¡La bibliotecaria sabe muchísimas cosas!'], { wander: 2 });
@@ -169,6 +176,11 @@ M.bosque = map('bosque', 'Bosque del Saber', 24, 36, '.', { enc: { rate: .12 } }
     win: ['Lo has conseguido. Eres digno de enfrentarte al Trol Trocapalabras.', 'Cuando la guarida se abra, estarás preparado.'],
     after: ['La sabiduría no se gana en un día: se gana paso a paso.'] })
   .npc('explora', 'Exploradora Nuria', 18, 23, LOOK.explora, ['Llevo días estudiando a los Saberones.', 'Te ponen a prueba con preguntas de todas las asignaturas. ¡Cuidado!'])
+  .trainer('dani', 'Explorador Dani', 6, 22, LOOK.mateo, 'right', 3, {
+    level: 2, hp: 38, atk: 5, coinsMul: .5, show: S => !!S && S.defeated.includes('leo'),
+    intro: ['¡Ey! Llevo toda la mañana explorando el bosque y me he aprendido muchas cosas.', '¿Competimos a ver quién sabe más?'],
+    win: ['¡Impresionante! Voy a seguir explorando… y estudiando.'],
+    after: ['Un buen explorador siempre lleva en la mochila algo que repasar.'] })
   .npc('nino2', 'Hugo', 12, 16, LOOK.nino2, ['Me he perdido… ¿El pueblo estaba al sur?'], { wander: 1 })
   .npc('decano', 'Decano Augusto', 13, 30, LOOK.decano, ['Sigue el camino al norte y cruza el puente. Los grandes sabios te esperan.'], { dir: 'up' })
   .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando estés preparado, volverás a por él.']);
@@ -234,6 +246,11 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
 M.ciudad
   .obj('chest', 3, 32, { need: '!cofre8', act: 'cofre:8' }).obj('chestOpen', 3, 32, { need: 'cofre8', act: 'cofre:8' })
   .obj('chest', 43, 5, { need: '!cofre9', act: 'cofre:9' }).obj('chestOpen', 43, 5, { need: 'cofre9', act: 'cofre:9' })
+M.ciudad.trainer('zoe', 'Repartidora Zoe', 40, 21, LOOK.zoe, 'left', 3, {
+  level: 5, hp: 68, atk: 8, topic: 'ciudad', coinsMul: .5,
+  intro: ['¡Reparto paquetes por toda Concordia y me sé las calles de memoria!', '¿Te animas a un duelo de repaso de la ciudad?'],
+  win: ['¡Bien hecho! Tienes cabeza de alcalde.'],
+  after: ['Si te pierdes, pregunta a un vecino: ¡siempre ayudan!'] });
 M.ciudad.npc('gDora', 'Dora, la cartógrafa', 8, 20, LOOK.dora, ['…'], { dir: 'right' })
 M.ciudad.warp(0, 18, 'pueblo', 27, 15, 'left').warp(0, 19, 'pueblo', 27, 16, 'left');
 
