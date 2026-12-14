@@ -140,7 +140,7 @@ function migrate(S) {
   if (!S.wear) S.wear = {};   // ropa puesta por hueco (cap, shirt, pants, shoes, glasses)
   if (!S.town) S.town = [];   // obras del pueblo terminadas
   if (S.classes == null) S.classes = 0; // clases particulares recibidas
-  if (S.owl === undefined) S.owl = null; // { xp } cuando Rosa te da a Plumo
+  if (S.owl === undefined) S.owl = null; // { xp } cuando el alcalde te regala a Plumo
   if (S.xq == null) S.xq = 0; // misión del amigo de intercambio: 0 sin dar · 1 llamada recibida (Tom espera en casa) · 2 hecha
   if (S.pq == null) S.pq = 0; // misión del móvil: 0 sin dar · 1 cuentas hechas, falta decidir · 2 dijo que no · 3 hecha (S.pqF = monedas que faltan)
   if (S.sq == null) S.sq = 0; // misión de la leyenda del Trol: 0 sin dar · 1 leída la placa · 2 pista 1 (roca gris) · 3 pista 2 (zorro) · 4 pista 3 (Abuelo) · 5 pista 4 (piedras) · 6 cueva abierta

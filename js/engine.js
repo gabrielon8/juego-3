@@ -62,7 +62,7 @@ const restyle = () => { if (S) P.look = ITEMS.look(WORLD.PLAYERS[S.look] || WORL
 let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
 
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
-function save(force) { if (!S || !MAP) return; ITEMS.badgesNew(S).forEach((b, i) => setTimeout(() => { banner('¡Nuevo sello! ' + b.name); blip(1175, .15); }, i * 2600)); Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); syncSave(force === true); }
+function save(force) { if (!S || !MAP) return; ITEMS.badgesNew(S).forEach((b, i) => setTimeout(() => { banner('¡Nuevo sello! ' + b.name); blip(1175, .15); }, i * 2600)); Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { warnNoStorage(); } cloudSave(force === true); syncSave(force === true); }
 
 /* ---------- progreso de los testers en la nube ----------
    Solo funciona en el enlace de Claude con la sesión iniciada (capacidad «db»).
@@ -124,6 +124,17 @@ async function syncSave(force) {
   } catch (e) {}
   SYNC.busy = false;
   if (again) syncSave(true);
+}
+/* si el navegador no deja guardar (modo privado, almacenamiento bloqueado o lleno), se avisa una vez: la partida no quedará en este dispositivo */
+let noStoreWarned = false;
+function warnNoStorage() {
+  if (noStoreWarned) return; noStoreWarned = true;
+  const t = setInterval(() => {
+    if (mode == 'play' && !DLG.on && !busy && !BATTLE.on && !SHOP.on && !P.moving) {
+      clearInterval(t);
+      say('', ['¡Ojo! Este navegador no deja guardar la partida en la tableta.', SYNC.code ? `Apunta tu código de partida: ${SYNC.code}. Con él podrás seguir jugando.` : 'Si sales del juego, tendrás que empezar de nuevo. Prueba a abrirlo en una pestaña normal (no privada) o pide ayuda a tu profe.']);
+    }
+  }, 700);
 }
 /* cuando se crea el código, se avisa en cuanto no haya nada más en pantalla */
 function announceCode() {
@@ -656,7 +667,7 @@ $('mNew').onclick = () => {
 let ac = null;
 function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch (e) {} }
 function blip(freq, len = .05) {
-  if (!ac) return;
+  if (!ac || (S && S.opts && S.opts.mute)) return; // Ajustes → Sonido apagado
   try { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(.04, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + len); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + len); } catch (e) {}
 }
 
