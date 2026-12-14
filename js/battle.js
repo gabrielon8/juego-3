@@ -59,6 +59,7 @@ function answer(i) {
   const v = st.ch.opts[i], S = st.S, A = ITEMS.stats(S), btn = $('bOpts').children[i];
   st.phase = 'wait'; $('bBag').hidden = true;
   if (typeof TEMAS != 'undefined') TEMAS.record(S, st.ch, v == st.ch.ok); // informe del alumno: solo cuenta el primer intento
+  if (st.foe.onAns) st.foe.onAns(v == st.ch.ok); // sala El Reto: récord de aciertos seguidos
   if (st.foe.puzzle) return puzzleAnswer(i, v == st.ch.ok, btn);
   if (v == st.ch.ok) {
     btn.classList.add('ok'); GAME.sfx(880, .08);
@@ -151,11 +152,11 @@ function win() {
   const xp = f.noReward ? 0 : f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 3 : 10 + f.level * 8;
   const coins = f.puzzle ? (f.prize | 0) : f.practice ? 0 : Math.round((f.wild ? 2 + f.level : 8 + 5 * Math.min(f.level, 5)) * (f.coinsMul == null ? 1 : f.coinsMul));
   S.xp += xp; S.coins += coins;
-  const owlHeal = !f.practice && !f.puzzle && ITEMS.owlLevel(S) >= 3 ? Math.min(4, maxHp(S) - S.hp) : 0; S.hp += owlHeal;
+  const owlHeal = !f.practice && !f.puzzle && !f.noReward && ITEMS.owlLevel(S) >= 3 ? Math.min(4, maxHp(S) - S.hp) : 0; S.hp += owlHeal;
   $('bFoe').classList.add('gone'); GAME.sfx(660, .1);
   const after = lvlOf(S.xp), up = after - before;
-  msg(f.puzzle ? f.done : f.chest ? '¡El Candadón se rinde y se abre!' : f.wild ? `¡${f.name} se ha calmado y vuelve a la hierba!` : `¡Has ganado el duelo contra ${f.name}!`, () =>
-    msg((f.noReward ? '¡Bien jugado! Los premios de la consola solo se ganan la primera vez.' : coins ? `Consigues ${xp} de experiencia y ${coins} monedas.` : `Consigues ${xp} de experiencia.`) + (owlHeal ? ` Plumo te anima: recuperas ${owlHeal} PS.` : ''), () => {
+  msg(f.puzzle ? f.done : f.reto ? `¡Rival superado: ${f.name}!` : f.chest ? '¡El Candadón se rinde y se abre!' : f.wild ? `¡${f.name} se ha calmado y vuelve a la hierba!` : `¡Has ganado el duelo contra ${f.name}!`, () =>
+    msg((f.noReward ? (f.noRewardMsg || '¡Bien jugado! Los premios de la consola solo se ganan la primera vez.') : coins ? `Consigues ${xp} de experiencia y ${coins} monedas.` : `Consigues ${xp} de experiencia.`) + (owlHeal ? ` Plumo te anima: recuperas ${owlHeal} PS.` : ''), () => {
       if (up > 0) {
         S.pts = (S.pts || 0) + up; S.hp = maxHp(S); bars(); GAME.sfx(990, .2);
         msg(`¡Subes al nivel ${after}! Tu energía máxima aumenta y te recuperas.`, () =>

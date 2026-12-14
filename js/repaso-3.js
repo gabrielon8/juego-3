@@ -193,7 +193,8 @@ const ARTE = [
 const FUENTES = [['len', LEN, 3], ['mat', MAT, 3], ['nat', NAT, 2], ['soc', SOC, 2], ['ing', ING, 2]]; // las 5 asignaturas principales
 const orig = CONTENT.challenge;
 let asked = 0, arte = 0;
-function repasoQ(level) {
+function repasoQ(level, solo) {
+  if (solo) { const f1 = FUENTES.find(x => x[0] == solo); if (f1) { const e = pick(porNivel(f1, level)), q = typeof e == 'function' ? e() : e; return { ...q, opts: shuf(q.opts), bank: f1[0] }; } }
   asked++;
   // 5 %: solo una de cada 20 preguntas puede ser de música, plástica o EF (y no siempre)
   if (asked % 20 == 0 && (arte + 1) / asked <= .05 + 1e-9 && Math.random() < .7) {
@@ -216,7 +217,7 @@ function porNivel(f, level) {
   for (const k of [t, 1, 0, 2]) { const c = bank.filter((_, i) => tier(i) == k); if (c.length) return c; }
   return bank;
 }
-CONTENT.challenge = (topic, level) => topic == 'repaso' ? repasoQ(level) : orig(topic, level);
+CONTENT.challenge = (topic, level) => topic == 'repaso' ? repasoQ(level) : /^repaso:/.test(topic) ? repasoQ(level, topic.slice(7)) : orig(topic, level); // «repaso:len» = solo Lengua, etc. (sala El Reto)
 CONTENT.repasoStats = () => ({ preguntas: asked, arte });
 CONTENT.repasoReset = () => { asked = 0; arte = 0; };
 CONTENT.repasoBanks = { len: LEN, mat: MAT, nat: NAT, soc: SOC, ing: ING, arte: ARTE }; // para comprobar el banco

@@ -145,6 +145,8 @@ function migrate(S) {
   if (S.cq == null) S.cq = 0; // Alcalde por un día: 0 sin dar · 1 avisado, ve a la comisaría · 2 inscrito · 3 el alcalde habla (concejalías reunidas)
   if (S.tc == null) S.tc = 0; // casa del árbol de Tom: 0 sin avisar · 1 Tom ha llamado · 2 ya has entrado
   if (!Array.isArray(S.cons)) S.cons = [];
+  if (!S.reto || typeof S.reto != 'object') S.reto = {};
+  for (const m of ['a', 'b']) if (!S.reto[m]) S.reto[m] = { best: 0, racha: 0, h: 0 }; // sala El Reto: récords por modo
   if (!S.stats || typeof S.stats != 'object') S.stats = {}; // informe: { asignatura: { tema: [aciertos, total] } }
   if (S.tut && S.mq >= 1 && !S.owned.includes('pasaporte')) { S.owned.push('pasaporte'); S.badges = BADGES.filter(b => b.ok(S)).map(b => b.id); } // partidas antiguas: pasaporte con lo ya conseguido
   if (!Array.isArray(S.badges)) S.badges = [];
@@ -169,7 +171,7 @@ const lvlOf = xp => { let L = 1, c = 0; while (xp >= c + lvlStep(L)) { c += lvlS
 /* más preguntas por duelo (dic. 2026): +1 golpe medio en práctica, Saberones y cofres; +2 en los aprendices y jefes.
    Es un extra de PS que se suma al empezar el duelo (BATTLE.start), así vale para todos los combates. */
 const avgHit = L => { const sab = 1 + Math.round((L - 1) * .4) + Math.ceil(Math.floor(L / 2) / 2); return 2 + L + sab + .5; };
-const extraHp = f => f.puzzle ? 0 : Math.round((f.practice || f.wild ? 1 : 2) * avgHit(Math.max(1, f.level | 0)));
+const extraHp = f => f.puzzle ? 0 : Math.round((f.extraHits != null ? f.extraHits : f.practice || f.wild ? 1 : 2) * avgHit(Math.max(1, f.level | 0)));
 const foe = (lv, wild) => wild ? { hp: 15 + 9 * lv, atk: 2 + lv } : { hp: 18 + 10 * lv, atk: 3 + lv };
 const count = (S, id) => S.bag[id] || 0;
 const has = (S, id) => S.owned.includes(id);

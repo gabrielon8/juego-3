@@ -66,6 +66,7 @@ const LOOK = {
   poli3: { hair: '#c0702a', cap: '#2a4a8a', shirt: '#4a6ab0', pants: '#2a3448', shoes: '#2a2230' },
   guia: { hair: '#2a2230', cap: '#3a7ad8', shirt: '#f0b43a', pants: '#2a3448', skin: '#e8b088' },
   gruñon: { hair: '#6a6a72', cap: '#8a8a94', shirt: '#7a6a4a', pants: '#3a3a44', shoes: '#2a2a30', skin: '#e8b088' },
+  alba: { hair: '#e8c040', shirt: '#d84a8a', pants: '#2a2a3a', shoes: '#f4f4f4', skin: '#f6d0b0' },
   zoe: { hair: '#1e1a20', cap: '#e8a030', shirt: '#58b0e0', pants: '#3a3a48', skin: '#c88a5a' },
   gael: { hair: '#2a2230', shirt: '#e8a030', pants: '#4a3a5a', cap: '#58ac4a' },
   vega: { hair: '#c8c8d0', shirt: '#3a3a8a', pants: '#2a3448', glasses: true },
@@ -316,8 +317,16 @@ M.colegio = room('colegio', 'Colegio Abecedario', 14, 11, 'w')
   .npc('profe', 'Profe Luna', 9, 3, LOOK.profe, ['Recuerda: la sabiduría se gana paso a paso.', 'Si te atascas, vuelve a hablar conmigo o mira el menú.'])
   .npc('alu1', 'Irene', 5, 6, LOOK.nina1, ['¿Sabías que dividir es repartir en partes iguales? ¡Estoy repasando mates!'], { dir: 'up' })
   .npc('alu2', 'Pablo', 10, 8, LOOK.nino1, ['Yo quiero ser el que más sabe de toda la clase. ¡Estoy repasando todo el trimestre!'], { dir: 'up' })
+  .obj('doorc', 11, 1, { col: '#8a4ae8' }).sign(10, 3, ['EL RETO', '¿Cuántos rivales aguantas? Entra por la puerta morada.'])
+  .warp(11, 2, 'reto', 4, 6, 'up').lock('reto')
   .warp(6, 9, 'pueblo', 7, 15, 'down');
 for (const [x, y] of [[3, 5], [5, 5], [8, 5], [10, 5], [3, 7], [5, 7], [8, 7], [10, 7]]) M.colegio.obj('desk', x, y);
+
+/* ---------- EL RETO (sala del colegio: duelos seguidos para practicar) ---------- */
+M.reto = room('reto', 'El Reto', 10, 8, 'q').rect('m', 4, 6, 1, 1)
+  .obj('board', 3, 1, { w: 4 }).obj('plant', 1, 3).obj('plant', 8, 3).obj('plant', 1, 5).obj('plant', 8, 5)
+  .npc('reto', 'Presentadora Alba', 5, 3, LOOK.alba, ['…'], { dir: 'down' })
+  .warp(4, 6, 'colegio', 11, 3, 'down');
 
 /* ---------- BIBLIOTECA ---------- */
 M.biblioteca = room('biblioteca', 'Biblioteca', 12, 10, 'c').rect('m', 5, 8, 1, 1)
@@ -443,6 +452,21 @@ const STORY = {
     ['The big tree is in front of you! Press A!', '(«¡El árbol grande está delante de ti! ¡Pulsa A!»)'],
     ['If you forget something, call me again. Bye!', '(«Si se te olvida algo, llámame otra vez. ¡Adiós!»)']
   ],
+  retoLock: ['La puerta morada está cerrada con llave.', 'Primero hay que acabar la clase con la Profe Luna.'],
+  reto: {
+    hello: ['¡Bienvenido a EL RETO, {nombre}! Aquí vienen rivales de todo Saberia a medirse contigo.', 'Es un sitio para practicar: no hay premios gordos, pero sí récords y unas monedas cuando consigues hitos nuevos.'],
+    best: 'Tu mejor marca: Torneo {a} rivales (racha de {as} aciertos) · Maratón {b} rivales (racha de {bs}).',
+    pick: 'Elige cómo quieres jugar.',
+    subject: 'Elige de qué quieres que te pregunten.',
+    start: ['¡Que empiece el reto!', 'Voy a llamar al primer rival…'],
+    intro: ['¡{name} quiere medirse contigo!', 'Rival n.º {n}. ¡Mucha suerte!'],
+    next: 'Llevas {n} rival{es} {v}. Tienes {hp} de {max} PS. ¿Sigues?',
+    lost: ['Te has quedado sin energía…', 'Has vencido a {n} rival{es}. ¡Buen reto! Vuelve a intentarlo cuando quieras.'],
+    stop: ['Te plantas con {n} rival{es} {v}. ¡Gran trabajo!'],
+    record: '¡Nuevo récord!',
+    hito: ['¡Hito conseguido: {n} rivales! La organización te regala {c} monedas.'],
+    bye: ['Vuelve cuando quieras: aquí siempre hay alguien con ganas de competir.']
+  },
   tcConsole: ['La consola se enciende con un «¡pi-pi!».', 'Tom: «Let\'s play! Think carefully. (Significa: «¡A jugar! Piensa con calma.»)»'],
   tcConsoleHello: 'Elige un juego. Solo se gana premio la primera vez que lo superas.',
   tcConsolePz: ['Aquí no hay prisa ni castigo.', 'Si fallas, se tacha la respuesta y lo vuelves a intentar.'],

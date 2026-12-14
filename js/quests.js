@@ -38,6 +38,7 @@ function talk(n, G) {
   const S = G.S;
   if (n.id == 'inspectora' && (S.sq | 0) >= LEY) { inspectora(n, G); return true; }
   if (GIFTS[n.id]) { giftDuel(n, G); return true; }
+  if (n.id == 'reto') { reto(G); return true; }
   if (n.id == 'testigo') { testigo(n, G); return true; }
   if (n.id == 'gruñon') { gruñon(n, G); return true; }
   if (n.id == 'andra3') { andra3(n, G); return true; }
@@ -165,6 +166,57 @@ function consola(G) {
         G.refresh(); G.save();
       }) };
   })));
+}
+/* ---------- EL RETO (sala del colegio, dic. 2026): duelos seguidos de repaso, sin premios gordos, con récords ---------- */
+const RETO_MODOS = [
+  { id: 'a', name: 'Modo Torneo', badge: 'DURO', regen: true, desc: 'Recuperas toda la energía tras cada rival, pero los rivales son más fuertes y van subiendo de nivel.' },
+  { id: 'b', name: 'Modo Maratón', badge: 'FÁCIL', regen: false, desc: 'No recuperas energía entre rivales, pero son más suaves. Usa bien tus pócimas: ¿hasta dónde llegas?' }
+];
+const RETO_TEMAS = [['repaso', 'Todas las asignaturas', 'Lengua, Mates, Naturales, Sociales e Inglés mezcladas.'], ['repaso:len', 'Lengua', 'Solo preguntas de Lengua.'], ['repaso:mat', 'Matemáticas', 'Solo preguntas de Mates.'],
+  ['repaso:nat', 'Naturales', 'Solo preguntas de Naturales.'], ['repaso:soc', 'Sociales', 'Solo preguntas de Sociales.'], ['repaso:ing', 'Inglés', 'Solo preguntas de Inglés.']];
+const RETO_HITOS = [[3, 8], [6, 12], [10, 20]]; // [rivales, monedas]: una sola vez por modo
+const RETO_ELLAS = ['Nora', 'Lucía', 'Aitana', 'Sofía', 'Vera', 'Alma', 'Nerea', 'Carla'], RETO_ELLOS = ['Íñigo', 'Biel', 'Marcos', 'Pol', 'Darío', 'Hugo', 'Leo', 'Iker'];
+const RETO_PELO = ['#2a1a14', '#4a3020', '#7a3a1a', '#c0702a', '#f0c040', '#1e1a20', '#d86a30', '#9a9aa8'], RETO_CAMISA = ['#e03c3c', '#3a7ad8', '#4aa860', '#e8a030', '#9a5ad0', '#4ab0c0', '#e85a8a', '#f4f4f4'],
+  RETO_PANT = ['#2a3448', '#5a4a7a', '#3a3a48', '#5a4030', '#3f6ac8'], RETO_PIEL = [undefined, undefined, '#c88a5a', '#e8b088', '#f6d0b0'];
+const rPick = a => a[Math.random() * a.length | 0];
+const rFill = (s, o) => s.replace(/\{(\w+)\}/g, (m, k) => k in o ? o[k] : m);
+const rLines = (L, o) => L.map(l => rFill(l, o));
+function retador() {
+  const ella = Math.random() < .5, name = (ella ? 'Retadora ' : 'Retador ') + rPick(ella ? RETO_ELLAS : RETO_ELLOS), look = { hair: rPick(RETO_PELO), shirt: rPick(RETO_CAMISA), pants: rPick(RETO_PANT) };
+  const skin = rPick(RETO_PIEL); if (skin) look.skin = skin; if (Math.random() < .25) look.glasses = true; if (Math.random() < .25) look.cap = rPick(RETO_CAMISA);
+  return { name, look };
+}
+function reto(G) {
+  const S = G.S, t = T().reto, a = S.reto.a, b = S.reto.b;
+  G.say('Presentadora Alba', [...t.hello, rFill(t.best, { a: a.best, as: a.racha, b: b.best, bs: b.racha })], () => G.choose('El Reto', t.pick,
+    RETO_MODOS.map(m => { const r = S.reto[m.id]; return { badge: m.badge, name: m.name, desc: m.desc, tag: `Récord: ${r.best} rival${r.best == 1 ? '' : 'es'} · racha de ${r.racha} aciertos`, label: 'Elegir',
+      fn: () => G.choose('El Reto · ' + m.name, t.subject, [...RETO_TEMAS, ...(WORLD.cityOpen(S) ? [['ciudad', 'La ciudad', 'Preguntas de la unidad de Concordia.']] : [])].map(([topic, name, desc]) => ({ badge: 'TEMA', name, desc, label: 'Jugar', fn: () => retoRun(G, m, topic) }))) }; })));
+}
+function retoRun(G, mode, topic) {
+  const S = G.S, t = T().reto, rec = S.reto[mode.id], keep = S.hp, run = { w: 0, cur: 0, best: 0 }, maxHp = () => BATTLE.maxHp(S);
+  const finish = (lines) => {
+    S.hp = Math.max(1, keep); // vuelves a como estabas: la sala no cura ni quita energía
+    const nb = run.w > rec.best, nr = run.best > rec.racha; rec.best = Math.max(rec.best, run.w); rec.racha = Math.max(rec.racha, run.best);
+    const hitos = []; while (rec.h < RETO_HITOS.length && run.w >= RETO_HITOS[rec.h][0]) { const [n, c] = RETO_HITOS[rec.h]; S.coins += c; rec.h++; hitos.push(...rLines(t.hito, { n, c })); }
+    G.save(); G.refresh();
+    G.say('Presentadora Alba', [...rLines(lines, { n: run.w, es: run.w == 1 ? '' : 'es', v: run.w == 1 ? 'vencido' : 'vencidos' }), ...(nb || nr ? [t.record + ` (${rec.best} rival${rec.best == 1 ? '' : 'es'}, racha de ${rec.racha} aciertos)`] : []), ...hitos, ...t.bye], () => { if (hitos.length) { G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130); G.banner('Hito de El Reto'); } });
+  };
+  S.hp = maxHp();
+  const next = () => {
+    if (mode.regen) S.hp = maxHp();
+    const plv = BATTLE.lvlOf(S.xp), lv = mode.regen ? plv + Math.floor(run.w / 3) : Math.max(1, plv - 1) + Math.floor(run.w / 4), who = retador(), base = ITEMS.foe(lv, !mode.regen);
+    G.fight({ name: who.name, look: who.look, level: lv, hp: base.hp, atk: base.atk, extraHits: mode.regen ? 2 : 1, noReward: true, coinsMul: 0, reto: true,
+      noRewardMsg: 'En El Reto no hay experiencia por rival: ¡lo que cuenta es tu récord!', intro: rLines(t.intro, { name: who.name, n: run.w + 1 }),
+      onAns: ok => { if (ok) { run.cur++; run.best = Math.max(run.best, run.cur); } else run.cur = 0; } }, topic, won => {
+      if (!won) return finish(t.lost);
+      run.w++; G.save();
+      G.choose('El Reto · ' + mode.name, rFill(t.next, { n: run.w, es: run.w == 1 ? '' : 'es', v: run.w == 1 ? 'vencido' : 'vencidos', hp: mode.regen ? maxHp() : S.hp, max: maxHp() }), [
+        { badge: 'SEGUIR', name: 'Siguiente rival', desc: mode.regen ? 'Recuperas toda la energía y sube un poco la dificultad.' : 'Sigues con la energía que te queda.', label: 'Seguir', fn: next },
+        { badge: 'PARAR', name: 'Plantarme aquí', desc: `Te quedas con ${run.w} rival${run.w == 1 ? ' vencido' : 'es vencidos'}.`, label: 'Plantarme', fn: () => finish(t.stop) }
+      ], () => finish(t.stop));
+    });
+  };
+  G.say('Presentadora Alba', t.start, next);
 }
 function concejalia(id, G) {
   const S = G.S, t = T().conc[id], i = CONCS.indexOf(id), cur = S.cq - 3;
@@ -490,6 +542,7 @@ function useKey(id, G) {
 
 /* puertas cerradas: devuelve las frases o null si se puede pasar */
 function lock(wp, S) {
+  if (wp.lock == 'reto' && !(S.tut >= 1)) return T().retoLock;
   if (wp.lock == 'andra' && S.mq < 3) return T().mqLocked;
   if (wp.lock == 'ciudad' && !WORLD.cityOpen(S)) return T().ciudadLock; // el árbol caído cierra el camino hasta acabar la leyenda
   return null;
