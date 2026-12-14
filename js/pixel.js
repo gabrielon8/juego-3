@@ -524,8 +524,23 @@ function consoleObj(c, ox, oy) {
   R(c, ox + 3, oy + 8, 4, 1, '#fff8ea'); R(c, ox + 4, oy + 7, 2, 3, '#fff8ea');
   R(c, ox + 10, oy + 7, 2, 2, '#e8584a'); R(c, ox + 12, oy + 9, 2, 2, '#ffd84a');
 }
+/* cofres escondidos: cerrado (con candado) y abierto */
+function chestObj(c, ox, oy) {
+  R(c, ox + 1, oy + 14, 14, 2, 'rgba(0,0,0,.2)');
+  R(c, ox + 1, oy + 5, 14, 10, OUT); R(c, ox + 2, oy + 6, 12, 8, '#a8743e'); R(c, ox + 2, oy + 6, 12, 3, '#c8903e');
+  R(c, ox + 1, oy + 9, 14, 1, OUT); R(c, ox + 2, oy + 12, 12, 1, '#7a4a26');
+  R(c, ox + 6, oy + 8, 4, 5, OUT); R(c, ox + 7, oy + 9, 2, 3, '#ffd84a'); P(c, ox + 8, oy + 10, OUT);
+  R(c, ox + 6, oy + 6, 4, 2, '#c8a040');
+}
+function chestOpen(c, ox, oy) {
+  R(c, ox + 1, oy + 14, 14, 2, 'rgba(0,0,0,.2)');
+  R(c, ox + 1, oy + 1, 14, 5, OUT); R(c, ox + 2, oy + 2, 12, 3, '#7a4a26');
+  R(c, ox + 1, oy + 7, 14, 8, OUT); R(c, ox + 2, oy + 8, 12, 6, '#a8743e'); R(c, ox + 3, oy + 7, 10, 3, '#ffd84a');
+  R(c, ox + 5, oy + 6, 3, 2, '#ffe88a'); R(c, ox + 9, oy + 6, 3, 2, '#ffd84a'); P(c, ox + 7, oy + 8, '#fff8ea');
+}
 const OBJ = {
   treehouse: { w: 3, h: 3, draw: treehouse },
+  chest: { w: 1, h: 1, draw: chestObj }, chestOpen: { w: 1, h: 1, draw: chestOpen },
   teddy: { w: 1, h: 1, draw: teddy }, bunny: { w: 1, h: 1, draw: bunny }, pouf: { w: 1, h: 1, draw: pouf }, lights: { w: 1, h: 1, draw: lights, pass: true },
   tvObj: { w: 2, h: 1, draw: tvObj }, consoleObj: { w: 1, h: 1, draw: consoleObj },
   tree: { w: 2, h: 2, draw: tree }, bush: { w: 1, h: 1, draw: bush }, rock: { w: 1, h: 1, draw: rock }, runestone: { w: 1, h: 1, draw: runestone },

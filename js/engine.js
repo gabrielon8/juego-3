@@ -61,7 +61,7 @@ const restyle = () => { if (S) P.look = ITEMS.look(WORLD.PLAYERS[S.look] || WORL
 let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
 
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
-function save(force) { if (!S || !MAP) return; Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); syncSave(force === true); }
+function save(force) { if (!S || !MAP) return; ITEMS.badgesNew(S).forEach((b, i) => setTimeout(() => { banner('Nueva insignia: ' + b.name); blip(1175, .15); }, i * 2600)); Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); syncSave(force === true); }
 
 /* ---------- progreso de los testers en la nube ----------
    Solo funciona en el enlace de Claude con la sesión iniciada (capacidad «db»).
@@ -591,6 +591,7 @@ function toggleMenu() {
     $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
     const unread = S.msgs.filter(m => !m.read).length;
     $('mPhone').hidden = !ITEMS.has(S, 'movil'); $('mPhone').innerHTML = 'Móvil' + (unread ? `<span class="pip">${unread}</span>` : '');
+    $('mPass').hidden = !ITEMS.has(S, 'pasaporte');
     $('mOwl').hidden = !S.owl; $('mWard').hidden = !ITEMS.LIST.some(it => it.cat == 'ropa' && ITEMS.has(S, it.id));
     $('mAttr').innerHTML = 'Atributos' + (S.pts ? `<span class="pip">+${S.pts}</span>` : '');
     $('mProfe').hidden = !profe; mSel = 0; m.scrollTop = 0; menuHl();
@@ -616,6 +617,7 @@ $('mBag').onclick = () => { toggleMenu(); sheet('bag', () => toggleMenu()); };
 $('mAttr').onclick = () => { toggleMenu(); sheet('attrs', () => toggleMenu()); };
 $('mPhone').onclick = () => { toggleMenu(); sheet('phone', () => toggleMenu()); };
 $('mOwl').onclick = () => { toggleMenu(); sheet('owl', () => toggleMenu()); };
+$('mPass').onclick = () => { toggleMenu(); sheet('passport', () => toggleMenu()); };
 $('mWard').onclick = () => { toggleMenu(); sheet('wardrobe', () => toggleMenu()); };
 $('mMap').onclick = () => { toggleMenu(); showMap(() => toggleMenu()); };
 $('mSave').onclick = () => {
