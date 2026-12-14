@@ -166,6 +166,10 @@ const lvlStep = L => Math.max(50, 25 * (L - 1));
 const xpFor = L => { let c = 0; for (let i = 1; i < L; i++) c += lvlStep(i); return c; };
 const lvlOf = xp => { let L = 1, c = 0; while (xp >= c + lvlStep(L)) { c += lvlStep(L); L++; } return L; };
 /* fuerza de un rival según su nivel (el nivel que se espera que tenga el jugador): entrenadores y Saberones salvajes */
+/* más preguntas por duelo (dic. 2026): +1 golpe medio en práctica, Saberones y cofres; +2 en los aprendices y jefes.
+   Es un extra de PS que se suma al empezar el duelo (BATTLE.start), así vale para todos los combates. */
+const avgHit = L => { const sab = 1 + Math.round((L - 1) * .4) + Math.ceil(Math.floor(L / 2) / 2); return 2 + L + sab + .5; };
+const extraHp = f => f.puzzle ? 0 : Math.round((f.practice || f.wild ? 1 : 2) * avgHit(Math.max(1, f.level | 0)));
 const foe = (lv, wild) => wild ? { hp: 15 + 9 * lv, atk: 2 + lv } : { hp: 18 + 10 * lv, atk: 3 + lv };
 const count = (S, id) => S.bag[id] || 0;
 const has = (S, id) => S.owned.includes(id);
@@ -205,5 +209,5 @@ function look(base, S) {
   for (const slot in S.wear) { const it = BY[S.wear[slot]]; if (it) l[slot] = it.val; }
   return l;
 }
-return { BADGES, badgesEarned, badgesNew, ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, lvlStep, xpFor, lvlOf, foe, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
+return { BADGES, badgesEarned, badgesNew, ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, lvlStep, xpFor, lvlOf, foe, extraHp, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
 })();
