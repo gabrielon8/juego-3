@@ -116,6 +116,26 @@ function decide(G) {
 /* Misión 5 · las 6 concejalías, EN ORDEN: S.cq 3 = abierta la 1.ª … 8 = abierta la 6.ª, 9 = todas revisadas */
 const CONCS = ['sociales', 'sanidad', 'educacion', 'movilidad', 'urbanismo', 'limpieza'];
 const CONC_ICON = { sociales: ['cookie', '#e86a8a'], sanidad: ['potion', '#4ac8a0'], educacion: ['book', '#e8a83a'], movilidad: ['star', '#4a8ae8'], urbanismo: ['globe', '#8a6a40'], limpieza: ['clover', '#4aa84a'] };
+/* Casa del árbol · consola: minijuegos de pensar. Premio SOLO la 1.ª vez de cada uno (S.cons) para que no se pueda farmear */
+const CONSOLA = [
+  { id: 'series', name: 'Series de números', desc: 'Descubre qué número sigue.', icon: 'tv', col: '#4f98e8' },
+  { id: 'anagramas', name: 'Letras revueltas', desc: 'Ordena las letras y encuentra la palabra.', icon: 'book', col: '#e8584a' },
+  { id: 'ingles', name: 'English words', desc: 'Palabras en inglés.', icon: 'globe', col: '#58ac4a' },
+  { id: 'logica', name: 'Acertijos de lógica', desc: 'Piensa con calma: no hay prisa.', icon: 'scroll', col: '#c8502a' }
+];
+const CONSOLA_PRIZE = 12;
+function consola(G) {
+  const S = G.S; S.cons = S.cons || [];
+  G.say('', T().tcConsole, () => G.choose('Consola', T().tcConsoleHello, CONSOLA.map(g => {
+    const done = S.cons.includes(g.id);
+    return { badge: done ? 'OK' : 'NUEVO', name: g.name, desc: g.desc, tag: done ? 'Premio ya conseguido' : `Premio: ${CONSOLA_PRIZE} monedas`, label: 'Jugar',
+      fn: () => G.fight({ name: g.name, icon: PX.makeIcon('pad', '#7a58c8'), level: 0, hp: 1, atk: 0, puzzle: CONTENT.consola(g.id), intro: [T().tcConsolePz],
+        done: '¡Juego superado!', prize: done ? 0 : CONSOLA_PRIZE, noReward: done }, 'casa', () => {
+        if (!S.cons.includes(g.id)) { S.cons.push(g.id); G.save(); G.banner(`Premio de la consola: ${g.name}`); }
+        G.refresh(); G.save();
+      }) };
+  })));
+}
 function concejalia(id, G) {
   const S = G.S, t = T().conc[id], i = CONCS.indexOf(id), cur = S.cq - 3;
   if (S.cq < 3) return G.say('', [t.title, ...T().concNo]);
@@ -336,7 +356,7 @@ function act(a, G) {
     else G.say('', T().sqRockOpen);
     return true;
   }
-  if (a == 'consola') { G.say('', T().tcConsole); return true; }
+  if (a == 'consola') { consola(G); return true; }
   if (a == 'arbol') { G.say('', T().arbol); return true; }
   if (a == 'casaarbol') {
     G.choose('Casa del árbol', T().tcHello, [

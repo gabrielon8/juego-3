@@ -406,7 +406,9 @@ const STORY = {
     ['The big tree is in front of you! Press A!', '(«¡El árbol grande está delante de ti! ¡Pulsa A!»)'],
     ['If you forget something, call me again. Bye!', '(«Si se te olvida algo, llámame otra vez. ¡Adiós!»)']
   ],
-  tcConsole: ['La consola se enciende con un «¡pi-pi!».', 'En la pantalla pone: «Próximamente: juegos para pensar».', 'Tom: «It\'s coming soon! (Significa: «¡Llegará pronto!»)»'],
+  tcConsole: ['La consola se enciende con un «¡pi-pi!».', 'Tom: «Let\'s play! Think carefully. (Significa: «¡A jugar! Piensa con calma.»)»'],
+  tcConsoleHello: 'Elige un juego. Solo se gana premio la primera vez que lo superas.',
+  tcConsolePz: ['Aquí no hay prisa ni castigo.', 'Si fallas, se tacha la respuesta y lo vuelves a intentar.'],
   tcAsk: ['Tom habla en inglés y no has entendido todo. ¿Quieres que te lo cuente en español?'],
   tcHello: 'Es el gran árbol del pueblo… ¡y ahora tiene una casa entre las ramas! Una escalera de cuerda cuelga del tronco. ¿Quieres subir?',
   tcWelcome: [

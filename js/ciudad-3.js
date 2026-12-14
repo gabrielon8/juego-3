@@ -124,6 +124,45 @@ const CONC = {
 };
 CONTENT.conc = id => CONC[id]();
 
+/* ---- Casa del árbol · consola: minijuegos de pensar (4 pruebas cada uno, sin castigo; premio solo la 1.ª vez) ---- */
+const pickN = (arr, n) => shuf([...arr]).slice(0, n);
+const CONSOLA = {
+  series: () => {
+    const out = [], mk = [
+      () => { const a = R(2, 9), d = R(2, 5), s = [a, a + d, a + 2 * d, a + 3 * d], n = a + 4 * d; return N(`Serie ${s.join(', ')}, ¿?  ¿Qué número sigue?`, n, [n + 1, n - 1, n + d], `Cada número sube ${d}: ${s[3]} + ${d} = ${n}.`, 'Mira cuánto sube de uno a otro.'); },
+      () => { const a = R(30, 50), d = R(3, 6), s = [a, a - d, a - 2 * d, a - 3 * d], n = a - 4 * d; return N(`Serie ${s.join(', ')}, ¿?  ¿Qué número sigue?`, n, [n + 1, n - 1, n + d], `Cada número baja ${d}: ${s[3]} − ${d} = ${n}.`, 'Esta serie va hacia atrás.'); },
+      () => { const a = R(1, 3), s = [a, a * 2, a * 4, a * 8], n = a * 16; return N(`Serie ${s.join(', ')}, ¿?  ¿Qué número sigue?`, n, [n - a * 4, n + a * 2, s[3] + 4], `Cada número es el doble del anterior: ${s[3]} × 2 = ${n}.`, 'Compara cada número con el anterior: ¿es el doble?'); },
+      () => { const d = R(2, 4), a = R(1, 5), s = [a, a + d, a + 2 * d, a + 3 * d, a + 4 * d], n = a + 5 * d; return N(`Serie ${s.join(', ')}, ¿?  ¿Qué número sigue?`, n, [n + 1, n - 1, n + 2], `Cada número sube ${d}: ${s[4]} + ${d} = ${n}.`, 'Mira cuánto sube de uno a otro.'); },
+      () => { const a = R(3, 7), b = R(2, 4), s = [a, a + b, a, a + b, a], n = a + b; return N(`Serie ${s.join(', ')}, ¿?  ¿Qué número sigue?`, n, [a, n + 1, n - 1], `Los números se repiten: ${a}, ${n}, ${a}, ${n}… Después de ${a} viene ${n}.`, 'Fíjate: se repiten dos números.'); }
+    ];
+    return pickN(mk, 4).map(f => f());
+  },
+  anagramas: () => {
+    const W = ['escuela', 'maestro', 'cuaderno', 'pizarra', 'amigos', 'lápiz', 'jirafa', 'mariposa', 'biblioteca', 'estuche', 'mochila', 'estrella'];
+    const scr = w => { let s; do { s = shuf([...w]).join(''); } while (s == w); return s; };
+    return pickN(W, 4).map(w => Q(`Las letras están revueltas: «${scr(w)}». ¿Qué palabra es?`, w, pickN(W.filter(x => x != w && x.length == w.length || Math.abs(x.length - w.length) < 3), 3), `Ordenadas, las letras forman «${w}».`, `Empieza con la «${w[0]}» y tiene ${w.length} letras.`));
+  },
+  ingles: () => {
+    const V = [['perro', 'dog'], ['gato', 'cat'], ['libro', 'book'], ['manzana', 'apple'], ['escuela', 'school'], ['casa', 'house'], ['mesa', 'table'], ['silla', 'chair'], ['rojo', 'red'], ['azul', 'blue'], ['verde', 'green'], ['amarillo', 'yellow'], ['ordenador', 'computer'], ['nadar', 'swim'], ['correr', 'run'], ['saltar', 'jump']];
+    return pickN(V, 4).map(([es, en]) => Q(`How do you say «${es}» in English?`, en, pickN(V.filter(v => v[1] != en).map(v => v[1]), 3), `«${es}» se dice «${en}» en inglés.`, `Empieza por «${en[0]}».`));
+  },
+  logica: () => {
+    const a = R(3, 5), b = R(3, 6), g = R(2, a * b - 2);
+    const P = [
+      () => Q('Ana es más alta que Luis, y Luis es más alto que Eva. ¿Quién es la más baja?', 'Eva', ['Ana', 'Luis', 'Todos igual'], 'Ana > Luis > Eva. La más baja es Eva.', 'Ordénalos de mayor a menor.'),
+      () => N(`Tengo ${a} cajas con ${b} caramelos cada una y regalo ${g}. ¿Cuántos me quedan?`, a * b - g, [a * b, a * b + g, a + b], `${a} × ${b} = ${a * b}; ${a * b} − ${g} = ${a * b - g}.`, 'Primero cuenta todos los caramelos y luego quita los regalados.'),
+      () => Q('¿Qué pesa más: un kilo de plumas o un kilo de hierro?', 'Pesan lo mismo', ['El hierro', 'Las plumas', 'No se puede saber'], 'Un kilo es un kilo, sea de lo que sea.', 'Mira bien la cantidad de cada uno.'),
+      () => Q('Hoy es lunes. ¿Qué día será dentro de 3 días?', 'jueves', ['martes', 'miércoles', 'viernes'], 'Martes, miércoles, jueves: dentro de 3 días es jueves.', 'Cuenta los días uno a uno desde el lunes.'),
+      () => Q('Leo, Pau y Mía llevan gorra roja, azul y verde (cada uno una). Pau lleva la azul. Leo no lleva ni la roja ni la azul. ¿De qué color es la de Mía?', 'roja', ['azul', 'verde', 'amarilla'], 'Pau: azul. Leo: verde (no roja ni azul). A Mía le queda la roja.', 'Empieza por quien no tiene dudas: Pau.'),
+      () => Q('Sigue el patrón: ○ △ □ ○ △ □ ○ △ ¿Qué figura va después?', '□', ['○', '△', '◇'], 'El patrón se repite de tres en tres: ○ △ □.', 'Mira qué figura viene tras el △.'),
+      () => Q('En una fila, Mía es la 3.ª empezando por delante y también la 3.ª empezando por detrás. ¿Cuántos niños hay en la fila?', '5', ['6', '4', '3'], 'Delante de Mía hay 2, detrás hay 2, y está Mía: 2 + 1 + 2 = 5.', 'Cuenta los que hay delante, los de detrás y a Mía.')
+    ];
+    return pickN(P, 4).map(f => f());
+  }
+};
+CONTENT.consola = id => CONSOLA[id]();
+
+
 /* ---- Misión 5 · proceso electoral y pistas del gruñón: enigmas sin castigo (CONTENT.elec) ---- */
 const ELEC = {
   campana: () => [
@@ -141,7 +180,7 @@ const ELEC = {
     ];
   },
   recuento: () => {
-    const T = 12 * R(5, 10), d = pick([3, 4, 6]);
+    const T = 12 * R(5, 10), d = pickN([3, 4, 6]);
     return [
       N(`Paso 1 de 4: hay ${T} papeletas repartidas por igual en ${d} urnas. ¿Cuántas hay en cada urna? ${T} ÷ ${d} = ?`, T / d, [T / d + 1, T / d - 1, T / d + 10], `${T} ÷ ${d} = ${T / d}.`, 'Piensa en la tabla del ' + d + '.'),
       N(`Paso 2 de 4: la candidata Ana ha conseguido un cuarto de las ${T} papeletas. ¿Cuántos votos son? ${T} ÷ 4 = ?`, T / 4, [T / 2, T / 4 + 1, T / 4 - 1], `Un cuarto es dividir entre 4: ${T} ÷ 4 = ${T / 4}.`, 'Un cuarto es dividir entre 4.'),
@@ -150,7 +189,7 @@ const ELEC = {
     ];
   },
   pista2: () => {
-    const d = pick([4, 5, 6]), k = R(5, 9), T = d * k;
+    const d = pickN([4, 5, 6]), k = R(5, 9), T = d * k;
     return [
       Q('Paso 1 de 3: las papeletas son de papel. ¿En qué contenedor debían ir?', 'el azul', ['el amarillo', 'el verde', 'el gris'], 'Azul: papel y cartón. Amarillo: envases. Verde: vidrio.', 'Azul es para el papel.'),
       Q('Paso 2 de 3: el contenedor está junto al parque, que es un ecosistema. ¿Cuál es un ser vivo del parque?', 'el árbol', ['el banco', 'la farola', 'la papelera'], 'Los seres vivos nacen, crecen y mueren, como los árboles. Los bancos y las farolas no.', 'Un ser vivo crece.'),
@@ -158,7 +197,7 @@ const ELEC = {
     ];
   },
   gobierno: () => {
-    const n = pick([17, 19, 21, 23]), m = (n + 1) / 2;
+    const n = pickN([17, 19, 21, 23]), m = (n + 1) / 2;
     return [
       Q('Paso 1 de 3: para gobernar hace falta tener la mayoría. ¿Qué es la mayoría?', 'más de la mitad de los concejales', ['la mitad exacta', 'menos de la mitad', 'solo el alcalde'], 'Mayoría: más de la mitad de los concejales.', 'Más de la mitad.'),
       N(`Paso 2 de 3: el ayuntamiento tiene ${n} concejales. ¿Cuántos hacen falta para tener mayoría?`, m, [m - 1, m + 1, m + 3], `La mitad de ${n} es ${(n - 1) / 2} y medio. Más de la mitad son ${m}.`, 'Busca la mitad y suma uno más.'),
@@ -166,7 +205,7 @@ const ELEC = {
     ];
   },
   pista3: () => {
-    const d = pick([3, 4, 6]), k = R(6, 11), T = d * k;
+    const d = pickN([3, 4, 6]), k = R(6, 11), T = d * k;
     return [
       Q('Paso 1 de 3: la nota está escrita con letra enfadada y dice «I can\'t vote». ¿Qué significa?', 'No puedo votar', ['Puedo votar', 'Quiero votar', 'Voto mucho'], 'Can\'t = no puedo. Quien escribe se siente sin voz.', 'Can\'t = no puedo.'),
       Q('Paso 2 de 3: la nota habla de un vecino «enfadado y solitario». ¿Cuál es un sinónimo de «enfadado»?', 'molesto', ['contento', 'tranquilo', 'amable'], 'Enfadado y molesto significan algo parecido.', 'Sinónimo: parecido.'),
@@ -210,7 +249,7 @@ BANKS.ciudadDif = DIF;
 const origCh = CONTENT.challenge;
 CONTENT.challenge = (topic, level) => {
   if (topic != 'ciudadDif') return origCh(topic, level);
-  if (Math.random() < .6) { const e = pick(DIF), q = typeof e == 'function' ? e() : e; return { ...q, opts: shuf(q.opts) }; }
+  if (Math.random() < .6) { const e = pickN(DIF), q = typeof e == 'function' ? e() : e; return { ...q, opts: shuf(q.opts) }; }
   return origCh('ciudad', level);
 };
 

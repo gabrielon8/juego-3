@@ -120,6 +120,7 @@ function migrate(S) {
   if (S.sq == null) S.sq = 0; // misión de la leyenda del Trol: 0 sin dar · 1 leída la placa · 2 pista 1 (roca gris) · 3 pista 2 (zorro) · 4 pista 3 (Abuelo) · 5 pista 4 (piedras) · 6 cueva abierta
   if (S.cq == null) S.cq = 0; // Alcalde por un día: 0 sin dar · 1 avisado, ve a la comisaría · 2 inscrito · 3 el alcalde habla (concejalías reunidas)
   if (S.tc == null) S.tc = 0; // casa del árbol de Tom: 0 sin avisar · 1 Tom ha llamado · 2 ya has entrado
+  if (!Array.isArray(S.cons)) S.cons = [];
   if (S.tcN == null) S.tcN = 0; // veces que has oído las indicaciones de Tom (la 1.ª con traducción)
   if (S.tm == null) S.tm = 0; // segundos jugados (solo cuenta con la pestaña visible y en el mapa)
   if (S.sqCode == null) S.sqCode = ''; // código de 4 dígitos de esta partida, ej. '4827'
