@@ -61,7 +61,7 @@ const restyle = () => { if (S) P.look = ITEMS.look(WORLD.PLAYERS[S.look] || WORL
 let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
 
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
-function save(force) { if (!S || !MAP) return; ITEMS.badgesNew(S).forEach((b, i) => setTimeout(() => { banner('Nueva insignia: ' + b.name); blip(1175, .15); }, i * 2600)); Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); syncSave(force === true); }
+function save(force) { if (!S || !MAP) return; ITEMS.badgesNew(S).forEach((b, i) => setTimeout(() => { banner('¡Nuevo sello! ' + b.name); blip(1175, .15); }, i * 2600)); Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); syncSave(force === true); }
 
 /* ---------- progreso de los testers en la nube ----------
    Solo funciona en el enlace de Claude con la sesión iniciada (capacidad «db»).
@@ -320,9 +320,15 @@ function panel(title, hello, rows) {
   SHOP.open({ title, hello, onClose: next => { busy = false; save(); next && next(); }, rows });
 }
 /* mensajes al móvil (sirven para dar misiones estés donde estés) */
-function phoneMsg(id, from, text) {
+function phoneMsg(id, from, text, ask) {
   if (!S || S.msgs.some(m => m.id == id)) return;
-  S.msgs.push({ id, from, text, read: false }); save();
+  const m = { id, from, text, read: false }; S.msgs.push(m); save();
+  if (ask) { // aviso con pregunta: «X te envía un mensaje de texto, ¿quieres leerlo?»
+    blip(1320, .08); setTimeout(() => blip(1320, .08), 170);
+    return say('', [from + ' te envía un mensaje de texto.'], () => choose('Mensaje de ' + from, '¿Quieres leerlo?', [
+      { name: 'Leerlo ahora', desc: 'Ver qué te cuenta.', label: 'Leer', fn: () => { m.read = true; save(); say(from, text); } },
+      { name: 'Más tarde', desc: 'Lo tendrás en Menú → Móvil.', label: 'Luego', fn: () => {} }]));
+  }
   setTimeout(() => { banner('Nuevo mensaje de ' + from); blip(1320, .08); setTimeout(() => blip(1320, .08), 170); }, 300);
 }
 

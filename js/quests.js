@@ -70,7 +70,7 @@ function talk(n, G) {
     if (S.mq == 4) {
       G.say(n.name, T().mqThanks, () => {
         S.mq = 5; give(S, 'mapamundi'); G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
-        G.say('', T().mqGot, () => G.banner('Objetivo: cruza el puente'));
+        G.say('', T().mqGot, () => G.say(n.name, T().stampDecano, () => G.banner('Objetivo: cruza el puente')));
       });
       return true;
     }
@@ -228,7 +228,7 @@ function elecAlcalde(n, G) {
   }));
   if (S.cq == 16) return G.say(n.name, T().elecPista3);
   if (S.cq == 17 || S.cq == 18) return G.say(n.name, T().elecGruñon);
-  if (S.cq == 19) return G.giveOwl(n.name, T().cqOwl, () => { S.cq = 20; G.save(); G.banner('Misión cumplida: Alcalde por un día'); G.msg('cqAndra', 'Andra', T().cqAndraMsg.map(l => l.replace('{nombre}', S.name))); });
+  if (S.cq == 19) return G.giveOwl(n.name, T().cqOwl, () => { S.cq = 20; G.save(); G.say(n.name, T().stampAlcalde, () => { G.banner('Misión cumplida: Alcalde por un día'); G.msg('cqAndra', 'Andra', T().cqAndraMsg.map(l => l.replace('{nombre}', S.name)), true); }); });
   G.say(n.name, T().elecFin);
 }
 function pistaObj(G, n, need, hello, id, win, done, next, banner, pay) {

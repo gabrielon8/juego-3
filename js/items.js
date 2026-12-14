@@ -90,21 +90,12 @@ const LIST = [
 for (let i = 1; i <= 9; i++) LIST.push({ id: 'cofre' + i, cat: 'cofre', name: 'Cofre ' + i, perm: true, icon: ['clover', '#c8a040'], desc: '' });
 const BY = Object.fromEntries(LIST.map(i => [i.id, i]));
 /* Pasaporte Sabiondo: insignias que se consiguen jugando (las «future» son los próximos capítulos) */
-const BADGE_DONE = (S, ids) => ids.every(x => S.defeated.includes(x));
+/* Pasaporte Sabiondo: solo las misiones principales dan sello (las secundarias, como la casa del árbol, no) */
 const BADGES = [
-  { id: 'mapa', name: 'Exploradora o explorador', desc: 'Consigue el Mapamundi.', icon: ['map', '#58ac4a'], ok: S => S.mq >= 5 },
-  { id: 'bosque', name: 'Campeón del Bosque', desc: 'Gana a los 4 aprendices.', icon: ['star', '#f0c040'], ok: S => BADGE_DONE(S, ['leo', 'clara', 'bruno', 'elvira']) },
-  { id: 'movil', name: 'Siempre conectado', desc: 'Consigue el móvil de mamá.', icon: ['phone', '#3a8ad8'], ok: S => S.pq >= 3 },
-  { id: 'tom', name: 'Amigo del mundo', desc: 'Habla en inglés con Tom.', icon: ['globe', '#4f98e8'], ok: S => S.xq >= 2 },
-  { id: 'leyenda', name: 'Descifrador', desc: 'Descifra la vieja leyenda del Trol.', icon: ['scroll', '#c8502a'], ok: S => S.sq >= 6 },
-  { id: 'arbol', name: 'Casa en las ramas', desc: 'Sube a la casa del árbol de Tom.', icon: ['bear', '#b87a3e'], ok: S => S.tc >= 2 },
-  { id: 'consola', name: 'Mente brillante', desc: 'Supera los 4 juegos de la consola.', icon: ['pad', '#7a58c8'], ok: S => (S.cons || []).length >= 4 },
-  { id: 'cofres', name: 'Cazatesoros', desc: 'Abre 5 cofres escondidos.', icon: ['clover', '#c8a040'], ok: S => S.owned.filter(x => /^cofre/.test(x)).length >= 5 },
-  { id: 'regalos', name: 'Amigo de todos', desc: 'Consigue los 4 regalos de los vecinos.', icon: ['book', '#e8584a'], ok: S => ['rCuadro', 'rCatalejo', 'rPlanta', 'rGlobo'].every(x => S.owned.includes(x)) },
-  { id: 'conc', name: 'Inspector municipal', desc: 'Comprueba las 6 concejalías.', icon: ['hourglass', '#9a5ad0'], ok: S => S.cq >= 9 },
-  { id: 'alcalde', name: 'Alcalde por un día', desc: 'Termina la misión de Concordia.', icon: ['cap', '#e03c3c'], ok: S => S.cq >= 20 },
-  { id: 'trol', name: 'Amigo del Trol', desc: 'Próximamente: la cueva del Trol.', icon: ['bolt', '#9a9aa8'], future: true, ok: () => false },
-  { id: 'torre', name: 'Sabio de la Torre', desc: 'Próximamente: la Torre de los Sabios.', icon: ['star', '#9a9aa8'], future: true, ok: () => false }
+  { id: 'decano', name: 'Sello del Decano Augusto', desc: 'Consigue el Mapamundi: el Decano te sella el pasaporte.', icon: ['map', '#58ac4a'], ok: S => S.mq >= 5 },
+  { id: 'alcalde', name: 'Sello del alcalde Rafael', desc: 'Termina «Alcalde por un día»: el alcalde te sella el pasaporte.', icon: ['cap', '#e03c3c'], ok: S => S.cq >= 20 },
+  { id: 'trol', name: 'Sello del Trol', desc: 'Próximamente: la cueva del Trol.', icon: ['bolt', '#9a9aa8'], future: true, ok: () => false },
+  { id: 'torre', name: 'Sello de la Torre de los Sabios', desc: 'Próximamente: el reto final del juego.', icon: ['star', '#9a9aa8'], future: true, ok: () => false }
 ];
 const badgesEarned = S => BADGES.filter(b => b.ok(S)).map(b => b.id);
 /* insignias recién conseguidas (las apunta en S.badges); solo cuenta si ya tienes el pasaporte */
@@ -154,8 +145,9 @@ function migrate(S) {
   if (S.cq == null) S.cq = 0; // Alcalde por un día: 0 sin dar · 1 avisado, ve a la comisaría · 2 inscrito · 3 el alcalde habla (concejalías reunidas)
   if (S.tc == null) S.tc = 0; // casa del árbol de Tom: 0 sin avisar · 1 Tom ha llamado · 2 ya has entrado
   if (!Array.isArray(S.cons)) S.cons = [];
-  if (S.tut && !S.owned.includes('pasaporte')) { S.owned.push('pasaporte'); S.badges = BADGES.filter(b => b.ok(S)).map(b => b.id); } // partidas antiguas: pasaporte con lo ya conseguido
+  if (S.tut && S.mq >= 1 && !S.owned.includes('pasaporte')) { S.owned.push('pasaporte'); S.badges = BADGES.filter(b => b.ok(S)).map(b => b.id); } // partidas antiguas: pasaporte con lo ya conseguido
   if (!Array.isArray(S.badges)) S.badges = [];
+  if (S.owned.includes('pasaporte')) S.badges = BADGES.filter(b => b.ok(S)).map(b => b.id); // solo sellos vigentes
   if (S.tcN == null) S.tcN = 0; // veces que has oído las indicaciones de Tom (la 1.ª con traducción)
   if (S.tm == null) S.tm = 0; // segundos jugados (solo cuenta con la pestaña visible y en el mapa)
   if (S.sqCode == null) S.sqCode = ''; // código de 4 dígitos de esta partida, ej. '4827'
