@@ -150,7 +150,7 @@ const SOC = [
   Q('Una montaña y una llanura lejos del mar son un paisaje de…', 'interior', ['costa', 'isla', 'puerto'], 'Los paisajes de interior no están junto al mar.', 'Están lejos del mar.'),
   Q('Un trozo de tierra rodeado de agua por todas partes es…', 'una isla', ['un cabo', 'un valle', 'una península'], 'Una isla está rodeada de agua; una península, por casi todos lados.', 'Está rodeada de mar.'),
   Q('Los archipiélagos de España son…', 'Baleares y Canarias', ['Cataluña y Aragón', 'Madrid y Navarra', 'Galicia y Asturias'], 'Baleares está en el Mediterráneo y Canarias, en el Atlántico.', 'Son islas.'),
-  Q('El pico más alto de España es el Teide. ¿En qué isla está?', 'Tenerife', ['Mallorca', 'Ibiza', 'Menorca'], 'El Teide (3 718 m) está en Tenerife, en las islas Canarias.', 'Es una de las Canarias.'),
+  Q('El pico más alto de España es el Teide. ¿En qué isla está?', 'Tenerife', ['Mallorca', 'Ibiza', 'Menorca'], 'El Teide (más de 3 700 m) está en Tenerife, en las islas Canarias.', 'Es una de las Canarias.'),
   Q('La sierra de Guadarrama, con el pico Peñalara, está en…', 'la Comunidad de Madrid', ['Andalucía', 'Galicia', 'Cataluña'], 'El Peñalara es el pico más alto de la Comunidad de Madrid.', 'Está al norte de Madrid.'),
   Q('Los Pirineos son las montañas que separan España de…', 'Francia', ['Portugal', 'Italia', 'Marruecos'], 'Los Pirineos están en el norte de España, en la frontera con Francia.', 'Están al norte.'),
   Q('¿Cuál de estas acciones cuida el paisaje?', 'reciclar y no dejar basura', ['tirar basura al río', 'cortar muchos árboles', 'hacer fuego en el bosque'], 'Cuidar el paisaje es no ensuciarlo ni dañarlo.', 'Piensa en lo que ayuda a la naturaleza.')
@@ -207,18 +207,31 @@ function repasoQ(level, solo) {
 }
 /* dificultad por nivel del rival: nivel 1 (tutorial, Leo) casi todo fácil · 2 (Clara, Bruno) fácil y medio ·
    3 (Elvira, Abuelo) medio y difícil · 4 o más sobre todo difíciles. Los índices son los de cada banco. */
+/* preguntas añadidas después (js/repaso-3b.js): cada una lleva su nivel de dificultad (0 fácil · 1 media · 2 difícil) */
+const TIER = new Map();
+const SUBJ = { len: 'Lengua', mat: 'Matemáticas', nat: 'Naturales', soc: 'Sociales', ing: 'Inglés' };
+function add(key, tier, items, topic) {
+  const bank = { len: LEN, mat: MAT, nat: NAT, soc: SOC, ing: ING, arte: ARTE }[key];
+  for (const it of items) {
+    let e = it;
+    if (topic && SUBJ[key]) e = typeof it == 'function' ? () => ({ ...it(), subj: SUBJ[key], topic }) : { ...it, subj: SUBJ[key], topic };
+    bank.push(e); TIER.set(e, tier);
+  }
+}
 const FACIL = { len: [0, 1, 2, 6, 9, 14, 17, 22, 23, 24, 25, 26, 27], mat: [3, 9, 10, 11, 12, 15, 16, 17], nat: [2, 6, 7, 8, 9, 10, 14, 15, 16, 17], soc: [0, 1, 2, 3, 5, 9, 10, 11, 12, 13, 14, 15, 16, 20, 21], ing: [0, 1, 2, 3, 4, 10, 12, 13] };
 const DIFIC = { len: [3, 4, 5, 11, 12, 13, 19, 21], mat: [0, 5, 6, 14, 18], nat: [1, 3, 5, 11], soc: [6, 8, 17, 18, 19], ing: [5, 6] };
 const PESOS = [[.75, .25, 0], [.35, .5, .15], [.15, .5, .35], [.05, .4, .55]];
 function porNivel(f, level) {
   const key = f[0], bank = f[1], w = PESOS[Math.min(Math.max((level | 0) || 1, 1), 4) - 1];
-  const tier = i => FACIL[key].includes(i) ? 0 : DIFIC[key].includes(i) ? 2 : 1;
+  const tier = (e, i) => TIER.has(e) ? TIER.get(e) : FACIL[key].includes(i) ? 0 : DIFIC[key].includes(i) ? 2 : 1;
   let t = Math.random() < w[0] ? 0 : Math.random() < w[1] / (1 - w[0] || 1) ? 1 : 2;
-  for (const k of [t, 1, 0, 2]) { const c = bank.filter((_, i) => tier(i) == k); if (c.length) return c; }
+  for (const k of [t, 1, 0, 2]) { const c = bank.filter((e, i) => tier(e, i) == k); if (c.length) return c; }
   return bank;
 }
 CONTENT.challenge = (topic, level) => topic == 'repaso' ? repasoQ(level) : /^repaso:/.test(topic) ? repasoQ(level, topic.slice(7)) : orig(topic, level); // «repaso:len» = solo Lengua, etc. (sala El Reto)
 CONTENT.repasoStats = () => ({ preguntas: asked, arte });
 CONTENT.repasoReset = () => { asked = 0; arte = 0; };
+CONTENT.repasoAdd = add; // para js/repaso-3b.js
+CONTENT.repasoH = { R, pick, shuf, pickN, Q, N, ord, digs, noCarry, noBorrow, carries, borrows };
 CONTENT.repasoBanks = { len: LEN, mat: MAT, nat: NAT, soc: SOC, ing: ING, arte: ARTE }; // para comprobar el banco
 })();

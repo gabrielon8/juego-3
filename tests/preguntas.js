@@ -6,7 +6,7 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const ctx = { console, Math, window: {}, setTimeout, clearTimeout }; ctx.window = ctx; vm.createContext(ctx);
 const dir = path.join(__dirname, '..', 'js');
-for (const f of ['content-3', 'repaso-3', 'ciudad-3', 'temas']) vm.runInContext(fs.readFileSync(path.join(dir, f + '.js'), 'utf8') + '\n;this.CONTENT = typeof CONTENT != "undefined" ? CONTENT : this.CONTENT; this.TEMAS = typeof TEMAS != "undefined" ? TEMAS : undefined;', ctx, { timeout: 5000, filename: f + '.js' });
+for (const f of ['content-3', 'repaso-3', 'repaso-3b', 'ciudad-3', 'temas']) vm.runInContext(fs.readFileSync(path.join(dir, f + '.js'), 'utf8') + '\n;this.CONTENT = typeof CONTENT != "undefined" ? CONTENT : this.CONTENT; this.TEMAS = typeof TEMAS != "undefined" ? TEMAS : undefined;', ctx, { timeout: 5000, filename: f + '.js' });
 const C = ctx.CONTENT, T = ctx.TEMAS;
 let total = 0; const fallos = [];
 function mira(donde, q, pista) {
