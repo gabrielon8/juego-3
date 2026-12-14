@@ -468,7 +468,28 @@ function doorc(c, ox, oy, o) {
   R(c, ox + 2, oy + 1, 12, 5, OUT); R(c, ox + 3, oy + 2, 10, 3, o.col || '#4aa8c8');
   R(c, ox + 10, oy + 21, 2, 2, '#f0c040');
 }
+/* el gran árbol del pueblo con una casa entre las ramas (3×3) */
+function treehouse(c, ox, oy, o) {
+  const sd = (o.x * 3 + o.y) % 7;
+  R(c, ox + 6, oy + 44, 34, 3, G.dark); R(c, ox + 9, oy + 47, 28, 1, G.dark);
+  blob(c, ox, oy + 2, 24, 28, 12, 14, 11, sd, LEAF); blob(c, ox + 24, oy + 2, 24, 28, 12, 14, 11, sd + 2, LEAF);
+  blob(c, ox + 10, oy, 28, 16, 14, 8, 9, sd + 1, LEAF);
+  R(c, ox + 19, oy + 24, 10, 22, '#7a4a26'); R(c, ox + 19, oy + 24, 2, 22, '#9a6236'); R(c, ox + 27, oy + 24, 2, 22, '#55321a'); // tronco
+  R(c, ox + 17, oy + 43, 14, 2, '#55321a');
+  R(c, ox + 6, oy + 24, 36, 4, OUT); R(c, ox + 7, oy + 25, 34, 2, '#b8803a'); R(c, ox + 7, oy + 25, 34, 1, '#d8a050'); // plataforma
+  R(c, ox + 11, oy + 12, 26, 13, OUT); R(c, ox + 12, oy + 13, 24, 11, '#c8904a'); // cabaña
+  for (const x of [16, 20, 24, 28, 32]) R(c, ox + x, oy + 13, 1, 11, '#a8703a');
+  R(c, ox + 15, oy + 16, 7, 6, OUT); R(c, ox + 16, oy + 17, 5, 4, '#8cc8f0'); R(c, ox + 16, oy + 17, 5, 1, '#c8e8fa'); R(c, ox + 18, oy + 17, 1, 4, OUT); // ventana
+  R(c, ox + 26, oy + 16, 7, 8, OUT); R(c, ox + 27, oy + 17, 5, 7, '#7a4a26'); R(c, ox + 27, oy + 17, 5, 1, '#9a6236'); P(c, ox + 30, oy + 21, '#f0c040'); // puerta
+  for (let r = 0; r < 9; r++) { const w = 10 + r * 3, x0 = Math.round(24 - w / 2); R(c, ox + x0, oy + 3 + r, w, 1, '#c8423a'); P(c, ox + x0, oy + 3 + r, OUT); P(c, ox + x0 + w - 1, oy + 3 + r, OUT); }
+  R(c, ox + 8, oy + 12, 32, 2, OUT); R(c, ox + 9, oy + 12, 30, 1, '#8a2a28'); R(c, ox + 21, oy + 2, 6, 1, OUT);
+  R(c, ox + 24, oy - 2, 1, 5, OUT); R(c, ox + 25, oy - 2, 4, 3, '#f0c040'); // bandera
+  R(c, ox + 12, oy + 28, 1, 16, '#d8b060'); R(c, ox + 16, oy + 28, 1, 16, '#d8b060'); // escalera de cuerda
+  for (let y = 31; y < 44; y += 3) R(c, ox + 12, oy + y, 5, 1, '#a87a30');
+  blob(c, ox + 33, oy + 16, 15, 15, 7.5, 7.5, 6.5, sd + 3, LEAF); blob(c, ox, oy + 17, 12, 12, 6, 6, 5.5, sd + 4, LEAF);
+}
 const OBJ = {
+  treehouse: { w: 3, h: 3, draw: treehouse },
   tree: { w: 2, h: 2, draw: tree }, bush: { w: 1, h: 1, draw: bush }, rock: { w: 1, h: 1, draw: rock }, runestone: { w: 1, h: 1, draw: runestone },
   fence: { w: 1, h: 1, draw: fence }, sign: { w: 1, h: 1, draw: sign },
   building: { draw: building }, shelf: { w: 1, h: 2, draw: shelf }, table: { h: 1, draw: table },

@@ -228,6 +228,7 @@ function phone(onClose) {
   open({
     title: 'Móvil', onClose, head: S => { const n = S.msgs.filter(m => !m.read).length; return n ? `${n} sin leer` : ''; },
     rows: S => [{ icon: ['phone', '#3a8ad8'], name: 'Llamar a mamá', desc: 'Te recuerda qué tienes que hacer ahora.', btn: { label: 'Llamar', fn: () => { close(() => GAME.call()); } } },
+      ...(S.tc >= 1 ? [{ icon: ['phone', '#2f9e6a'], name: 'Llamar a Tom', desc: 'Repite las indicaciones para llegar a la casa del árbol.', btn: { label: 'Llamar', fn: () => { close(() => GAME.callTom()); } } }] : []),
       ...S.msgs.slice().reverse().map(m => ({ badge: m.read ? 'LEÍDO' : 'NUEVO', name: m.from, desc: GAME.fmt(m.text[0]),
         btn: { label: 'Leer', fn: () => { m.read = true; close(() => GAME.say(m.from, m.text)); } } }))]
   });

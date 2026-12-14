@@ -82,7 +82,9 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .building('library', 21, 3, 6, 4, 3, 'biblioteca', 5, 7)
   .building('school', 3, 10, 9, 5, 4, 'colegio', 6, 8)
   .building('shop', 19, 11, 5, 4, 2, 'tienda', 4, 5)
-  .obj('tree', 17, 18).obj('tree', 24, 18).obj('bush', 11, 21).obj('bush', 12, 21).obj('bush', 2, 5).obj('rock', 26, 13, { act: 'roca' })
+  .obj('tree', 17, 18, { need: '!tc:1' }).obj('tree', 24, 18)
+  /* casa del árbol de Tom: el árbol grande junto al camino, desde que Tom llama (S.tc >= 1) */
+  .obj('treehouse', 16, 17, { need: 'tc:1', act: 'casaarbol' }).obj('bush', 11, 21).obj('bush', 12, 21).obj('bush', 2, 5).obj('rock', 26, 13, { act: 'roca' })
   .sign(12, 2, ['PUEBLO ABECEDARIO', '«Donde cada letra cuenta».'])
   .sign(12, 13, ['COLEGIO ABECEDARIO', 'Horario: de 9:00 a 14:00.'])
   .sign(18, 14, ['TIENDA DEL SABER', 'Pócimas, conjuros, ataques y equipo.', '¡Mejora tus atributos y prepárate para los duelos!'])
@@ -99,7 +101,7 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   /* camino al este (a la Ciudad de Concordia): cortado por un árbol caído hasta acabar la leyenda del Trol */
   .obj('fallen', 27, 15, { need: '!ciudad', act: 'arbol' }).obj('cone', 27, 14, { need: '!ciudad' }).obj('cone', 27, 17, { need: '!ciudad' })
   .npc('guarda', 'Guarda Olmo', 26, 16, LOOK.guarda, ['…'], { dir: 'right', show: S => !cityOpen(S) })
-  .npc('guarda2', 'Guarda Olmo', 26, 14, LOOK.guarda, ['…'], { dir: 'down', show: S => cityOpen(S) })
+  .npc('guarda2', 'Guarda Olmo', 25, 14, LOOK.guarda, ['…'], { dir: 'down', show: S => cityOpen(S) })
   .npc('alcaldesa', 'Alcaldesa Carmen', 16, 13, LOOK.alcaldesa, ['¡Gracias a ti el pueblo está precioso! Pronto tendré nuevos proyectos.'], { dir: 'left' })
   .npc('lola', 'Lola', 22, 17, LOOK.lola, ['¡Vuelve cuando quieras!'], { show: S => S && S.town.includes('mercado') })
   .trainer('leo', 'Aprendiz Leo', 16, 2, LOOK.nino1, 'left', 3, {
@@ -258,8 +260,14 @@ M.casa = room('casa', 'Tu casa', 10, 9, 'w').rect('r', 3, 4, 3, 2).rect('m', 4, 
   .obj('poster', 5, 1, { need: 'poster' }).obj('frameArt', 7, 1, { need: 'cuadro' })
   .obj('globe', 1, 6, { need: 'globo' }).obj('fishtank', 8, 6, { need: 'pecera' }).obj('telescope', 2, 3, { need: 'telescopio' })
   .npc('mama', 'Mamá', 6, 6, LOOK.mama, ['¡Hola, {nombre}! ¿Vienes a descansar un rato?', '¡Listo! Ya has recuperado toda tu energía.'])
-  .npc('tom', 'Tom', 3, 6, LOOK.tom, ['Hello again, {nombre}! Nice to see you!', '(Significa: «¡Hola otra vez! ¡Qué bien verte!»)'], { dir: 'right', show: S => S && S.xq >= 1 })
+  .npc('tom', 'Tom', 3, 6, LOOK.tom, ['Hello again, {nombre}! Nice to see you!', '(Significa: «¡Hola otra vez! ¡Qué bien verte!»)'], { dir: 'right', show: S => S && S.xq >= 1 && !(S.tc >= 1) })
   .warp(4, 7, 'pueblo', 5, 7, 'down');
+
+/* ---------- CASA DEL ÁRBOL (Tom) ---------- */
+M.casaarbol = room('casaarbol', 'Casa del árbol', 10, 8, 'w').rect('r', 3, 3, 4, 2).rect('m', 4, 6, 1, 1)
+  .obj('shelf', 1, 1).obj('winIn', 3, 1).obj('winIn', 6, 1).obj('picture', 8, 1).obj('plant', 8, 3)
+  .npc('tom2', 'Tom', 6, 4, LOOK.tom, ['Isn\'t it great, {nombre}? I love our treehouse!', 'Come here whenever you want!'], { dir: 'left' })
+  .warp(4, 6, 'pueblo', 15, 18, 'left');
 
 /* ---------- COLEGIO ---------- */
 M.colegio = room('colegio', 'Colegio Abecedario', 14, 11, 'w')
@@ -379,6 +387,33 @@ const STORY = {
     'Tom saca de la mochila una bolsa de galletas: «Biscuits for you!». (¡Galletas para ti! Guárdalas: seguro que algún día alguien las agradecerá.)',
     'Has conseguido 2 galletas de Tom. ¡Y has practicado inglés sin darte cuenta!'
   ],
+  /* Misión secundaria · La casa del árbol (S.tc): Tom llama y da indicaciones en inglés (la 1.ª vez con traducción) */
+  tcRing: ['¡Riiing, riiing! Te suena el móvil otra vez.', 'Es Tom. Habla muy deprisa y muy contento…'],
+  tcCall: [
+    ['Hello, {nombre}! It\'s Tom!', '(«¡Hola, {nombre}! ¡Soy Tom!»)'],
+    ['We built a treehouse! Come and see it!', '(«¡Hemos construido una casa en el árbol! ¡Ven a verla!»)'],
+    ['Get a pen and paper. Write down my directions.', '(«Saca papel y bolígrafo. Apunta mis indicaciones.»)'],
+    ['Go to the big grey rock in the village.', '(«Ve a la roca grande y gris del pueblo.»)'],
+    ['Stand with your back to the rock.', '(«Ponte de espaldas a la roca.»)'],
+    ['Walk one step forward.', '(«Camina un paso hacia delante.»)'],
+    ['Turn right, ninety degrees.', '(«Gira a la derecha, noventa grados.»)'],
+    ['Walk eleven steps forward.', '(«Camina once pasos hacia delante.»)'],
+    ['Turn left, ninety degrees.', '(«Gira a la izquierda, noventa grados.»)'],
+    ['Walk three steps forward.', '(«Camina tres pasos hacia delante.»)'],
+    ['Turn left again, ninety degrees.', '(«Gira otra vez a la izquierda, noventa grados.»)'],
+    ['The big tree is in front of you! Press A!', '(«¡El árbol grande está delante de ti! ¡Pulsa A!»)'],
+    ['If you forget something, call me again. Bye!', '(«Si se te olvida algo, llámame otra vez. ¡Adiós!»)']
+  ],
+  tcAsk: ['Tom habla en inglés y no has entendido todo. ¿Quieres que te lo cuente en español?'],
+  tcHello: 'Es el gran árbol del pueblo… ¡y ahora tiene una casa entre las ramas! Una escalera de cuerda cuelga del tronco. ¿Quieres subir?',
+  tcWelcome: [
+    ['Welcome to our treehouse, {nombre}!', '(«¡Bienvenido a nuestra casa del árbol, {nombre}!»)'],
+    ['You found it! Great job!', '(«¡La has encontrado! ¡Buen trabajo!»)'],
+    ['It is a bit empty now…', '(«Ahora está un poco vacía…»)'],
+    ['But we can decorate it together!', '(«¡Pero podemos decorarla juntos!»)']
+  ],
+  tcWelcomeEnd: ['Has encontrado la casa del árbol de Tom. Podrás volver siempre que quieras: la escalera estará ahí.', 'Misión secundaria cumplida: ¡ya tienes una base de amigos!'],
+  tcGoal: 'Tom te ha llamado: apunta sus indicaciones (puedes volver a llamarle desde el móvil) y sigue el camino desde la roca gris del pueblo hasta la casa del árbol.',
   msgTom: [
     'Hi, {nombre}! It\'s Tom. Good luck with the Troll!',
     '(Significa: «¡Hola, {nombre}! Soy Tom. ¡Buena suerte con el Trol!»)',

@@ -270,10 +270,38 @@ function step(mapId, P, G) {
   }
   if (S.xq >= 2 && WORLD.cityOpen(S) && !S.msgs.some(m => m.id == 'ciudad1')) G.msg('ciudad1', 'Profe Luna', T().msgCiudad); // el árbol ya no corta el camino
   if (S.xq >= 2 && !S.msgs.some(m => m.id == 'leyenda1')) G.msg('leyenda1', 'Profe Luna', T().msgLeyenda1); // la misión de la leyenda llega por el móvil
+  if (S.sq >= LEY && !S.tc) { // acabada la leyenda, Tom llama: ha construido una casa en el árbol (misión secundaria)
+    G.sfx(1320, .08); setTimeout(() => G.sfx(1320, .08), 180);
+    G.say('', T().tcRing, () => tomCall(G, true));
+    return true;
+  }
   if (mapId != 'bosque' || P.y > 8 || S.xq || S.pq < 3 || !allBeaten(S)) return false;
   G.sfx(1320, .08); setTimeout(() => G.sfx(1320, .08), 180);
   G.say('', T().xqRing, () => { S.xq = 1; G.save(); G.banner('Objetivo: vuelve a casa'); });
   return true;
+}
+
+/* ---------- Misión secundaria · La casa del árbol (S.tc: 0 sin avisar · 1 Tom ha llamado · 2 ya has entrado) ---------- */
+/* Tom da las indicaciones en inglés: la 1.ª vez con traducción; después solo en inglés (con opción de pedir la traducción) */
+function tomCall(G, first) {
+  const S = G.S, nm = t => t.replace(/\{nombre\}/g, S.name), withEs = !(S.tcN | 0);
+  const lines = []; for (const [en, es] of T().tcCall) { lines.push(nm(en)); if (withEs) lines.push(nm(es)); }
+  S.tcN = (S.tcN | 0) + 1;
+  G.say('Tom', lines, () => {
+    if (first) { S.tc = 1; G.save(); G.recompile(); G.banner('Misión: la casa del árbol'); }
+    if (!withEs) G.choose('Tom', T().tcAsk[0], [
+      { badge: 'ES', name: 'Sí, en español', desc: 'Mamá me lo cuenta despacio.', label: 'Traducir', fn: () => G.say('', T().tcCall.map(l => nm(l[1])), () => {}) },
+      { badge: 'EN', name: 'No, ya lo tengo apuntado', desc: '', label: 'Vale', fn: () => {} }]);
+  });
+}
+function enterTree(G) {
+  const S = G.S, nm = t => t.replace(/\{nombre\}/g, S.name);
+  G.go('casaarbol', 4, 6, 'up', () => {
+    if (S.tc != 1) return;
+    S.tc = 2; G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
+    const lines = []; for (const [en, es] of T().tcWelcome) lines.push(nm(en), nm(es));
+    G.say('Tom', lines, () => G.say('', T().tcWelcomeEnd, () => G.banner('Misión cumplida: la casa del árbol')));
+  });
 }
 
 /* ---------- Misión 4 · La leyenda del Trol ---------- */
@@ -309,6 +337,12 @@ function act(a, G) {
     return true;
   }
   if (a == 'arbol') { G.say('', T().arbol); return true; }
+  if (a == 'casaarbol') {
+    G.choose('Casa del árbol', T().tcHello, [
+      { badge: 'SÍ', name: 'Subir a la casa', desc: 'Por la escalera de cuerda.', label: 'Subir', fn: () => enterTree(G) },
+      { badge: 'NO', name: 'Ahora no', desc: '', label: 'Salir', fn: () => {} }]);
+    return true;
+  }
   if (a == 'clue:1') { cartel(G); return true; }
   if (a == 'clue:2') { pistaObj(G, ['La bolsa de papeletas', ['poster', '#4a8ae8']], 14, T().bolsaHello, 'pista2', T().bolsaWin, T().bolsaDone, 15, 'Pista 2 conseguida: vuelve con el alcalde', 10); return true; }
   if (a == 'clue:3') { pistaObj(G, ['La nota arrugada', ['scroll', '#c8502a']], 16, T().notaHello, 'pista3', T().notaWin, T().notaDone, 17, 'Pista 3: busca a Don Cascarrabias', 10); return true; }
@@ -419,6 +453,7 @@ function goalEnd(S) {
   if (S.pq == 3 && !S.xq) return 'Acércate a la guarida del Trol, al norte del bosque.';
   if (S.xq == 1) return 'Vuelve a casa: mamá te ha llamado, ha llegado Tom, un amigo que solo habla inglés.';
   if (S.xq >= 2 && S.sq < LEY) return goalLey(S);
+  if (S.xq >= 2 && S.tc == 1) return T().tcGoal;
   if (S.xq >= 2 && S.cq == 1) return polisBeaten(S) ? 'Habla con la Inspectora Marta, en la comisaría, para inscribirte.' : `Ve a la comisaría (al sur de la plaza de Concordia) y supera a los 3 agentes (${POLIS.filter(id => S.defeated.includes(id)).length}/3).`;
   if (S.xq >= 2 && S.cq == 2) return 'Ve al ayuntamiento de Concordia y habla con el alcalde Rafael.';
   if (S.xq >= 2 && S.cq >= 3 && S.cq < 9) return `Ve a la concejalía de ${T().conc[CONCS[S.cq - 3]].name}, en el ayuntamiento, y comprueba que funciona.`;
@@ -448,5 +483,5 @@ function goal(S) {
     'Vuelve con el Decano, en el bosque, para recoger el Mapamundi.'][S.mq] || null;
 }
 
-return { ANDRA_HOUSE, talk, read, useKey, lock, goal, goalEnd, enter, tick, step, act, wildSpecial, animal };
+return { ANDRA_HOUSE, callTom: G => tomCall(G, false), talk, read, useKey, lock, goal, goalEnd, enter, tick, step, act, wildSpecial, animal };
 })();
