@@ -555,7 +555,7 @@ function useKey(id, G) {
 
 /* puertas cerradas: devuelve las frases o null si se puede pasar */
 function lock(wp, S) {
-  if (wp.lock == 'reto' && !(S.tut >= 1)) return T().retoLock;
+  if (wp.lock == 'reto' && !(S.tc >= 2)) return T().retoLock; // se abre tras la casa del árbol: primero, la historia
   if (wp.lock == 'andra' && S.mq < 3) return T().mqLocked;
   if (wp.lock == 'ciudad' && !WORLD.cityOpen(S)) return T().ciudadLock; // el árbol caído cierra el camino hasta acabar la leyenda
   return null;

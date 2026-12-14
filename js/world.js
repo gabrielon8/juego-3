@@ -337,7 +337,7 @@ M.colegio = room('colegio', 'Colegio Abecedario', 14, 11, 'w')
   .npc('profe', 'Profe Luna', 9, 3, LOOK.profe, ['Recuerda: la sabiduría se gana paso a paso.', 'Si te atascas, vuelve a hablar conmigo o mira el menú.'])
   .npc('alu1', 'Irene', 5, 6, LOOK.nina1, ['¿Sabías que dividir es repartir en partes iguales? ¡Estoy repasando mates!'], { dir: 'up' })
   .npc('alu2', 'Pablo', 10, 8, LOOK.nino1, ['Yo quiero ser el que más sabe de toda la clase. ¡Estoy repasando todo el trimestre!'], { dir: 'up' })
-  .obj('doorc', 11, 1, { col: '#8a4ae8' }).sign(10, 3, ['EL RETO', '¿Cuántos rivales aguantas? Entra por la puerta morada.'])
+  .obj('doorc', 11, 1, { col: '#8a4ae8' }).sign(10, 3, ['EL RETO', '¿Cuántos rivales aguantas? Sala de práctica para quien ya ha estado en la casa del árbol de Tom.'])
   .warp(11, 2, 'reto', 4, 6, 'up').lock('reto')
   .warp(6, 9, 'pueblo', 7, 15, 'down');
 for (const [x, y] of [[3, 5], [5, 5], [8, 5], [10, 5], [3, 7], [5, 7], [8, 7], [10, 7]]) M.colegio.obj('desk', x, y);
@@ -474,7 +474,7 @@ const STORY = {
     ['The big tree is in front of you! Press A!', '(«¡El árbol grande está delante de ti! ¡Pulsa A!»)'],
     ['If you forget something, call me again. Bye!', '(«Si se te olvida algo, llámame otra vez. ¡Adiós!»)']
   ],
-  retoLock: ['La puerta morada está cerrada con llave.', 'Primero hay que acabar la clase con la Profe Luna.'],
+  retoLock: ['La puerta morada está cerrada con llave.', 'Es la sala de práctica de los más sabios. Se abrirá cuando hayas estado en la casa del árbol de Tom.'],
   reto: {
     hello: ['¡Bienvenido a EL RETO, {nombre}! Aquí vienen rivales de todo Saberia a medirse contigo.', 'Es un sitio para practicar: no hay premios gordos, pero sí récords y unas monedas cuando consigues hitos nuevos.'],
     best: 'Tu mejor marca: Torneo {a} rivales (racha de {as} aciertos) · Maratón {b} rivales (racha de {bs}).',
@@ -589,12 +589,12 @@ const STORY = {
     '¡{nombre}! Me han llegado noticias: ¡has descifrado la vieja leyenda del Trol! ¡Qué orgullosa estoy de ti!',
     'La cueva todavía no se abre. La roca gris dice que, para entender al Trol, antes hay que aprender a convivir… en la ciudad de Concordia, al este del pueblo.',
     'Pero un árbol caído corta el camino y es peligroso. En cuanto lo retiren, te avisaré por el móvil.',
-    'Mientras tanto, hay mucho que hacer: practica en «El Reto», la sala de la puerta morada de nuestro cole; decora la casa del árbol de Tom y juega a su consola; busca los cofres con candado; y mejora tu equipo en la Tienda del Saber.',
+    'Mientras tanto, hay mucho que hacer: decora la casa del árbol de Tom y juega a su consola; cuando hayas estado allí, se abrirá «El Reto», la sala de la puerta morada de nuestro cole, para practicar todo lo que quieras; busca los cofres con candado; y mejora tu equipo en la Tienda del Saber.',
     'Y si te quedas sin energía lejos de casa, busca las tiendas de campaña: apunta tu refugio y volverás allí.',
     'Y recuerda lo que dijo el Abuelo Tomás: a veces, quien asusta es quien más necesita que lo escuchen.',
     'Cada pista, cada duelo y cada cosa que aprendes te acerca a tu sueño, {nombre}: ser el Gran Sabio de Saberia.'
   ],
-  lunaWait: ['El camino del este sigue cortado por el árbol caído. En cuanto se abra, te aviso por el móvil.', 'Mientras, practica en «El Reto», decora la casa del árbol, abre cofres… ¡y no te olvides de apuntar tu código de partida!', 'Los grandes sabios también saben esperar y repasar.'],
+  lunaWait: ['El camino del este sigue cortado por el árbol caído. En cuanto se abra, te aviso por el móvil.', 'Mientras, decora la casa del árbol, practica en «El Reto» (la puerta morada del cole), abre cofres… ¡y no te olvides de apuntar tu código de partida!', 'Los grandes sabios también saben esperar y repasar.'],
   lunaCity: ['¡Ya puedes visitar la ciudad de Concordia! Cuéntame cómo te va.', 'Allí aprenderás a ser un buen ciudadano, y eso también es sabiduría. ¿Has apuntado tu código de partida?'],
   /* refugios (tiendas de campaña) */
   refugioSet: ['Es una tienda de campaña con una manta calentita.', 'Apuntas el lugar: si te quedas sin energía, volverás aquí en lugar de a casa.', '(Descansar aquí no recupera energía: para eso están la fuente, tu casa o las pócimas.)'],
