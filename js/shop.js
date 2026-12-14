@@ -183,7 +183,7 @@ function bag(onClose) {
       for (const it of [...ITEMS.LIST.filter(i => i.key), ...ITEMS.LIST.filter(i => !i.key)]) {
         if (it.perm ? !ITEMS.has(S, it.id) : !ITEMS.count(S, it.id)) continue;
         const r = { icon: it.icon, name: it.name, desc: it.desc };
-        if (it.cat == 'ropa' || it.cat == 'hogar' || it.cat == 'arbol' || it.cat == 'regalo' || it.cat == 'buho') continue; // se ven en Armario, tu cuarto y Plumo
+        if (it.cat == 'ropa' || it.cat == 'hogar' || it.cat == 'arbol' || it.cat == 'regalo' || it.cat == 'cofre' || it.cat == 'pasaporte' || it.cat == 'buho') continue; // se ven en Armario, tu cuarto y Plumo
         if (it.cat == 'clave') {
           r.tag = it.id == 'recado' && S.mq >= 3 ? `Casa n.º ${QUESTS.ANDRA_HOUSE}` : 'Objeto clave';
           r.btn = { label: it.id == 'recado' || it.id == 'leyenda' ? 'Leer' : 'Ver', fn: () => { close(() => GAME.useKey(it.id)); } };
@@ -233,5 +233,17 @@ function phone(onClose) {
         btn: { label: 'Leer', fn: () => { m.read = true; close(() => GAME.say(m.from, m.text)); } } }))]
   });
 }
-return { on: false, open, close, nav, a: act, shop, bag, attrs, market, wardrobe, works, classes, owl, phone };
+/* ---------- Pasaporte Sabiondo: insignias ---------- */
+function passport(onClose) {
+  open({
+    title: 'Pasaporte Sabiondo', onClose, head: S => `${ITEMS.badgesEarned(S).length} de ${ITEMS.BADGES.length}`,
+    hello: 'Solo las misiones principales dan sello. ¡Consíguelos todos!',
+    rows: S => ITEMS.BADGES.map(b => {
+      const ok = b.ok(S);
+      return { icon: ok ? b.icon : ['book', '#9a9aa8'], name: ok ? b.name : (b.future ? b.name : '???'), desc: ok || b.future ? b.desc : 'Sigue la aventura para conseguirlo.',
+        tag: ok ? '¡Conseguida!' : b.future ? 'Próximamente' : 'Por conseguir' };
+    })
+  });
+}
+return { on: false, open, close, nav, a: act, shop, bag, attrs, market, wardrobe, works, classes, owl, phone, passport };
 })();

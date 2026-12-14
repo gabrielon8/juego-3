@@ -87,6 +87,9 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
   .building('school', 3, 10, 9, 5, 4, 'colegio', 6, 8)
   .building('shop', 19, 11, 5, 4, 2, 'tienda', 4, 5)
   .obj('tree', 17, 18, { need: '!tc:1' })
+  .obj('chest', 27, 4, { need: '!cofre1', act: 'cofre:1' }).obj('chestOpen', 27, 4, { need: 'cofre1', act: 'cofre:1' })
+  .obj('chest', 2, 12, { need: '!cofre2', act: 'cofre:2' }).obj('chestOpen', 2, 12, { need: 'cofre2', act: 'cofre:2' })
+  .obj('chest', 27, 23, { need: '!cofre3', act: 'cofre:3' }).obj('chestOpen', 27, 23, { need: 'cofre3', act: 'cofre:3' })
   .npc('gGael', 'Gael, el pintor', 5, 2, LOOK.gael, ['…'], { dir: 'down', show: S => S && S.tc >= 2 })
   .npc('gVega', 'Vega, la astrónoma', 24, 2, LOOK.vega, ['…'], { dir: 'down', show: S => S && S.tc >= 2 })
   .npc('gFlora', 'Flora, la jardinera', 20, 21, LOOK.flora, ['…'], { dir: 'left', show: S => S && S.tc >= 2 }).obj('tree', 24, 18)
@@ -169,6 +172,11 @@ M.bosque = map('bosque', 'Bosque del Saber', 24, 36, '.', { enc: { rate: .12 } }
   .npc('nino2', 'Hugo', 12, 16, LOOK.nino2, ['Me he perdido… ¿El pueblo estaba al sur?'], { wander: 1 })
   .npc('decano', 'Decano Augusto', 13, 30, LOOK.decano, ['Sigue el camino al norte y cruza el puente. Los grandes sabios te esperan.'], { dir: 'up' })
   .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando estés preparado, volverás a por él.']);
+M.bosque
+  .obj('chest', 3, 2, { need: '!cofre4', act: 'cofre:4' }).obj('chestOpen', 3, 2, { need: 'cofre4', act: 'cofre:4' })
+  .obj('chest', 21, 2, { need: '!cofre5', act: 'cofre:5' }).obj('chestOpen', 21, 2, { need: 'cofre5', act: 'cofre:5' })
+  .obj('chest', 21, 24, { need: '!cofre6', act: 'cofre:6' }).obj('chestOpen', 21, 24, { need: 'cofre6', act: 'cofre:6' })
+  .obj('chest', 3, 33, { need: '!cofre7', act: 'cofre:7' }).obj('chestOpen', 3, 33, { need: 'cofre7', act: 'cofre:7' })
 M.bosque.warp(10, 35, 'pueblo', 14, 1, 'down').warp(11, 35, 'pueblo', 15, 1, 'down');
 
 /* ---------- CIUDAD DE CONCORDIA (Sociales, unidad 3: la localidad) ---------- */
@@ -223,6 +231,9 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .npc('nueva', 'Sofía', 36, 10, LOOK.nina1, ['Yo vivo en un bloque de pisos del Barrio Nuevo. ¡Desde mi ventana veo todo el bulevar!', 'Aquí las calles son anchas y hay mucho espacio para pasear.'], { wander: 2 })
   .npc('chico', 'Pablo', 18, 14, LOOK.nino1, ['Me encanta la plaza del Ayuntamiento. ¡Hay fuente, bancos y monumentos!'], { wander: 2 })
   .npc('obrero', 'Obrero Anselmo', 12, 29, LOOK.obrero, ['Estamos arreglando la estación. Cuando acabemos, saldrán trenes a otras provincias y comunidades.', 'Falta poco… ¡pero hoy está cerrada!'], { dir: 'up' });
+M.ciudad
+  .obj('chest', 3, 32, { need: '!cofre8', act: 'cofre:8' }).obj('chestOpen', 3, 32, { need: 'cofre8', act: 'cofre:8' })
+  .obj('chest', 43, 5, { need: '!cofre9', act: 'cofre:9' }).obj('chestOpen', 43, 5, { need: 'cofre9', act: 'cofre:9' })
 M.ciudad.npc('gDora', 'Dora, la cartógrafa', 8, 20, LOOK.dora, ['…'], { dir: 'right' })
 M.ciudad.warp(0, 18, 'pueblo', 27, 15, 'left').warp(0, 19, 'pueblo', 27, 16, 'left');
 
@@ -425,6 +436,12 @@ const STORY = {
     gDora: { intro: ['¡Hola! Soy Dora, la cartógrafa de Concordia.', 'Dibujo mapas de todas partes. ¿Y tú tienes casa en el árbol?', 'Si me ganas en un duelo, te regalo un globo terráqueo.'], win: ['¡Fantástico! Sabes mucho.', 'Toma el globo. Con él puedes viajar con el dedo.'], done: ['El mundo es enorme. ¡Sigue explorando!'] }
   },
   giftMsg: 'Regalo para la casa del árbol: {item}',
+  passGive: ['Antes de que te vayas, {nombre}… tengo algo para ti.', '¡Tu Pasaporte Sabiondo! Cuando completes una misión importante, alguien te lo sellará.', 'Lo encontrarás en el menú. ¡A ver cuántos sellos consigues!'],
+  stampDecano: ['El Decano Augusto saca un sello y lo estampa en la primera página de tu Pasaporte Sabiondo.', '«Por tu buen trabajo, ¡primer sello!»'],
+  stampAlcalde: ['El alcalde Rafael abre tu Pasaporte Sabiondo y estampa el sello de Concordia.', '«Alcalde por un día… ¡y sabio para siempre! Segundo sello.»'],
+  cofreIntro: ['Un cofre antiguo con un candado enorme.', '¡El candado se mueve! Es un Candadón y quiere un duelo de sabiduría para abrirse.'],
+  cofreDone: ['El cofre ya está abierto y vacío. ¡Gracias, Candadón!'],
+  cqAndraMsg: ['¡Hola, {nombre}! Soy Andra.', 'Estoy en la entrada de la cueva del Trol… ¡y las paredes tienen dibujos muy antiguos! Animales, manos, soles…', '¿Cómo vivían los que los pintaron? ¡Voy a averiguarlo antes que tú!', 'Ven cuando puedas. ¡Pero que sepas que voy ganando!'],
   tcAsk: ['Tom habla en inglés y no has entendido todo. ¿Quieres que te lo cuente en español?'],
   tcHello: 'Es el gran árbol del pueblo… ¡y ahora tiene una casa entre las ramas! Una escalera de cuerda cuelga del tronco. ¿Quieres subir?',
   tcWelcome: [

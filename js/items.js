@@ -77,6 +77,7 @@ const LIST = [
   { id: 'rCatalejo', cat: 'regalo', name: 'Telescopio de Vega', perm: true, icon: ['scope', '#c8a040'], desc: 'Para mirar las estrellas desde la casa.' },
   { id: 'rPlanta', cat: 'regalo', name: 'Planta de Flora', perm: true, icon: ['clover', '#58ac4a'], desc: 'Una planta muy sana.' },
   { id: 'rGlobo', cat: 'regalo', name: 'Globo de Dora', perm: true, icon: ['globe', '#4f98e8'], desc: 'Para viajar con el dedo.' },
+  { id: 'pasaporte', cat: 'pasaporte', name: 'Pasaporte Sabiondo', key: true, perm: true, icon: ['book', '#e8584a'], desc: 'Aquí se apuntan tus insignias de sabio.' },
   /* objetos clave: no se venden; los da la historia */
   { id: 'recado', cat: 'clave', name: 'Recado del Decano', key: true, perm: true, icon: ['scroll', '#c8502a'],
     desc: 'Un recado para Andra, escrito en clave de cuentas.' },
@@ -85,7 +86,25 @@ const LIST = [
   { id: 'mapamundi', cat: 'clave', name: 'Mapamundi', key: true, perm: true, icon: ['map', '#4aa860'],
     desc: 'El mapa del Reino de Saberia. Te muestra dónde estás.' }
 ];
+/* cofres escondidos (se guardan en S.owned como «cofreN»; no salen en ninguna tienda ni en la mochila) */
+for (let i = 1; i <= 9; i++) LIST.push({ id: 'cofre' + i, cat: 'cofre', name: 'Cofre ' + i, perm: true, icon: ['clover', '#c8a040'], desc: '' });
 const BY = Object.fromEntries(LIST.map(i => [i.id, i]));
+/* Pasaporte Sabiondo: insignias que se consiguen jugando (las «future» son los próximos capítulos) */
+/* Pasaporte Sabiondo: solo las misiones principales dan sello (las secundarias, como la casa del árbol, no) */
+const BADGES = [
+  { id: 'decano', name: 'Sello del Decano Augusto', desc: 'Consigue el Mapamundi: el Decano te sella el pasaporte.', icon: ['map', '#58ac4a'], ok: S => S.mq >= 5 },
+  { id: 'alcalde', name: 'Sello del alcalde Rafael', desc: 'Termina «Alcalde por un día»: el alcalde te sella el pasaporte.', icon: ['cap', '#e03c3c'], ok: S => S.cq >= 20 },
+  { id: 'trol', name: 'Sello del Trol', desc: 'Próximamente: la cueva del Trol.', icon: ['bolt', '#9a9aa8'], future: true, ok: () => false },
+  { id: 'torre', name: 'Sello de la Torre de los Sabios', desc: 'Próximamente: el reto final del juego.', icon: ['star', '#9a9aa8'], future: true, ok: () => false }
+];
+const badgesEarned = S => BADGES.filter(b => b.ok(S)).map(b => b.id);
+/* insignias recién conseguidas (las apunta en S.badges); solo cuenta si ya tienes el pasaporte */
+function badgesNew(S) {
+  if (!S.owned.includes('pasaporte')) return [];
+  const have = S.badges || (S.badges = []), fresh = BADGES.filter(b => b.ok(S) && !have.includes(b.id));
+  fresh.forEach(b => have.push(b.id));
+  return fresh;
+}
 const MAX_STACK = 5;
 
 /* mejoras del equipo: nivel 1 al comprarlo, hasta el 5; cada nivel suma +1 a su atributo */
@@ -126,6 +145,9 @@ function migrate(S) {
   if (S.cq == null) S.cq = 0; // Alcalde por un día: 0 sin dar · 1 avisado, ve a la comisaría · 2 inscrito · 3 el alcalde habla (concejalías reunidas)
   if (S.tc == null) S.tc = 0; // casa del árbol de Tom: 0 sin avisar · 1 Tom ha llamado · 2 ya has entrado
   if (!Array.isArray(S.cons)) S.cons = [];
+  if (S.tut && S.mq >= 1 && !S.owned.includes('pasaporte')) { S.owned.push('pasaporte'); S.badges = BADGES.filter(b => b.ok(S)).map(b => b.id); } // partidas antiguas: pasaporte con lo ya conseguido
+  if (!Array.isArray(S.badges)) S.badges = [];
+  if (S.owned.includes('pasaporte')) S.badges = BADGES.filter(b => b.ok(S)).map(b => b.id); // solo sellos vigentes
   if (S.tcN == null) S.tcN = 0; // veces que has oído las indicaciones de Tom (la 1.ª con traducción)
   if (S.tm == null) S.tm = 0; // segundos jugados (solo cuenta con la pestaña visible y en el mapa)
   if (S.sqCode == null) S.sqCode = ''; // código de 4 dígitos de esta partida, ej. '4827'
@@ -182,5 +204,5 @@ function look(base, S) {
   for (const slot in S.wear) { const it = BY[S.wear[slot]]; if (it) l[slot] = it.val; }
   return l;
 }
-return { ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, lvlStep, xpFor, lvlOf, foe, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
+return { BADGES, badgesEarned, badgesNew, ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, lvlStep, xpFor, lvlOf, foe, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
 })();

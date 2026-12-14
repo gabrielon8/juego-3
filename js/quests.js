@@ -56,7 +56,8 @@ function talk(n, G) {
     return true;
   }
   if (n.id == 'profe' && S.tut && !S.mq) {
-    G.say(n.name, T().mqGive, () => { S.mq = 1; G.save(); G.sfx(990, .2); G.banner('Misión: el Mapamundi'); });
+    const pass = !ITEMS.has(S, 'pasaporte');
+    G.say(n.name, [...(pass ? T().passGive : []), ...T().mqGive], () => { if (pass) { give(S, 'pasaporte'); S.badges = S.badges || []; } S.mq = 1; G.save(); G.sfx(990, .2); G.banner(pass ? 'Misión: el Mapamundi · ¡y tu Pasaporte Sabiondo!' : 'Misión: el Mapamundi'); });
     return true;
   }
   if (n.id == 'decano') {
@@ -69,7 +70,7 @@ function talk(n, G) {
     if (S.mq == 4) {
       G.say(n.name, T().mqThanks, () => {
         S.mq = 5; give(S, 'mapamundi'); G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
-        G.say('', T().mqGot, () => G.banner('Objetivo: cruza el puente'));
+        G.say('', T().mqGot, () => G.say(n.name, T().stampDecano, () => G.banner('Objetivo: cruza el puente')));
       });
       return true;
     }
@@ -117,6 +118,20 @@ function decide(G) {
 /* Misión 5 · las 6 concejalías, EN ORDEN: S.cq 3 = abierta la 1.ª … 8 = abierta la 6.ª, 9 = todas revisadas */
 const CONCS = ['sociales', 'sanidad', 'educacion', 'movilidad', 'urbanismo', 'limpieza'];
 const CONC_ICON = { sociales: ['cookie', '#e86a8a'], sanidad: ['potion', '#4ac8a0'], educacion: ['book', '#e8a83a'], movilidad: ['star', '#4a8ae8'], urbanismo: ['globe', '#8a6a40'], limpieza: ['clover', '#4aa84a'] };
+/* Cofres escondidos: el candado (un Candadón) se abre ganándole un duelo; solo se abre una vez */
+const CHESTS = {1: { coins: 12, topic: 'repaso' }, 2: { coins: 12, topic: 'repaso' }, 3: { coins: 12, topic: 'repaso' }, 4: { coins: 15, topic: 'repaso' }, 5: { coins: 15, topic: 'repaso' }, 6: { coins: 15, topic: 'repaso' }, 7: { coins: 15, topic: 'repaso' }, 8: { coins: 20, topic: 'ciudad' }, 9: { coins: 20, topic: 'ciudad' }};
+function cofre(n, G) {
+  const S = G.S, c = CHESTS[n];
+  if (S.owned.includes('cofre' + n)) return G.say('', T().cofreDone);
+  G.say('', T().cofreIntro, () => {
+    const lv = Math.max(1, BATTLE.lvlOf(S.xp));
+    G.fight({ name: 'Candadón', level: lv, ...ITEMS.foe(lv, true), wild: true, chest: true, monster: PX.makeMonster('#c8a040') }, c.topic, won => {
+      if (!won) return G.lost();
+      give(S, 'cofre' + n); S.coins += c.coins; G.recompile(); G.refresh(); G.save(); G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130);
+      G.say('', [`¡Clac! El candado se abre y dentro hay ${c.coins} monedas.`], () => G.banner(`Cofre abierto: +${c.coins} monedas`));
+    });
+  });
+}
 /* Casa del árbol · regalos: 4 vecinos te retan a un duelo y, si ganas (solo una vez), te regalan algo para la casa */
 const GIFTS = {
   gGael: { item: 'rCuadro', lv: 3, topic: 'repaso' }, gVega: { item: 'rCatalejo', lv: 4, topic: 'repaso' },
@@ -213,7 +228,7 @@ function elecAlcalde(n, G) {
   }));
   if (S.cq == 16) return G.say(n.name, T().elecPista3);
   if (S.cq == 17 || S.cq == 18) return G.say(n.name, T().elecGruñon);
-  if (S.cq == 19) return G.giveOwl(n.name, T().cqOwl, () => { S.cq = 20; G.save(); G.banner('Misión cumplida: Alcalde por un día'); });
+  if (S.cq == 19) return G.giveOwl(n.name, T().cqOwl, () => { S.cq = 20; G.save(); G.say(n.name, T().stampAlcalde, () => { G.banner('Misión cumplida: Alcalde por un día'); G.msg('cqAndra', 'Andra', T().cqAndraMsg.map(l => l.replace('{nombre}', S.name)), true); }); });
   G.say(n.name, T().elecFin);
 }
 function pistaObj(G, n, need, hello, id, win, done, next, banner, pay) {
@@ -372,6 +387,7 @@ function act(a, G) {
     return true;
   }
   if (a == 'consola') { consola(G); return true; }
+  if (a.startsWith('cofre:')) { cofre(+a.slice(6), G); return true; }
   if (a == 'arbol') { G.say('', T().arbol); return true; }
   if (a == 'casaarbol') {
     G.choose('Casa del árbol', T().tcHello, [
@@ -505,7 +521,7 @@ function goalEnd(S) {
   if (S.xq >= 2 && S.cq == 18) return 'Andra quiere un duelo contigo en la Plaza Vieja. ¡Acepta el reto!';
   if (S.xq >= 2 && S.cq == 19) return 'Vuelve con el alcalde Rafael: tiene un regalo para ti.';
   if (S.xq >= 2 && S.cq >= 20) return 'Has terminado la misión de Concordia. La cueva del Trol se abrirá más adelante: ¡practica y mejora tu equipo!';
-  if (S.xq >= 2 && !WORLD.cityOpen(S)) return 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, practica y mejora tu equipo!';
+  if (S.xq >= 2 && !WORLD.cityOpen(S)) return S.tc >= 2 ? 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, decora tu casa del árbol, juega a la consola y busca cofres con candado!' : 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, practica y mejora tu equipo!';
   if (S.xq >= 2) return 'El camino del este se ha abierto: visita la Ciudad de Concordia, a la derecha del pueblo.';
   return null;
 }
