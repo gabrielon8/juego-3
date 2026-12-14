@@ -353,7 +353,7 @@ function goal() {
   const q = QUESTS.goal(S); if (q) return q;
   const order = [['clara', 'Cruza el puente del Bosque del Saber.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
   for (const [id, t] of order) if (!beaten(id)) return t;
-  return QUESTS.goalEnd(S) || 'La guarida del Trol se abrirá muy pronto…';
+  return QUESTS.goalEnd(S) || 'En la guarida del Trol se oyen ruidos extraños…';
 }
 function gate() {
   if (S.tut || MAP.def.id != 'pueblo' || P.y > 3 || P.x < 13 || P.x > 16) return false;

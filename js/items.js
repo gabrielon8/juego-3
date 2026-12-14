@@ -94,7 +94,7 @@ const BY = Object.fromEntries(LIST.map(i => [i.id, i]));
 const BADGES = [
   { id: 'decano', name: 'Sello del Decano Augusto', desc: 'Consigue el Mapamundi: el Decano te sella el pasaporte.', icon: ['map', '#58ac4a'], ok: S => S.mq >= 5 },
   { id: 'alcalde', name: 'Sello del alcalde Rafael', desc: 'Termina «Alcalde por un día»: el alcalde te sella el pasaporte.', icon: ['cap', '#e03c3c'], ok: S => S.cq >= 20 },
-  { id: 'trol', name: 'Sello del Trol', desc: 'Próximamente: la cueva del Trol.', icon: ['bolt', '#9a9aa8'], future: true, ok: () => false }
+  { id: 'trol', name: 'Sello del Trol', desc: 'Un sello misterioso… todavía en blanco.', icon: ['bolt', '#9a9aa8'], future: true, ok: () => false }
 ];
 /* rango según el nivel: el camino hacia «Gran Sabio de Saberia» (ese título es del reto final) */
 const RANKS = ['Aprendiz de Saberia', 'Estudiante curioso', 'Lector atento', 'Explorador del Saber', 'Erudito en prácticas', 'Sabio joven', 'Sabio de Saberia', 'Maestro del Saber'];

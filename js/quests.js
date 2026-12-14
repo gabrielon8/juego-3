@@ -236,7 +236,7 @@ function concejalia(id, G) {
       if (S.cq >= 9) { G.banner('Las 6 concejalías, comprobadas'); return G.msg('cqc9', 'Alcalde Rafael', ['¡Las seis concejalías funcionan! Ven a verme al ayuntamiento: preparo las pruebas de las elecciones.']); }
       const nx = T().conc[CONCS[S.cq - 3]];
       G.msg('cqc' + S.cq, 'Alcalde Rafael', T().concNext.map(l => l.replace('{conc}', nx.name)));
-      G.banner('Se abre: ' + nx.name);
+      G.banner('¡Novedades en el ayuntamiento!');
     });
   }));
 }
@@ -531,7 +531,7 @@ function pergamino(G) {
   const S = G.S;
   if (!S.sqCode) return G.say('', ['El pergamino está en blanco: todavía no has leído la placa de la cueva.']);
   const ds = [0, 1, 2, 3].map(i => S.sq >= i + 2 ? dig(S, i) : '?').join(' · ');
-  G.say('', ['Pergamino de la leyenda.', `Dígitos: ${ds}`, S.sq >= LEY ? 'La leyenda está completa. La cueva del Trol se abrirá más adelante: antes hay que aprender a convivir en la ciudad.' : 'Siguiente pista: ' + goalLey(S)]);
+  G.say('', ['Pergamino de la leyenda.', `Dígitos: ${ds}`, S.sq >= LEY ? 'La leyenda está completa. Pero la frase de la roca gris sigue dando vueltas: «aprender a convivir… en la ciudad».' : 'Siguiente pista: ' + goalLey(S)]);
 }
 /* el Guardián Silvio, junto a las rocas, da pistas según vayas */
 const SILVIO = [
@@ -588,8 +588,8 @@ function goalEnd(S) {
   if (S.xq >= 2 && S.cq == 18) return 'Andra quiere un duelo contigo en la Plaza Vieja. ¡Acepta el reto!';
   if (S.xq >= 2 && S.cq == 19) return 'Vuelve con el alcalde Rafael: tiene un regalo para ti.';
   if (S.xq >= 2 && S.cq >= 20 && WORLD.caveOpen(S)) return 'La cueva del Trol está abierta: entra por el norte del bosque, donde estaban las rocas. ¡Andra ya ha entrado!';
-  if (S.xq >= 2 && S.cq >= 20) return 'Has terminado la misión de Concordia. La cueva del Trol se abrirá más adelante: ¡practica, abre cofres y mejora tu equipo!';
-  if (S.xq >= 2 && !WORLD.cityOpen(S)) return S.tc >= 2 ? 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, decora tu casa del árbol, juega a la consola y busca cofres con candado!' : 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: la Profe Luna te avisará cuando se abra. ¡Mientras, practica y mejora tu equipo!';
+  if (S.xq >= 2 && S.cq >= 20) return 'Has terminado la misión de Concordia. Dicen que en el bosque algo se mueve tras las rocas de la cueva… ¡Practica, abre cofres y mejora tu equipo!';
+  if (S.xq >= 2 && !WORLD.cityOpen(S)) return S.tc >= 2 ? 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: ¿Qué habrá al otro lado? ¡Mientras, decora tu casa del árbol, juega a la consola y busca cofres con candado!' : 'Has descifrado la leyenda. El camino del este sigue cortado por un árbol caído: ¿Qué habrá al otro lado? ¡Mientras, practica y mejora tu equipo!';
   if (S.xq >= 2) return 'El camino del este se ha abierto: visita la Ciudad de Concordia, a la derecha del pueblo.';
   return null;
 }

@@ -241,7 +241,7 @@ function passport(onClose) {
     rows: S => ITEMS.BADGES.map(b => {
       const ok = b.ok(S);
       return { icon: ok ? b.icon : ['book', '#9a9aa8'], name: ok ? b.name : (b.future ? b.name : '???'), desc: ok || b.future ? b.desc : 'Sigue la aventura para conseguirlo.',
-        tag: ok ? '¡Conseguida!' : b.future ? 'Próximamente' : 'Por conseguir' };
+        tag: ok ? '¡Conseguida!' : b.future ? 'Misterio' : 'Por conseguir' };
     })
   });
 }
