@@ -147,14 +147,14 @@ function useSel() {
 }
 function win() {
   const S = st.S, f = st.foe, before = lvlOf(S.xp);
-  const xp = f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 3 : 10 + f.level * 8;
-  const coins = f.practice || f.puzzle ? 0 : f.wild ? 2 + f.level : 8 + 5 * Math.min(f.level, 5);
+  const xp = f.noReward ? 0 : f.puzzle ? 10 : f.practice ? 5 : f.wild ? 5 + f.level * 3 : 10 + f.level * 8;
+  const coins = f.puzzle ? (f.prize | 0) : f.practice ? 0 : f.wild ? 2 + f.level : 8 + 5 * Math.min(f.level, 5);
   S.xp += xp; S.coins += coins;
   const owlHeal = !f.practice && !f.puzzle && ITEMS.owlLevel(S) >= 3 ? Math.min(4, maxHp(S) - S.hp) : 0; S.hp += owlHeal;
   $('bFoe').classList.add('gone'); GAME.sfx(660, .1);
   const after = lvlOf(S.xp), up = after - before;
   msg(f.puzzle ? f.done : f.wild ? `¡${f.name} se ha calmado y vuelve a la hierba!` : `¡Has ganado el duelo contra ${f.name}!`, () =>
-    msg((coins ? `Consigues ${xp} de experiencia y ${coins} monedas.` : `Consigues ${xp} de experiencia.`) + (owlHeal ? ` Plumo te anima: recuperas ${owlHeal} PS.` : ''), () => {
+    msg((f.noReward ? '¡Bien jugado! Los premios de la consola solo se ganan la primera vez.' : coins ? `Consigues ${xp} de experiencia y ${coins} monedas.` : `Consigues ${xp} de experiencia.`) + (owlHeal ? ` Plumo te anima: recuperas ${owlHeal} PS.` : ''), () => {
       if (up > 0) {
         S.pts = (S.pts || 0) + up; S.hp = maxHp(S); bars(); GAME.sfx(990, .2);
         msg(`¡Subes al nivel ${after}! Tu energía máxima aumenta y te recuperas.`, () =>

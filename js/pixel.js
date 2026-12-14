@@ -488,8 +488,46 @@ function treehouse(c, ox, oy, o) {
   for (let y = 31; y < 44; y += 3) R(c, ox + 12, oy + y, 5, 1, '#a87a30');
   blob(c, ox + 33, oy + 16, 15, 15, 7.5, 7.5, 6.5, sd + 3, LEAF); blob(c, ox, oy + 17, 12, 12, 6, 6, 5.5, sd + 4, LEAF);
 }
+/* ---- objetos de la casa del árbol (se compran en la Tienda del Saber) ---- */
+function teddy(c, ox, oy) {
+  R(c, ox + 3, oy + 14, 10, 2, 'rgba(0,0,0,.2)');
+  R(c, ox + 4, oy + 8, 8, 6, OUT); R(c, ox + 5, oy + 9, 6, 4, '#b87a3e'); R(c, ox + 6, oy + 10, 4, 3, '#f0d8a8');
+  R(c, ox + 3, oy + 1, 3, 3, OUT); R(c, ox + 10, oy + 1, 3, 3, OUT); R(c, ox + 4, oy + 2, 1, 1, '#f0d8a8'); R(c, ox + 11, oy + 2, 1, 1, '#f0d8a8');
+  R(c, ox + 3, oy + 2, 10, 8, OUT); R(c, ox + 4, oy + 3, 8, 6, '#b87a3e');
+  R(c, ox + 6, oy + 6, 4, 3, '#f0d8a8'); R(c, ox + 7, oy + 6, 2, 1, OUT); P(c, ox + 5, oy + 4, OUT); P(c, ox + 10, oy + 4, OUT);
+  R(c, ox + 3, oy + 12, 3, 2, OUT); R(c, ox + 10, oy + 12, 3, 2, OUT);
+}
+function bunny(c, ox, oy) {
+  R(c, ox + 3, oy + 14, 10, 2, 'rgba(0,0,0,.2)');
+  R(c, ox + 4, oy + 9, 8, 5, OUT); R(c, ox + 5, oy + 10, 6, 3, '#ffffff');
+  R(c, ox + 4, oy, 3, 6, OUT); R(c, ox + 9, oy, 3, 6, OUT); R(c, ox + 5, oy + 1, 1, 4, '#f4a0b4'); R(c, ox + 10, oy + 1, 1, 4, '#f4a0b4');
+  R(c, ox + 3, oy + 4, 10, 7, OUT); R(c, ox + 4, oy + 5, 8, 5, '#ffffff');
+  P(c, ox + 5, oy + 6, OUT); P(c, ox + 10, oy + 6, OUT); R(c, ox + 7, oy + 8, 2, 1, '#f4a0b4');
+}
+function pouf(c, ox, oy) {
+  R(c, ox + 1, oy + 14, 14, 2, 'rgba(0,0,0,.2)');
+  R(c, ox + 2, oy + 5, 12, 10, OUT); R(c, ox + 3, oy + 4, 10, 2, OUT); R(c, ox + 3, oy + 5, 10, 9, '#e8584a'); R(c, ox + 4, oy + 5, 5, 2, '#f4a0a0');
+  R(c, ox + 3, oy + 12, 10, 2, '#b8382e'); R(c, ox + 8, oy + 7, 1, 5, '#b8382e');
+}
+function lights(c, ox, oy) {
+  R(c, ox, oy + 1, 16, 1, OUT); R(c, ox + 2, oy + 2, 12, 1, OUT);
+  [[1, '#ffd84a'], [5, '#e8584a'], [9, '#4f98e8'], [13, '#58ac4a']].forEach(([x, col]) => { R(c, ox + x, oy + 2, 2, 3, OUT); R(c, ox + x, oy + 3, 2, 2, col); });
+}
+function tvObj(c, ox, oy) {
+  R(c, ox + 1, oy + 1, 30, 13, OUT); R(c, ox + 2, oy + 2, 28, 11, '#3a3a46'); R(c, ox + 3, oy + 3, 26, 8, '#4f98e8');
+  R(c, ox + 4, oy + 4, 8, 1, '#ffffff'); R(c, ox + 13, oy + 6, 6, 3, '#ffd84a'); R(c, ox + 20, oy + 5, 6, 4, '#58ac4a'); R(c, ox + 5, oy + 8, 5, 2, '#e8584a');
+  R(c, ox + 26, oy + 12, 2, 1, '#e8584a'); R(c, ox + 10, oy + 14, 12, 2, OUT);
+}
+function consoleObj(c, ox, oy) {
+  R(c, ox + 1, oy + 14, 14, 2, 'rgba(0,0,0,.2)');
+  R(c, ox + 1, oy + 5, 14, 9, OUT); R(c, ox + 2, oy + 6, 12, 7, '#7a58c8'); R(c, ox + 2, oy + 12, 12, 1, '#5a3a98');
+  R(c, ox + 3, oy + 8, 4, 1, '#fff8ea'); R(c, ox + 4, oy + 7, 2, 3, '#fff8ea');
+  R(c, ox + 10, oy + 7, 2, 2, '#e8584a'); R(c, ox + 12, oy + 9, 2, 2, '#ffd84a');
+}
 const OBJ = {
   treehouse: { w: 3, h: 3, draw: treehouse },
+  teddy: { w: 1, h: 1, draw: teddy }, bunny: { w: 1, h: 1, draw: bunny }, pouf: { w: 1, h: 1, draw: pouf }, lights: { w: 1, h: 1, draw: lights, pass: true },
+  tvObj: { w: 2, h: 1, draw: tvObj }, consoleObj: { w: 1, h: 1, draw: consoleObj },
   tree: { w: 2, h: 2, draw: tree }, bush: { w: 1, h: 1, draw: bush }, rock: { w: 1, h: 1, draw: rock }, runestone: { w: 1, h: 1, draw: runestone },
   fence: { w: 1, h: 1, draw: fence }, sign: { w: 1, h: 1, draw: sign },
   building: { draw: building }, shelf: { w: 1, h: 2, draw: shelf }, table: { h: 1, draw: table },
@@ -591,6 +629,12 @@ const ICONS = {
   globe: ["....oooo....", "..ooLLLLoo..", ".oLLkkLLLLo.", ".oLkkkLLLLo.", "oLLLkLLLkkLo", "oLLLLLLkkkLo", "oLLLLLLLkLLo", ".oLLkkLLLLo.", ".oLLLkLLLLo.", "..ooLLLLoo..", "....oooo....", "...kkkkkk..."],
   fish: ["oooooooooooo", "owwwwwwwwwwo", "owhwwwwwwwwo", "owwwwLLLwwwo", "owwwLLLLLwLo", "owwLLoLLLLLo", "owwwLLLLLwLo", "owwwwLLLwwwo", "owwwwwwwwwwo", "okkkkkkkkkko", "oDDDDDDDDDDo", "oooooooooooo"],
   scope: ["..........oo", "........ooLo", "......ooLLLo", "....ooLLLLo.", "..ooLLLLoo..", "..oLLLoo....", "...ooo......", "....ok......", "...okko.....", "..ok..ko....", ".ok....ko...", ".o......o..."],
+  bear: ["..oo....oo..", ".oLLo..oLLo.", ".oLLLooLLLo.", ".oLLLLLLLLo.", ".oLoLLLLoLo.", ".oLLLwwLLLo.", ".oLLwoowLLo.", "..oLLwwLLo..", ".oLLLLLLLLo.", "oLLoLLLLoLLo", "oLLoLLLLoLLo", ".oo.oooo.oo."],
+  bunny: ["..oo....oo..", ".oLLo..oLLo.", ".oLho..ohLo.", ".oLLo..oLLo.", ".oLLLooLLLo.", ".oLLLLLLLLo.", ".oLoLLLLoLo.", ".oLLLwwLLLo.", "..oLLwwLLo..", ".oLLLLLLLLo.", ".oLLoLLoLLo.", "..ooo..ooo.."],
+  pouf: ["............", "............", "............", "...oooooo...", "..oLLLLLLo..", ".oLhLLLLLLo.", ".oLLLLLLLLo.", "oLLLLLLLLLLo", "oLLLLLLLLLLo", "oDLLLLLLLLDo", ".oDDDDDDDDo.", "..oooooooo.."],
+  lights: ["oo........oo", ".ooo....ooo.", "...oooooo...", "..L..L..L..L", "..L..L..L..L", "..D..D..D..D", "............", "............", "............", "............", "............", "............"],
+  tv: ["............", ".oooooooooo.", "oDDDDDDDDDDo", "oDLLLLLLLLDo", "oDLhLLLLLLDo", "oDLLLLLLLLDo", "oDLLLLLLhLDo", "oDLLLLLLLLDo", "oDDDDDDDDDDo", ".oooooooooo.", "..oo....oo..", "..oo....oo.."],
+  pad: ["............", "............", "............", "..oooooooo..", ".oLLLLLLLLo.", "oLLwLLLLhLLo", "oLwwwLLLLhLo", "oLLwLLLLhLLo", "oLLLLLLLLLLo", ".oDDDDDDDDo.", "..oooooooo..", "............"],
   book: [".oooooooooo.", "oLLLLLLLLLwo", "oLhLLLLLLLwo", "oLLwwwwLLLwo", "oLLwttwLLLwo", "oLLwwwwLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oLLLLLLLLLwo", "oDDDDDDDDDwo", ".oooooooooo."]
 };
 const iconCache = {};

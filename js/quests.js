@@ -37,6 +37,7 @@ const fillPQ = (lines, S) => lines.map(l => l.replace(/\{F\}/g, S.pqF).replace(/
 function talk(n, G) {
   const S = G.S;
   if (n.id == 'inspectora' && (S.sq | 0) >= LEY) { inspectora(n, G); return true; }
+  if (GIFTS[n.id]) { giftDuel(n, G); return true; }
   if (n.id == 'testigo') { testigo(n, G); return true; }
   if (n.id == 'gruñon') { gruñon(n, G); return true; }
   if (n.id == 'andra3') { andra3(n, G); return true; }
@@ -116,6 +117,40 @@ function decide(G) {
 /* Misión 5 · las 6 concejalías, EN ORDEN: S.cq 3 = abierta la 1.ª … 8 = abierta la 6.ª, 9 = todas revisadas */
 const CONCS = ['sociales', 'sanidad', 'educacion', 'movilidad', 'urbanismo', 'limpieza'];
 const CONC_ICON = { sociales: ['cookie', '#e86a8a'], sanidad: ['potion', '#4ac8a0'], educacion: ['book', '#e8a83a'], movilidad: ['star', '#4a8ae8'], urbanismo: ['globe', '#8a6a40'], limpieza: ['clover', '#4aa84a'] };
+/* Casa del árbol · regalos: 4 vecinos te retan a un duelo y, si ganas (solo una vez), te regalan algo para la casa */
+const GIFTS = {
+  gGael: { item: 'rCuadro', lv: 3, topic: 'repaso' }, gVega: { item: 'rCatalejo', lv: 4, topic: 'repaso' },
+  gFlora: { item: 'rPlanta', lv: 3, topic: 'repaso' }, gDora: { item: 'rGlobo', lv: 5, topic: 'ciudad' }
+};
+function giftDuel(n, G) {
+  const S = G.S, g = GIFTS[n.id], t = T().gift[n.id];
+  if (S.owned.includes(g.item)) return G.say(n.name, t.done);
+  G.say(n.name, t.intro, () => G.fight({ name: n.name, look: n.look, level: g.lv, ...ITEMS.foe(g.lv, false) }, g.topic, won => {
+    if (!won) return G.lost();
+    give(S, g.item); G.recompile(); G.refresh(); G.save();
+    G.say(n.name, t.win, () => { G.sfx(784, .12); setTimeout(() => G.sfx(1046, .25), 130); G.banner(T().giftMsg.replace('{item}', ITEMS.BY[g.item].name)); });
+  }));
+}
+/* Casa del árbol · consola: minijuegos de pensar. Premio SOLO la 1.ª vez de cada uno (S.cons) para que no se pueda farmear */
+const CONSOLA = [
+  { id: 'series', name: 'Series de números', desc: 'Descubre qué número sigue.', icon: 'tv', col: '#4f98e8' },
+  { id: 'anagramas', name: 'Letras revueltas', desc: 'Ordena las letras y encuentra la palabra.', icon: 'book', col: '#e8584a' },
+  { id: 'ingles', name: 'English words', desc: 'Palabras en inglés.', icon: 'globe', col: '#58ac4a' },
+  { id: 'logica', name: 'Acertijos de lógica', desc: 'Piensa con calma: no hay prisa.', icon: 'scroll', col: '#c8502a' }
+];
+const CONSOLA_PRIZE = 12;
+function consola(G) {
+  const S = G.S; S.cons = S.cons || [];
+  G.say('', T().tcConsole, () => G.choose('Consola', T().tcConsoleHello, CONSOLA.map(g => {
+    const done = S.cons.includes(g.id);
+    return { badge: done ? 'OK' : 'NUEVO', name: g.name, desc: g.desc, tag: done ? 'Premio ya conseguido' : `Premio: ${CONSOLA_PRIZE} monedas`, label: 'Jugar',
+      fn: () => G.fight({ name: g.name, icon: PX.makeIcon('pad', '#7a58c8'), level: 0, hp: 1, atk: 0, puzzle: CONTENT.consola(g.id), intro: [T().tcConsolePz],
+        done: '¡Juego superado!', prize: done ? 0 : CONSOLA_PRIZE, noReward: done }, 'casa', () => {
+        if (!S.cons.includes(g.id)) { S.cons.push(g.id); G.save(); G.banner(`Premio de la consola: ${g.name}`); }
+        G.refresh(); G.save();
+      }) };
+  })));
+}
 function concejalia(id, G) {
   const S = G.S, t = T().conc[id], i = CONCS.indexOf(id), cur = S.cq - 3;
   if (S.cq < 3) return G.say('', [t.title, ...T().concNo]);
@@ -336,6 +371,7 @@ function act(a, G) {
     else G.say('', T().sqRockOpen);
     return true;
   }
+  if (a == 'consola') { consola(G); return true; }
   if (a == 'arbol') { G.say('', T().arbol); return true; }
   if (a == 'casaarbol') {
     G.choose('Casa del árbol', T().tcHello, [
