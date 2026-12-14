@@ -58,6 +58,7 @@ function answer(i) {
   if (st.phase != 'q' || st.crossed.includes(i)) return;
   const v = st.ch.opts[i], S = st.S, A = ITEMS.stats(S), btn = $('bOpts').children[i];
   st.phase = 'wait'; $('bBag').hidden = true;
+  if (typeof TEMAS != 'undefined') TEMAS.record(S, st.ch, v == st.ch.ok); // informe del alumno: solo cuenta el primer intento
   if (st.foe.puzzle) return puzzleAnswer(i, v == st.ch.ok, btn);
   if (v == st.ch.ok) {
     btn.classList.add('ok'); GAME.sfx(880, .08);

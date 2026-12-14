@@ -101,6 +101,14 @@ export async function handle(request, env) {
     if (path == '/api/teacher') { // panel del profe: clave en la cabecera X-Teacher-Key
       if (!env.TEACHER_KEY) return json({ error: 'Falta la variable secreta TEACHER_KEY en Cloudflare.' }, 503);
       if (!same(request.headers.get('x-teacher-key') || '', env.TEACHER_KEY)) return json({ error: 'Clave incorrecta.' }, 401);
+      if (method == 'GET' && url.searchParams.get('code')) { // informe de un alumno: sus aciertos por asignatura y tema
+        const code = txt(url.searchParams.get('code'), 20).trim().toUpperCase();
+        if (!CODE_RE.test(code)) return json({ error: 'Código no válido.' }, 400);
+        const row = await env.DB.prepare('SELECT nick, lvl, tm, save FROM players WHERE code = ?').bind(code).first();
+        if (!row) return json({ error: 'No existe ese código.' }, 404);
+        let s = {}; try { s = JSON.parse(row.save) || {}; } catch (e) {}
+        return json({ code, nick: row.nick, lvl: row.lvl, tm: row.tm, stats: s.stats && typeof s.stats == 'object' ? s.stats : {} });
+      }
       if (method == 'GET') {
         const { results } = await env.DB.prepare('SELECT code, nick, lvl, tut, mq, pq, xq, sq, cq, tc, tm, defeated, coins, place, goal, created_at, updated_at FROM players ORDER BY updated_at DESC LIMIT 1000').all();
         return json({ players: results, now: Date.now() });

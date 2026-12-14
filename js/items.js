@@ -145,6 +145,7 @@ function migrate(S) {
   if (S.cq == null) S.cq = 0; // Alcalde por un día: 0 sin dar · 1 avisado, ve a la comisaría · 2 inscrito · 3 el alcalde habla (concejalías reunidas)
   if (S.tc == null) S.tc = 0; // casa del árbol de Tom: 0 sin avisar · 1 Tom ha llamado · 2 ya has entrado
   if (!Array.isArray(S.cons)) S.cons = [];
+  if (!S.stats || typeof S.stats != 'object') S.stats = {}; // informe: { asignatura: { tema: [aciertos, total] } }
   if (S.tut && S.mq >= 1 && !S.owned.includes('pasaporte')) { S.owned.push('pasaporte'); S.badges = BADGES.filter(b => b.ok(S)).map(b => b.id); } // partidas antiguas: pasaporte con lo ya conseguido
   if (!Array.isArray(S.badges)) S.badges = [];
   if (S.owned.includes('pasaporte')) S.badges = BADGES.filter(b => b.ok(S)).map(b => b.id); // solo sellos vigentes
