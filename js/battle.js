@@ -159,8 +159,9 @@ function win() {
     msg((f.noReward ? (f.noRewardMsg || '¡Bien jugado! Los premios de la consola solo se ganan la primera vez.') : coins ? `Consigues ${xp} de experiencia y ${coins} monedas.` : `Consigues ${xp} de experiencia.`) + (owlHeal ? ` Plumo te anima: recuperas ${owlHeal} PS.` : ''), () => {
       if (up > 0) {
         S.pts = (S.pts || 0) + up; S.hp = maxHp(S); bars(); GAME.sfx(990, .2);
-        msg(`¡Subes al nivel ${after}! Tu energía máxima aumenta y te recuperas.`, () =>
-          msg(`Ganas ${up == 1 ? '1 punto' : up + ' puntos'} de saber. Repártelos en Menú → Atributos.`, () => end(true)));
+        msg(`¡Subes al nivel ${after}! Tu energía máxima aumenta y te recuperas. Tu rango: ${ITEMS.rank(after)}.`, () =>
+          msg(`Ganas ${up == 1 ? '1 punto' : up + ' puntos'} de saber. Repártelos en Menú → Atributos.`, () =>
+            GAME.code && (after <= 3 || after % 3 == 0) ? msg(`Recuerda apuntar tu código de partida: ${GAME.code}. Lo copias en Menú → Ajustes.`, () => end(true)) : end(true)));
       } else end(true);
     }));
 }

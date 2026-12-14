@@ -245,5 +245,26 @@ function passport(onClose) {
     })
   });
 }
-return { on: false, open, close, nav, a: act, shop, bag, attrs, market, wardrobe, works, classes, owl, phone, passport };
+/* ---------- Ajustes: velocidad del texto, releer el último diálogo y copiar el código de partida ---------- */
+function settings(onClose) {
+  open({
+    title: 'Ajustes', onClose, head: () => '',
+    hello: 'Aquí puedes cambiar cómo se lee el juego y copiar tu código de partida.',
+    rows: S => {
+      const tv = S.opts && S.opts.tv != null ? S.opts.tv : 1, last = GAME.lastSay, code = GAME.code;
+      return [
+        { badge: 'Aa', name: `Velocidad del texto: ${GAME.TV_NAMES[tv]}`, desc: 'Cuánto tarda en salir cada frase de los diálogos. Si lees despacio, elige «Tranquilo».',
+          btn: { label: 'Cambiar', fn: S => { S.opts = S.opts || {}; S.opts.tv = (tv + 1) % 3; GAME.sfx(660, .04); return `Velocidad del texto: ${GAME.TV_NAMES[S.opts.tv]}.`; } } },
+        { badge: '↺', name: 'Releer el último diálogo', desc: last ? `«${last.lines[0].slice(0, 60)}${last.lines[0].length > 60 ? '…' : ''}»` : 'Todavía no has leído ningún diálogo.',
+          btn: { label: 'Releer', off: !last, why: 'Todavía no hay ningún diálogo que releer.', fn: () => { close(() => GAME.reread()); return ''; } } },
+        { badge: '#', name: `Mi código de partida: ${code || 'todavía no tienes'}`, desc: code ? 'Con él puedes seguir jugando en otra tableta u ordenador. ¡Apúntalo en papel!' : 'Se crea solo al guardar la partida cuando hay conexión a internet.',
+          btn: { label: 'Copiar', off: !code, why: 'Todavía no tienes código. Pulsa «Guardar partida» con internet y te saldrá.', fn: () => {
+            try { navigator.clipboard.writeText(code).catch(() => {}); } catch (e) {}
+            GAME.sfx(880, .06); return `Código copiado: ${code}. Si no lo puedes pegar, apúntalo en papel.`;
+          } } }
+      ];
+    }
+  });
+}
+return { on: false, open, close, nav, a: act, shop, bag, attrs, market, wardrobe, works, classes, owl, phone, passport, settings };
 })();

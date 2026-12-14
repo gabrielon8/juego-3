@@ -94,9 +94,11 @@ const BY = Object.fromEntries(LIST.map(i => [i.id, i]));
 const BADGES = [
   { id: 'decano', name: 'Sello del Decano Augusto', desc: 'Consigue el Mapamundi: el Decano te sella el pasaporte.', icon: ['map', '#58ac4a'], ok: S => S.mq >= 5 },
   { id: 'alcalde', name: 'Sello del alcalde Rafael', desc: 'Termina «Alcalde por un día»: el alcalde te sella el pasaporte.', icon: ['cap', '#e03c3c'], ok: S => S.cq >= 20 },
-  { id: 'trol', name: 'Sello del Trol', desc: 'Próximamente: la cueva del Trol.', icon: ['bolt', '#9a9aa8'], future: true, ok: () => false },
-  { id: 'torre', name: 'Sello de la Torre de los Sabios', desc: 'Próximamente: el reto final del juego.', icon: ['star', '#9a9aa8'], future: true, ok: () => false }
+  { id: 'trol', name: 'Sello del Trol', desc: 'Próximamente: la cueva del Trol.', icon: ['bolt', '#9a9aa8'], future: true, ok: () => false }
 ];
+/* rango según el nivel: el camino hacia «Gran Sabio de Saberia» (ese título es del reto final) */
+const RANKS = ['Aprendiz de Saberia', 'Estudiante curioso', 'Lector atento', 'Explorador del Saber', 'Erudito en prácticas', 'Sabio joven', 'Sabio de Saberia', 'Maestro del Saber'];
+const rank = lv => RANKS[Math.min(RANKS.length, Math.max(1, lv)) - 1];
 const badgesEarned = S => BADGES.filter(b => b.ok(S)).map(b => b.id);
 /* insignias recién conseguidas (las apunta en S.badges); solo cuenta si ya tienes el pasaporte */
 function badgesNew(S) {
@@ -145,6 +147,9 @@ function migrate(S) {
   if (S.cq == null) S.cq = 0; // Alcalde por un día: 0 sin dar · 1 avisado, ve a la comisaría · 2 inscrito · 3 el alcalde habla (concejalías reunidas)
   if (S.tc == null) S.tc = 0; // casa del árbol de Tom: 0 sin avisar · 1 Tom ha llamado · 2 ya has entrado
   if (!Array.isArray(S.cons)) S.cons = [];
+  if (typeof S.resp != 'string') S.resp = ''; // refugio donde reapareces si pierdes un duelo ('' = casa)
+  if (!S.opts || typeof S.opts != 'object') S.opts = {}; if (![0, 1, 2].includes(S.opts.tv)) S.opts.tv = 1; // velocidad del texto
+  if (S.sqL == null) S.sqL = ((S.sq | 0) >= 6 && ((S.cq | 0) >= 1 || (S.msgs || []).some(m => m.id == 'leyenda2'))) ? 1 : 0; // ya habló con la Profe Luna tras la leyenda
   if (!S.reto || typeof S.reto != 'object') S.reto = {};
   for (const m of ['a', 'b']) if (!S.reto[m]) S.reto[m] = { best: 0, racha: 0, h: 0 }; // sala El Reto: récords por modo
   if (!S.stats || typeof S.stats != 'object') S.stats = {}; // informe: { asignatura: { tema: [aciertos, total] } }
@@ -211,5 +216,5 @@ function look(base, S) {
   for (const slot in S.wear) { const it = BY[S.wear[slot]]; if (it) l[slot] = it.val; }
   return l;
 }
-return { BADGES, badgesEarned, badgesNew, ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, lvlStep, xpFor, lvlOf, foe, extraHp, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
+return { RANKS, rank, BADGES, badgesEarned, badgesNew, ATTR, CATS, MARKET, LIST, BY, MAX_STACK, MAX_UP, WORKS, OWL_XP, OWL_PERKS, migrate, lvlStep, xpFor, lvlOf, foe, extraHp, stats, equipBonus, buy, take, count, has, eqLevel, upPrice, classPrice, owlLevel, look };
 })();

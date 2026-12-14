@@ -54,15 +54,20 @@ export async function handle(request, env) {
     /* interruptor de la Ciudad de Concordia: el juego lo lee (público) y solo el profe lo cambia */
     if (path == '/api/config') {
       if (method == 'GET') {
-        const row = await env.DB.prepare("SELECT v FROM config WHERE k = 'ciudad'").first();
-        return json({ ok: true, ciudad: !!row && row.v == '1' });
+        const { results } = await env.DB.prepare("SELECT k, v FROM config WHERE k IN ('ciudad','cueva')").all();
+        const on = k => !!(results || []).find(r => r.k == k && r.v == '1');
+        return json({ ok: true, ciudad: on('ciudad'), cueva: on('cueva') });
       }
       if (method == 'POST') {
         if (!env.TEACHER_KEY) return json({ error: 'Falta la variable secreta TEACHER_KEY en Cloudflare.' }, 503);
         if (!same(request.headers.get('x-teacher-key') || '', env.TEACHER_KEY)) return json({ error: 'Clave incorrecta.' }, 401);
         let body; try { body = JSON.parse(await request.text()); } catch (e) { return json({ error: 'Datos no válidos.' }, 400); }
-        await env.DB.prepare("INSERT INTO config (k, v) VALUES ('ciudad', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(body.ciudad ? '1' : '0').run();
-        return json({ ok: true, ciudad: !!body.ciudad });
+        const done = {}; // se cambia solo lo que venga en el cuerpo: {ciudad} y/o {cueva}
+        for (const k of ['ciudad', 'cueva']) if (typeof body[k] == 'boolean') {
+          await env.DB.prepare("INSERT INTO config (k, v) VALUES (?, ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v").bind(k, body[k] ? '1' : '0').run();
+          done[k] = body[k];
+        }
+        return json({ ok: true, ...done });
       }
     }
 
