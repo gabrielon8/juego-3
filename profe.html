@@ -44,6 +44,18 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .when{white-space:nowrap}.hot{color:var(--ok);font-weight:700}
 .empty{padding:32px;text-align:center;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:12px}
 @media(max-width:700px){thead{display:none}table,tbody,tr,td{display:block;width:100%}tr{padding:10px 12px;border-bottom:1px solid var(--line)}td{border:0;padding:2px 0;text-align:left!important}td.n{white-space:normal}td::before{content:attr(data-l);display:block;font-size:13px;color:var(--mut)}td.nm::before{display:none}}
+/* informe del alumno */
+.rep h2{margin:0 0 2px;font-size:clamp(22px,4vw,30px)}.rep .sub{color:var(--mut);margin:0 0 14px}
+.rep .acts{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.sum{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:14px}.sum p{margin:4px 0}
+.subj{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:12px;break-inside:avoid}
+.subj h3{margin:0 0 2px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:20px}.subj h3 span{font-weight:400;color:var(--mut);font-size:15px}
+.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0}.meter i{display:block;height:100%;border-radius:6px}
+.t{display:grid;grid-template-columns:minmax(120px,1.2fr) 3fr auto;gap:10px;align-items:center;margin:6px 0}.t b{font-weight:700}.t .pc{text-align:right;white-space:nowrap}
+.hi{background:#2f9e4b}.mid{background:#e0a21c}.lo{background:#e5503e}.na{background:#a8a0c0}.fam .lo{background:#5a8ad8}.fam .tag.lo{color:#fff}
+.tag{font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}.tag.hi{color:#fff}.tag.mid{color:#2a2230}.tag.lo{color:#fff}.tag.na{color:#fff}
+.txt{margin:8px 0 0;color:var(--ink)}
+@media print{header,.acts,.top,.ciudad,.sm.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.subj,.sum{border-color:#bbb}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover{filter:brightness(.95)}}
 </style>
 </head>
@@ -83,7 +95,7 @@ function draw() {
       <td data-l="Camino"><div class="bar" title="${esc(stage(r))}">${d.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</div><b>${esc(stage(r))}</b><br><span class="sm">${esc(r.goal)}</span></td>
       <td class="n" data-l="Nivel">${r.lvl}</td><td class="n" data-l="Duelos">${r.defeated}/4</td><td class="n" data-l="Monedas">${r.coins}</td><td class="n" data-l="Tiempo">${hm(r.tm)}</td>
       <td data-l="Última vez" class="when ${now - r.updated_at < 600000 ? 'hot' : ''}">${ago(r.updated_at)}<br><span class="sm">${esc(r.place)}</span></td>
-      <td><button class="d" data-del="${esc(r.code)}">Borrar</button></td></tr>`; }).join('');
+      <td><button class="p" data-rep="${esc(r.code)}">Informe</button> <button class="d" data-del="${esc(r.code)}">Borrar</button></td></tr>`; }).join('');
   const ciudadBox = `<div class="ciudad"><div><b>Ciudad de Concordia: ${cfg.ciudad ? 'ABIERTA' : 'cerrada'}</b><br><span class="sm">${cfg.ciudad ? 'Quien haya acabado la leyenda puede pasar: el árbol caído ya no corta el camino.' : 'Aunque acaben la leyenda, el árbol caído les corta el camino hasta que la abras.'} Los alumnos lo ven al recargar el juego o al volver a la pestaña.</span></div><button id="ci">${cfg.ciudad ? 'Cerrar de nuevo' : 'Abrir la ciudad'}</button></div>`;
   main.innerHTML = ciudadBox + `<div class="stats"><div class="stat"><b>${players.length}</b><span>alumnos</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
     <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="out">Salir</button></div>
@@ -94,14 +106,72 @@ function draw() {
   $('#ci').onclick = async () => { const on = !cfg.ciudad; if (!confirm(on ? '¿Abrir la Ciudad de Concordia a todos los alumnos que hayan acabado la leyenda?' : '¿Volver a cerrar la ciudad? Los alumnos que estén dentro no pierden nada: solo se corta el camino de entrada.')) return;
     try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ ciudad: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
   $('#re').onclick = load; $('#out').onclick = () => { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (e) {} login(); };
+  main.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => openReport(b.dataset.rep));
   main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const r = players.find(p => p.code == b.dataset.del);
     if (!confirm(`¿Borrar a ${r.nick} (${r.code})? Perderá su partida y no se puede deshacer.`)) return;
     try { await api('DELETE', '/api/teacher?code=' + encodeURIComponent(r.code)); load(); } catch (e) { alert(e.message); }
   });
 }
+/* ---------- informe de un alumno ---------- */
+const MIN = 10, FUERTE = 80, FLOJO = 60; // mínimo de preguntas para fiarse; % para «va muy bien» y «a reforzar»
+const ORDEN = ['Lengua', 'Matemáticas', 'Naturales', 'Sociales', 'Inglés', 'Música, plástica y EF'];
+let rep = null, fam = false, viendoInforme = false;
+const pct = a => Math.round(100 * a[0] / a[1]);
+const cls = (p, n) => n < MIN ? 'na' : p >= FUERTE ? 'hi' : p >= FLOJO ? 'mid' : 'lo'; // en la versión para familias el rojo se ve azul (más suave)
+const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
+const low = t => t.charAt(0).toLowerCase() + t.slice(1);
+function analiza(stats) {
+  const subjs = ORDEN.concat(Object.keys(stats).filter(k => !ORDEN.includes(k))).filter(k => stats[k]).map(name => {
+    const tp = Object.entries(stats[name]).map(([t, a]) => ({ t, ok: a[0], n: a[1], p: pct(a) }));
+    const ok = tp.reduce((s, x) => s + x.ok, 0), n = tp.reduce((s, x) => s + x.n, 0);
+    const fiables = tp.filter(x => x.n >= MIN).sort((a, b) => b.p - a.p);
+    return { name, tp: tp.sort((a, b) => b.n - a.n), ok, n, p: n ? Math.round(100 * ok / n) : 0, fuertes: fiables.filter(x => x.p >= FUERTE), flojos: fiables.filter(x => x.p < FLOJO).reverse(), pocos: tp.filter(x => x.n < MIN) };
+  });
+  const total = subjs.reduce((s, x) => s + x.n, 0), aciertos = subjs.reduce((s, x) => s + x.ok, 0);
+  return { subjs, total, aciertos };
+}
+function frase(s) { // texto de cada asignatura (para el profe o para las familias)
+  const f = s.fuertes.map(x => low(x.t)), w = s.flojos.map(x => low(x.t)), pc = s.n >= MIN;
+  if (fam) {
+    if (!pc) return 'Todavía ha practicado poco esta asignatura para valorarla.';
+    const a = f.length ? `Va muy bien en ${lista(f)}.` : 'Está avanzando bien.', b = w.length ? ` Le vendrá bien repasar ${lista(w)}.` : '';
+    return a + b;
+  }
+  if (!pc) return `Pocos datos todavía (${s.n} de ${MIN} preguntas): no se puede valorar con fiabilidad.`;
+  const partes = [`Acierta el ${s.p} % (${s.n} preguntas).`];
+  if (f.length) partes.push(`Punto fuerte: ${lista(s.fuertes.map(x => `${low(x.t)} (${x.p} %)`))}.`);
+  if (w.length) partes.push(`A reforzar: ${lista(s.flojos.map(x => `${low(x.t)} (${x.p} %)`))}.`);
+  if (!f.length && !w.length) partes.push('Nivel parejo en todos los temas con datos suficientes.');
+  return partes.join(' ');
+}
+function drawReport() {
+  const A = analiza(rep.stats), nick = esc(rep.nick), fiables = A.subjs.filter(s => s.n >= MIN);
+  const mejores = fiables.slice().sort((a, b) => b.p - a.p), fuerte = mejores[0], flojo = mejores.length > 1 ? mejores[mejores.length - 1] : null;
+  const gl = A.subjs.flatMap(s => s.flojos.map(x => `${low(x.t)} (${s.name})`)).slice(0, 4), gf = A.subjs.flatMap(s => s.fuertes.map(x => `${low(x.t)} (${s.name})`)).slice(0, 4);
+  let resumen;
+  if (!A.total) resumen = '<p>Todavía no hay preguntas contestadas. El informe se irá llenando a medida que juegue.</p>';
+  else if (fam) resumen = `<p><b>${nick}</b> ha contestado ${A.total} preguntas del juego y ha acertado a la primera el ${Math.round(100 * A.aciertos / A.total)} %.</p>` + (gf.length ? `<p>Lo que mejor se le da: ${esc(lista(gf))}.</p>` : '') + (gl.length ? `<p>Para repasar en casa: ${esc(lista(gl))}.</p>` : '') + '<p class="sm">Solo cuenta la primera respuesta de cada pregunta. Es una orientación, no una nota.</p>';
+  else resumen = `<p><b>${A.total}</b> preguntas contestadas · acierto a la primera: <b>${Math.round(100 * A.aciertos / A.total)} %</b> · nivel ${rep.lvl} · ${hm(rep.tm)} jugados.</p>` +
+    (fuerte ? `<p>Asignatura más sólida: <b>${esc(fuerte.name)}</b> (${fuerte.p} %).</p>` : '') + (flojo && flojo.p < FUERTE ? `<p>Asignatura a reforzar: <b>${esc(flojo.name)}</b> (${flojo.p} %).</p>` : '') +
+    (gf.length ? `<p>Temas fuertes: ${esc(lista(gf))}.</p>` : '') + (gl.length ? `<p>Temas flojos: ${esc(lista(gl))}.</p>` : '') +
+    `<p class="sm">Cuenta solo el primer intento de cada pregunta. Se valora un tema o asignatura a partir de ${MIN} preguntas.</p>`;
+  const cards = A.subjs.map(s => {
+    const c = cls(s.p, s.n);
+    const topics = s.tp.map(x => { const k = cls(x.p, x.n);
+      return `<div class="t"><b>${esc(x.t)}</b><div class="meter"><i class="${k}" style="width:${x.n >= MIN || !fam ? x.p : 0}%"></i></div><span class="pc">${fam && x.n < MIN ? '—' : x.p + ' %'}${fam ? '' : ` <span class="sm">(${x.n})</span>`}</span></div>`; }).join('');
+    return `<section class="subj"><h3>${esc(s.name)} <span>${s.n >= MIN ? `<span class="tag ${c}">${s.p} %</span> ` : ''}${fam ? '' : s.n + ' preguntas'}</span></h3>
+      ${s.n >= MIN ? `<div class="meter"><i class="${c}" style="width:${s.p}%"></i></div>` : ''}${topics}<p class="txt">${esc(frase(s))}</p></section>`; }).join('');
+  main.innerHTML = `<div class="rep${fam ? ' fam' : ''}"><div class="acts"><button id="bk">← Volver a la lista</button><button class="p" id="pr">Imprimir / guardar PDF</button><button id="fm">${fam ? 'Ver versión para el profe' : 'Ver versión para familias'}</button></div>
+    <h2>Informe de ${nick}</h2><p class="sub">${fam ? 'Informe para las familias' : 'Informe para el profe'} · ${new Date(now).toLocaleDateString('es-ES')}${fam ? '' : ' · código ' + esc(rep.code)}</p>
+    <div class="sum">${resumen}</div>${cards}</div>`;
+  $('#bk').onclick = () => { viendoInforme = false; draw(); }; $('#pr').onclick = () => window.print(); $('#fm').onclick = () => { fam = !fam; drawReport(); };
+}
+async function openReport(code) {
+  try { rep = await api('GET', '/api/teacher?code=' + encodeURIComponent(code)); viendoInforme = true; drawReport(); window.scrollTo(0, 0); } catch (e) { alert(e.message); }
+}
 key ? load() : login();
-setInterval(() => { if (key && !document.hidden && document.activeElement.id != 'q') load(); }, 60000);
+setInterval(() => { if (key && !document.hidden && !viendoInforme && document.activeElement.id != 'q') load(); }, 60000);
 }
 </script>
 </body>

@@ -202,7 +202,7 @@ function repasoQ(level) {
   const tot = FUENTES.reduce((s, f) => s + f[2], 0); let r = Math.random() * tot, f = FUENTES[0];
   for (const x of FUENTES) { if ((r -= x[2]) < 0) { f = x; break; } }
   const e = pick(porNivel(f, level)), q = typeof e == 'function' ? e() : e;
-  return { ...q, opts: shuf(q.opts) };
+  return { ...q, opts: shuf(q.opts), bank: f[0] };
 }
 /* dificultad por nivel del rival: nivel 1 (tutorial, Leo) casi todo fácil · 2 (Clara, Bruno) fácil y medio ·
    3 (Elvira, Abuelo) medio y difícil · 4 o más sobre todo difíciles. Los índices son los de cada banco. */

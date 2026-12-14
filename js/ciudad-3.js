@@ -180,7 +180,7 @@ const ELEC = {
     ];
   },
   recuento: () => {
-    const T = 12 * R(5, 10), d = pickN([3, 4, 6]);
+    const T = 12 * R(5, 10), d = pick([3, 4, 6]);
     return [
       N(`Paso 1 de 4: hay ${T} papeletas repartidas por igual en ${d} urnas. ¿Cuántas hay en cada urna? ${T} ÷ ${d} = ?`, T / d, [T / d + 1, T / d - 1, T / d + 10], `${T} ÷ ${d} = ${T / d}.`, 'Piensa en la tabla del ' + d + '.'),
       N(`Paso 2 de 4: la candidata Ana ha conseguido un cuarto de las ${T} papeletas. ¿Cuántos votos son? ${T} ÷ 4 = ?`, T / 4, [T / 2, T / 4 + 1, T / 4 - 1], `Un cuarto es dividir entre 4: ${T} ÷ 4 = ${T / 4}.`, 'Un cuarto es dividir entre 4.'),
@@ -189,7 +189,7 @@ const ELEC = {
     ];
   },
   pista2: () => {
-    const d = pickN([4, 5, 6]), k = R(5, 9), T = d * k;
+    const d = pick([4, 5, 6]), k = R(5, 9), T = d * k;
     return [
       Q('Paso 1 de 3: las papeletas son de papel. ¿En qué contenedor debían ir?', 'el azul', ['el amarillo', 'el verde', 'el gris'], 'Azul: papel y cartón. Amarillo: envases. Verde: vidrio.', 'Azul es para el papel.'),
       Q('Paso 2 de 3: el contenedor está junto al parque, que es un ecosistema. ¿Cuál es un ser vivo del parque?', 'el árbol', ['el banco', 'la farola', 'la papelera'], 'Los seres vivos nacen, crecen y mueren, como los árboles. Los bancos y las farolas no.', 'Un ser vivo crece.'),
@@ -197,7 +197,7 @@ const ELEC = {
     ];
   },
   gobierno: () => {
-    const n = pickN([17, 19, 21, 23]), m = (n + 1) / 2;
+    const n = pick([17, 19, 21, 23]), m = (n + 1) / 2;
     return [
       Q('Paso 1 de 3: para gobernar hace falta tener la mayoría. ¿Qué es la mayoría?', 'más de la mitad de los concejales', ['la mitad exacta', 'menos de la mitad', 'solo el alcalde'], 'Mayoría: más de la mitad de los concejales.', 'Más de la mitad.'),
       N(`Paso 2 de 3: el ayuntamiento tiene ${n} concejales. ¿Cuántos hacen falta para tener mayoría?`, m, [m - 1, m + 1, m + 3], `La mitad de ${n} es ${(n - 1) / 2} y medio. Más de la mitad son ${m}.`, 'Busca la mitad y suma uno más.'),
@@ -205,7 +205,7 @@ const ELEC = {
     ];
   },
   pista3: () => {
-    const d = pickN([3, 4, 6]), k = R(6, 11), T = d * k;
+    const d = pick([3, 4, 6]), k = R(6, 11), T = d * k;
     return [
       Q('Paso 1 de 3: la nota está escrita con letra enfadada y dice «I can\'t vote». ¿Qué significa?', 'No puedo votar', ['Puedo votar', 'Quiero votar', 'Voto mucho'], 'Can\'t = no puedo. Quien escribe se siente sin voz.', 'Can\'t = no puedo.'),
       Q('Paso 2 de 3: la nota habla de un vecino «enfadado y solitario». ¿Cuál es un sinónimo de «enfadado»?', 'molesto', ['contento', 'tranquilo', 'amable'], 'Enfadado y molesto significan algo parecido.', 'Sinónimo: parecido.'),
@@ -249,7 +249,7 @@ BANKS.ciudadDif = DIF;
 const origCh = CONTENT.challenge;
 CONTENT.challenge = (topic, level) => {
   if (topic != 'ciudadDif') return origCh(topic, level);
-  if (Math.random() < .6) { const e = pickN(DIF), q = typeof e == 'function' ? e() : e; return { ...q, opts: shuf(q.opts) }; }
+  if (Math.random() < .6) { const e = pick(DIF), q = typeof e == 'function' ? e() : e; return { ...q, opts: shuf(q.opts) }; }
   return origCh('ciudad', level);
 };
 
