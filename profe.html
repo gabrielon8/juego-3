@@ -153,18 +153,22 @@ function frase(s) { // texto de cada asignatura (para el profe o para las famili
   if (!f.length && !w.length) partes.push('Nivel parejo en todos los temas con datos suficientes.');
   return partes.join(' ');
 }
-/* «Para repasar»: los temas más flojos (con datos suficientes) con su lección, vídeo y juego de Profe 2.0 */
-function repasar(A) {
+/* Enlaces de Profe 2.0 de un tema (lección, vídeo y juego); '' si no hay tabla o el tema no está en ella */
+function enlacesTema(subj, tema) {
+  if (!ENL) return '';
+  const m = ENL.temas.find(t => t.asignatura == subj && t.tema == tema); if (!m) return '';
+  const todos = m.paginas.concat(m.videos, m.juegos), pr = todos.find(x => x.h == m.principal);
+  const v = m.videos.find(x => x.h != m.principal), j = m.juegos.find(x => x.h != m.principal);
+  const a = (x, ico, pre) => x ? `<a href="${esc(ENL.base + x.h)}" target="_blank" rel="noopener">${ico} ${pre}${esc(x.t)}</a>` : '';
+  return a(pr, '📄', pr && pr.hub ? 'Todas las fichas: ' : 'Lección: ') + a(v, '🎬', 'Vídeo: ') + a(j, '🎮', 'Juego: ');
+}
+/* «Para repasar»: los temas más flojos (con datos suficientes) con su lección, vídeo y juego de Profe 2.0 (informe de un alumno, versión profe o familias) */
+function repasar(A, fam) {
   if (!ENL) return '';
   const flojos = A.subjs.flatMap(s => s.flojos.map(x => ({ subj: s.name, t: x.t, p: x.p }))).sort((a, b) => a.p - b.p).slice(0, 4);
-  if (!flojos.length) return '';
-  const filas = flojos.map(f => {
-    const m = ENL.temas.find(t => t.asignatura == f.subj && t.tema == f.t); if (!m) return '';
-    const todos = m.paginas.concat(m.videos, m.juegos), pr = todos.find(x => x.h == m.principal);
-    const v = m.videos.find(x => x.h != m.principal), j = m.juegos.find(x => x.h != m.principal);
-    const a = (x, ico, pre) => x ? `<a href="${esc(ENL.base + x.h)}" target="_blank" rel="noopener">${ico} ${pre}${esc(x.t)}</a>` : '';
-    return `<div class="rp"><b>${esc(f.t)}</b> <span class="sm">(${esc(f.subj)})</span><div class="lk">${a(pr, '📄', pr && pr.hub ? 'Todas las fichas: ' : 'Lección: ')}${a(v, '🎬', 'Vídeo: ')}${a(j, '🎮', 'Juego: ')}</div></div>`; }).join('');
-  return filas ? `<section class="repasar"><h3>Para repasar en casa</h3><p>Lecciones, vídeos y juegos de Profe 2.0 para los temas que más le cuestan.</p>${filas}</section>` : '';
+  const filas = flojos.map(f => { const lk = enlacesTema(f.subj, f.t);
+    return lk ? `<div class="rp"><b>${esc(f.t)}</b> <span class="sm">(${esc(f.subj)}${fam ? '' : ' · ' + f.p + ' %'})</span><div class="lk">${lk}</div></div>` : ''; }).join('');
+  return filas ? `<section class="repasar"><h3>Para repasar ${fam ? 'en casa' : '(Profe 2.0)'}</h3><p>${fam ? 'Lecciones, vídeos y juegos de Profe 2.0 para los temas que más le cuestan.' : 'Lecciones, vídeos y juegos de Profe 2.0 para sus temas más flojos. Las familias lo ven en su versión del informe.'}</p>${filas}</section>` : '';
 }
 function drawReport() {
   const A = analiza(rep.stats), nick = esc(rep.nick), fiables = A.subjs.filter(s => s.n >= MIN);
@@ -185,7 +189,7 @@ function drawReport() {
       ${s.n >= MIN ? `<div class="meter"><i class="${c}" style="width:${s.p}%"></i></div>` : ''}${topics}<p class="txt">${esc(frase(s))}</p></section>`; }).join('');
   main.innerHTML = `<div class="rep${fam ? ' fam' : ''}"><div class="acts"><button id="bk">← Volver a la lista</button><button class="p" id="pr">Imprimir / guardar PDF</button><button id="fm">${fam ? 'Ver versión para el profe' : 'Ver versión para familias'}</button></div>
     <h2>Informe de ${nick}</h2><p class="sub">${fam ? 'Informe para las familias' : 'Informe para el profe'} · ${new Date(now).toLocaleDateString('es-ES')}${fam ? '' : ' · código ' + esc(rep.code)}</p>
-    <div class="sum">${resumen}</div>${fam ? repasar(A) : ''}${cards}</div>`;
+    <div class="sum">${resumen}</div>${repasar(A, fam)}${cards}</div>`;
   $('#bk').onclick = () => { viendoInforme = false; draw(); }; $('#pr').onclick = () => window.print(); $('#fm').onclick = () => { fam = !fam; drawReport(); };
 }
 /* ---------- informe de clase: lo que más cuesta a todo el grupo ---------- */
@@ -207,10 +211,10 @@ function agrupa(alumnos) {
     repasar: todos.filter(x => x.p < FUERTE).sort((a, b) => a.p - b.p).slice(0, 5), fuertes: todos.filter(x => x.p >= FUERTE).sort((a, b) => b.p - a.p).slice(0, 3) };
 }
 function drawClass(alumnos) {
-  const C = agrupa(alumnos), li = x => `<li><b>${esc(x.t)}</b> <span class="sm">(${esc(x.s)})</span>: ${x.p} % de acierto${x.al ? ` · ${x.flojos} de ${x.al} alumnos por debajo del ${FLOJO} %` : ''}</li>`;
+  const C = agrupa(alumnos), li = x => `<li><b>${esc(x.t)}</b> <span class="sm">(${esc(x.s)})</span>: ${x.p} % de acierto${x.al ? ` · ${x.flojos} de ${x.al} alumnos por debajo del ${FLOJO} %` : ''}</li>`, liR = x => { const lk = enlacesTema(x.s, x.t); return lk ? li(x).replace(/<\/li>$/, `<div class="rp" style="border:0;padding:4px 0 8px"><div class="lk">${lk}</div></div></li>`) : li(x); };
   const resumen = !C.total ? '<p>Todavía no hay preguntas contestadas. El informe se irá llenando a medida que jueguen.</p>'
     : `<p><b>${C.con}</b> alumno${C.con == 1 ? '' : 's'} con datos · <b>${C.total}</b> preguntas contestadas · acierto a la primera de la clase: <b>${Math.round(100 * C.aciertos / C.total)} %</b>.</p>`
-      + (C.repasar.length ? `<p><b>Para repasar en clase</b> (los temas que más cuestan):</p><ul>${C.repasar.map(li).join('')}</ul>` : '<p>No hay ningún tema por debajo del 80 % con datos suficientes. ¡Buen grupo!</p>')
+      + (C.repasar.length ? `<p><b>Para repasar en clase</b> (los temas que más cuestan):</p><ul>${C.repasar.map(liR).join('')}</ul>` : '<p>No hay ningún tema por debajo del 80 % con datos suficientes. ¡Buen grupo!</p>')
       + (C.fuertes.length ? `<p><b>Lo que mejor se les da:</b></p><ul>${C.fuertes.map(li).join('')}</ul>` : '')
       + `<p class="sm">Se suman los primeros intentos de todos los alumnos. Un tema se valora a partir de ${MIN_C} preguntas entre toda la clase; «alumnos por debajo del ${FLOJO} %» cuenta a quienes han contestado al menos ${MIN_AL} de ese tema.</p>`;
   const cards = C.subjs.map(s => { const c = clsC(s.p, s.n);
