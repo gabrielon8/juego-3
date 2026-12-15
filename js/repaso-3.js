@@ -234,4 +234,5 @@ CONTENT.repasoReset = () => { asked = 0; arte = 0; };
 CONTENT.repasoAdd = add; // para js/repaso-3b.js
 CONTENT.repasoH = { R, pick, shuf, pickN, Q, N, ord, digs, noCarry, noBorrow, carries, borrows };
 CONTENT.repasoBanks = { len: LEN, mat: MAT, nat: NAT, soc: SOC, ing: ING, arte: ARTE }; // para comprobar el banco
+CONTENT.repasoInfo = (key, e, i) => ({ tier: TIER.has(e) ? TIER.get(e) : (FACIL[key] || []).includes(i) ? 0 : (DIFIC[key] || []).includes(i) ? 2 : 1, nueva: TIER.has(e) }); // para la hoja de revisión (tools/hoja-revision)
 })();
