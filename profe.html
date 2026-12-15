@@ -55,7 +55,10 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .hi{background:#2f9e4b}.mid{background:#e0a21c}.lo{background:#e5503e}.na{background:#a8a0c0}.fam .lo{background:#5a8ad8}.fam .tag.lo{color:#fff}
 .tag{font-size:13px;font-weight:700;padding:1px 8px;border-radius:99px;white-space:nowrap}.tag.hi{color:#fff}.tag.mid{color:#2a2230}.tag.lo{color:#fff}.tag.na{color:#fff}
 .txt{margin:8px 0 0;color:var(--ink)}
-@media print{header,.acts,.top,.ciudad,.sm.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.subj,.sum{border-color:#bbb}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+.repasar{background:var(--card);border:2px solid #5a8ad8;border-radius:12px;padding:12px 16px;margin-bottom:14px;break-inside:avoid}.repasar h3{margin:0 0 2px;font-size:20px}.repasar>p{margin:0 0 8px;color:var(--mut)}
+.rp{border-top:1px solid var(--line);padding:8px 0}.rp b{font-size:17px}.rp .lk{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.rp a{display:inline-block;padding:6px 12px;border-radius:99px;border:1px solid #5a8ad8;color:#1f4ea3;text-decoration:none;font-weight:700;font-size:15px;background:#eef3fc}.rp a:hover{background:#dde8fa}
+@media print{.rp a{background:none;border:0;padding:0;text-decoration:underline}.rp a::after{content:" (" attr(href) ")";font-weight:400;font-size:12px;word-break:break-all}header,.acts,.top,.ciudad,.sm.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.subj,.sum{border-color:#bbb}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover{filter:brightness(.95)}}
 </style>
 </head>
@@ -120,7 +123,8 @@ function draw() {
 /* ---------- informe de un alumno ---------- */
 const MIN = 10, FUERTE = 80, FLOJO = 60; // mínimo de preguntas para fiarse; % para «va muy bien» y «a reforzar»
 const ORDEN = ['Lengua', 'Matemáticas', 'Naturales', 'Sociales', 'Inglés', 'Música, plástica y EF'];
-let rep = null, fam = false, viendoInforme = false;
+let rep = null, fam = false, viendoInforme = false, ENL = null;
+fetch('profe20-enlaces.json').then(r => r.json()).then(d => { ENL = d; if (viendoInforme && rep) drawReport(); }).catch(() => {}); // enlaces de repaso a Profe 2.0 (tabla del profe)
 const pct = a => Math.round(100 * a[0] / a[1]);
 const cls = (p, n) => n < MIN ? 'na' : p >= FUERTE ? 'hi' : p >= FLOJO ? 'mid' : 'lo'; // en la versión para familias el rojo se ve azul (más suave)
 const lista = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1];
@@ -149,6 +153,19 @@ function frase(s) { // texto de cada asignatura (para el profe o para las famili
   if (!f.length && !w.length) partes.push('Nivel parejo en todos los temas con datos suficientes.');
   return partes.join(' ');
 }
+/* «Para repasar»: los temas más flojos (con datos suficientes) con su lección, vídeo y juego de Profe 2.0 */
+function repasar(A) {
+  if (!ENL) return '';
+  const flojos = A.subjs.flatMap(s => s.flojos.map(x => ({ subj: s.name, t: x.t, p: x.p }))).sort((a, b) => a.p - b.p).slice(0, 4);
+  if (!flojos.length) return '';
+  const filas = flojos.map(f => {
+    const m = ENL.temas.find(t => t.asignatura == f.subj && t.tema == f.t); if (!m) return '';
+    const todos = m.paginas.concat(m.videos, m.juegos), pr = todos.find(x => x.h == m.principal);
+    const v = m.videos.find(x => x.h != m.principal), j = m.juegos.find(x => x.h != m.principal);
+    const a = (x, ico, pre) => x ? `<a href="${esc(ENL.base + x.h)}" target="_blank" rel="noopener">${ico} ${pre}${esc(x.t)}</a>` : '';
+    return `<div class="rp"><b>${esc(f.t)}</b> <span class="sm">(${esc(f.subj)})</span><div class="lk">${a(pr, '📄', pr && pr.hub ? 'Todas las fichas: ' : 'Lección: ')}${a(v, '🎬', 'Vídeo: ')}${a(j, '🎮', 'Juego: ')}</div></div>`; }).join('');
+  return filas ? `<section class="repasar"><h3>Para repasar en casa</h3><p>Lecciones, vídeos y juegos de Profe 2.0 para los temas que más le cuestan.</p>${filas}</section>` : '';
+}
 function drawReport() {
   const A = analiza(rep.stats), nick = esc(rep.nick), fiables = A.subjs.filter(s => s.n >= MIN);
   const mejores = fiables.slice().sort((a, b) => b.p - a.p), fuerte = mejores[0], flojo = mejores.length > 1 ? mejores[mejores.length - 1] : null;
@@ -168,7 +185,7 @@ function drawReport() {
       ${s.n >= MIN ? `<div class="meter"><i class="${c}" style="width:${s.p}%"></i></div>` : ''}${topics}<p class="txt">${esc(frase(s))}</p></section>`; }).join('');
   main.innerHTML = `<div class="rep${fam ? ' fam' : ''}"><div class="acts"><button id="bk">← Volver a la lista</button><button class="p" id="pr">Imprimir / guardar PDF</button><button id="fm">${fam ? 'Ver versión para el profe' : 'Ver versión para familias'}</button></div>
     <h2>Informe de ${nick}</h2><p class="sub">${fam ? 'Informe para las familias' : 'Informe para el profe'} · ${new Date(now).toLocaleDateString('es-ES')}${fam ? '' : ' · código ' + esc(rep.code)}</p>
-    <div class="sum">${resumen}</div>${cards}</div>`;
+    <div class="sum">${resumen}</div>${fam ? repasar(A) : ''}${cards}</div>`;
   $('#bk').onclick = () => { viendoInforme = false; draw(); }; $('#pr').onclick = () => window.print(); $('#fm').onclick = () => { fam = !fam; drawReport(); };
 }
 /* ---------- informe de clase: lo que más cuesta a todo el grupo ---------- */
