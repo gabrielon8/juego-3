@@ -104,7 +104,7 @@ ul.opts li .mk { position: absolute; left: 3px; }
   @page { size: A4; margin: 13mm 12mm; }
   html { font-size: 9.5pt; } body { background: #fff; color: #000; }
   :root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #333; --line: #999; }
-  .toolbar, .controls, .prog, .note, #rep, .legend.scr, .fab { display: none !important; }
+  .toolbar, .controls, .prog, .bar, .count, .note, #rep, .legend.scr, .fab { display: none !important; }
   .wrap { max-width: none; padding: 0; }
   section[hidden], .f-off, .sg[hidden], .grp[hidden] { display: block !important; }
   section { break-before: page; } section:first-of-type { break-before: auto; }
@@ -185,7 +185,7 @@ function build() {
   for (const [id] of SECS) {
     const s = document.createElement('section'); s.dataset.sec = id; s.hidden = id != sec;
     const rs = DATA.filter(r => r.sec == id);
-    let html = `<h2 class="subj" style="margin-top:0">${esc(SECS.find(x => x[0] == id)[1])} <small style="font-size:.6em;color:var(--muted)">${rs.length} fichas</small></h2>`;
+    let html = `<h2 class="subj" style="margin-top:0">${esc(SECS.find(x => x[0] == id)[1])} <small style="font-family:var(--f-body);font-size:.6em;font-weight:400;color:var(--muted)">${rs.length} fichas</small></h2>`;
     if (id == 'repaso' || id == 'ciudad' || id == 'enigmas' || id == 'consola') {
       for (const sj of SUBJ) {
         const ps = rs.filter(r => r.subj == sj); if (!ps.length) continue;

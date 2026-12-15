@@ -12,3 +12,7 @@ node_modules
 .wrangler
 *.zip
 shots
+
+# Herramientas del profe (no se publican en la web)
+tools
+tests
