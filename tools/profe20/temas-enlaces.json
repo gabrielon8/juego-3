@@ -1,0 +1,1272 @@
+{
+ "base": "https://ancient-silence-aa72.galvarezmarquez.workers.dev/",
+ "curso": "3.º de Primaria",
+ "temas": [
+  {
+   "asignatura": "Lengua",
+   "tema": "Vocabulario",
+   "principal": "#gramatica-3-10",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#gramatica-3-10",
+     "t": "Sinónimos, antónimos y polisemia"
+    },
+    {
+     "h": "#gramatica-3-11",
+     "t": "Formación de palabras"
+    },
+    {
+     "h": "#gramatica-3-12",
+     "t": "Diminutivos y aumentativos"
+    },
+    {
+     "h": "#gramatica-3-13",
+     "t": "Gentilicios, colectivos y campos semánticos"
+    },
+    {
+     "h": "#gramatica-3-14",
+     "t": "Refranes"
+    },
+    {
+     "h": "#gramatica-3-15",
+     "t": "Abecedario y diccionario"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-sinonimos-antonimos",
+     "t": "Sinónimos, antónimos y polisemia"
+    },
+    {
+     "h": "#video-formacion-palabras",
+     "t": "Formación de palabras"
+    },
+    {
+     "h": "#video-diminutivos-aumentativos",
+     "t": "Diminutivos y aumentativos"
+    },
+    {
+     "h": "#video-hiperonimos-campos",
+     "t": "Hiperónimos, hipónimos y campos semánticos"
+    },
+    {
+     "h": "#video-gentilicios",
+     "t": "Gentilicios"
+    },
+    {
+     "h": "#video-abecedario-2",
+     "t": "El abecedario y el orden alfabético"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#pareja-lengua-3",
+     "t": "Pareja de palabras"
+    },
+    {
+     "h": "#palabra-lengua-3",
+     "t": "Palabra secreta"
+    },
+    {
+     "h": "#rosco-lengua-3",
+     "t": "Rosco"
+    }
+   ]
+  },
+  {
+   "asignatura": "Lengua",
+   "tema": "Gramática",
+   "principal": "#gramatica-3",
+   "nota": "Incluye sílabas y agudas/llanas/esdrújulas, que en el juego cuentan como gramática.",
+   "paginas": [
+    {
+     "h": "#gramatica-3",
+     "t": "Gramática",
+     "hub": true
+    },
+    {
+     "h": "#gramatica-3-1",
+     "t": "Sonidos, letras y sílabas"
+    },
+    {
+     "h": "#gramatica-3-2",
+     "t": "El sustantivo"
+    },
+    {
+     "h": "#gramatica-3-3",
+     "t": "Género y número"
+    },
+    {
+     "h": "#gramatica-3-4",
+     "t": "Artículos y demostrativos"
+    },
+    {
+     "h": "#gramatica-3-5",
+     "t": "Los posesivos"
+    },
+    {
+     "h": "#gramatica-3-6",
+     "t": "El adjetivo"
+    },
+    {
+     "h": "#gramatica-3-7",
+     "t": "Los pronombres personales"
+    },
+    {
+     "h": "#gramatica-3-8",
+     "t": "El verbo"
+    },
+    {
+     "h": "#gramatica-3-9",
+     "t": "La oración"
+    },
+    {
+     "h": "#ortografia-3-15",
+     "t": "La sílaba tónica"
+    },
+    {
+     "h": "#ortografia-3-16",
+     "t": "Agudas, llanas y esdrújulas"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-sonidos-silabas",
+     "t": "Letras y sílabas"
+    },
+    {
+     "h": "#video-sustantivo-2",
+     "t": "El sustantivo"
+    },
+    {
+     "h": "#video-genero-numero",
+     "t": "Género y número"
+    },
+    {
+     "h": "#video-articulo-2",
+     "t": "El artículo"
+    },
+    {
+     "h": "#video-adjetivo-2",
+     "t": "El adjetivo"
+    },
+    {
+     "h": "#video-determinantes-pronombres",
+     "t": "Determinantes y pronombres"
+    },
+    {
+     "h": "#video-verbo-2",
+     "t": "El verbo: pasado, presente y futuro"
+    },
+    {
+     "h": "#video-oracion-2",
+     "t": "La oración"
+    },
+    {
+     "h": "#video-tilde-agudas",
+     "t": "Agudas, llanas y esdrújulas"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#detectives-lengua-3",
+     "t": "Detectives de sustantivos"
+    },
+    {
+     "h": "#topos-lengua-3",
+     "t": "Topos"
+    },
+    {
+     "h": "#tres-lengua-3",
+     "t": "Tres en raya"
+    }
+   ]
+  },
+  {
+   "asignatura": "Lengua",
+   "tema": "Ortografía y puntuación",
+   "principal": "#ortografia-3",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#ortografia-3",
+     "t": "Ortografía",
+     "hub": true
+    },
+    {
+     "h": "#ortografia-3-1",
+     "t": "Mayúsculas y punto"
+    },
+    {
+     "h": "#ortografia-3-2",
+     "t": "El sonido k: c, qu, k"
+    },
+    {
+     "h": "#ortografia-3-3",
+     "t": "z y c"
+    },
+    {
+     "h": "#ortografia-3-4",
+     "t": "g, gu, gü"
+    },
+    {
+     "h": "#ortografia-3-5",
+     "t": "j y g"
+    },
+    {
+     "h": "#ortografia-3-6",
+     "t": "r suave y r fuerte"
+    },
+    {
+     "h": "#ortografia-3-7",
+     "t": "h: hie-, hue- y haber"
+    },
+    {
+     "h": "#ortografia-3-8",
+     "t": "b y v en los verbos"
+    },
+    {
+     "h": "#ortografia-3-9",
+     "t": "ll y y"
+    },
+    {
+     "h": "#ortografia-3-10",
+     "t": "La x"
+    },
+    {
+     "h": "#ortografia-3-11",
+     "t": "Terminadas en -y"
+    },
+    {
+     "h": "#ortografia-3-12",
+     "t": "Terminadas en -z y -d"
+    },
+    {
+     "h": "#ortografia-3-13",
+     "t": "ha o a"
+    },
+    {
+     "h": "#ortografia-3-14",
+     "t": "ahí, hay o ¡ay!"
+    },
+    {
+     "h": "#ortografia-3-17",
+     "t": "La tilde"
+    },
+    {
+     "h": "#ortografia-3-18",
+     "t": "División de palabras"
+    },
+    {
+     "h": "#ortografia-3-19",
+     "t": "Signos ¿? ¡!"
+    },
+    {
+     "h": "#ortografia-3-20",
+     "t": "La coma y los dos puntos"
+    },
+    {
+     "h": "#ortografia-3-22",
+     "t": "Encuentra el error"
+    },
+    {
+     "h": "#ortografia-3-25",
+     "t": "Repaso mixto"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-mayuscula-punto",
+     "t": "Mayúscula y punto"
+    },
+    {
+     "h": "#video-c-z-g-sonidos",
+     "t": "Sonidos que cambian: c, qu, z, g"
+    },
+    {
+     "h": "#video-g-j",
+     "t": "G y J"
+    },
+    {
+     "h": "#video-h",
+     "t": "La H"
+    },
+    {
+     "h": "#video-ll-y",
+     "t": "LL e Y"
+    },
+    {
+     "h": "#video-b-v",
+     "t": "B y V"
+    },
+    {
+     "h": "#video-r-rr",
+     "t": "R y RR"
+    },
+    {
+     "h": "#video-ha-a-ahi-hay",
+     "t": "ha o a · ahí, hay o ¡ay!"
+    },
+    {
+     "h": "#video-tilde-agudas",
+     "t": "Agudas, llanas y esdrújulas"
+    },
+    {
+     "h": "#video-division-palabras",
+     "t": "División de palabras"
+    },
+    {
+     "h": "#video-signos-interrogacion",
+     "t": "Signos ¿? ¡!"
+    },
+    {
+     "h": "#video-coma",
+     "t": "La coma"
+    },
+    {
+     "h": "#video-y-final",
+     "t": "Palabras terminadas en y"
+    },
+    {
+     "h": "#video-z-d-final",
+     "t": "z o d al final"
+    },
+    {
+     "h": "#video-la-x-5",
+     "t": "La x"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#rosco-lengua-3",
+     "t": "Rosco"
+    },
+    {
+     "h": "#palabra-lengua-3",
+     "t": "Palabra secreta"
+    },
+    {
+     "h": "#penaltis-lengua-3",
+     "t": "Penaltis"
+    }
+   ]
+  },
+  {
+   "asignatura": "Lengua",
+   "tema": "Textos y lectura",
+   "principal": "#lectura-3",
+   "nota": "Lecturas con preguntas y fichas de expresión escrita.",
+   "paginas": [
+    {
+     "h": "#lectura-3",
+     "t": "Lectura y comprensión",
+     "hub": true
+    },
+    {
+     "h": "#lectura-3-1",
+     "t": "Un sábado en el Retiro"
+    },
+    {
+     "h": "#lectura-3-2",
+     "t": "Mi habitación"
+    },
+    {
+     "h": "#lectura-3-3",
+     "t": "Tortilla de patatas"
+    },
+    {
+     "h": "#lectura-3-4",
+     "t": "Una excursión a la sierra"
+    },
+    {
+     "h": "#lectura-3-5",
+     "t": "El oso y el madroño"
+    },
+    {
+     "h": "#lectura-3-6",
+     "t": "La lluvia traviesa"
+    },
+    {
+     "h": "#lectura-3-7",
+     "t": "La hormiga más pequeña"
+    },
+    {
+     "h": "#lectura-3-8",
+     "t": "Un bosque en el patio"
+    },
+    {
+     "h": "#lectura-3-9",
+     "t": "El detective Bruno"
+    },
+    {
+     "h": "#lectura-3-10",
+     "t": "El faro de la isla"
+    },
+    {
+     "h": "#expresion-3-1",
+     "t": "Presento y reviso mi trabajo"
+    },
+    {
+     "h": "#expresion-3-2",
+     "t": "La noticia"
+    },
+    {
+     "h": "#expresion-3-3",
+     "t": "Postales, cartas y diarios"
+    },
+    {
+     "h": "#expresion-3-4",
+     "t": "Cuentos y cuentos de animales"
+    },
+    {
+     "h": "#expresion-3-5",
+     "t": "Describo"
+    },
+    {
+     "h": "#expresion-3-6",
+     "t": "Instrucciones y recetas"
+    },
+    {
+     "h": "#expresion-3-7",
+     "t": "Recomendaciones y carteles"
+    },
+    {
+     "h": "#expresion-3-8",
+     "t": "El pronóstico del tiempo"
+    },
+    {
+     "h": "#expresion-3-9",
+     "t": "Poemas y rimas"
+    },
+    {
+     "h": "#expresion-3-10",
+     "t": "Teatro y diálogos"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-comprension-texto",
+     "t": "Cómo comprendo un texto"
+    },
+    {
+     "h": "#video-describo-2",
+     "t": "Describo"
+    },
+    {
+     "h": "#video-cuento-2",
+     "t": "Me invento un cuento"
+    },
+    {
+     "h": "#video-rimas-adivinanzas",
+     "t": "Rimas y adivinanzas"
+    },
+    {
+     "h": "#video-instrucciones-recetas",
+     "t": "Instrucciones y recetas"
+    },
+    {
+     "h": "#video-noticia",
+     "t": "La noticia"
+    },
+    {
+     "h": "#video-dialogo-comic",
+     "t": "Cómic y diálogos"
+    },
+    {
+     "h": "#video-pronostico-tiempo",
+     "t": "El pronóstico del tiempo"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#reto-lengua-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#memory-lengua-3",
+     "t": "Memory"
+    }
+   ]
+  },
+  {
+   "asignatura": "Matemáticas",
+   "tema": "Numeración",
+   "principal": "#mnum-3-1",
+   "nota": "Valor de las cifras, redondeo y cálculo mental.",
+   "paginas": [
+    {
+     "h": "#mnum-3-1",
+     "t": "Números hasta 99.999"
+    },
+    {
+     "h": "#mnum-3-3",
+     "t": "Decimales y dinero"
+    },
+    {
+     "h": "#mmed-3-4",
+     "t": "El dinero"
+    },
+    {
+     "h": "#mcal-3-5",
+     "t": "Cálculo mental"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-calculo-mental",
+     "t": "Cálculo mental: trucos"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#globo-mates-3",
+     "t": "Explota el globo"
+    },
+    {
+     "h": "#lluvia-mates-3",
+     "t": "Lluvia de palabras"
+    },
+    {
+     "h": "#pareja-mates-3",
+     "t": "Pareja de palabras"
+    }
+   ]
+  },
+  {
+   "asignatura": "Matemáticas",
+   "tema": "Sumar y restar",
+   "principal": "#mcal-3-1",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#mcal-3-1",
+     "t": "Sumar y restar"
+    },
+    {
+     "h": "#mcal-3-6",
+     "t": "Retos del minuto"
+    },
+    {
+     "h": "#mprob-3-2",
+     "t": "Sumar y restar"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-sumar-llevadas",
+     "t": "Sumar con llevadas"
+    },
+    {
+     "h": "#video-restar-llevadas",
+     "t": "Restar con llevadas"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#reto-mates-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#carrera-mates-3",
+     "t": "Carrera"
+    },
+    {
+     "h": "#penaltis-mates-3",
+     "t": "Penaltis"
+    }
+   ]
+  },
+  {
+   "asignatura": "Matemáticas",
+   "tema": "Multiplicar",
+   "principal": "#mcal-3-2",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#mcal-3-2",
+     "t": "Multiplicar"
+    },
+    {
+     "h": "#mcal-3-4",
+     "t": "Tablas de multiplicar"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-multiplicar-cifra",
+     "t": "Multiplicar por una cifra"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#carrera-mates-3",
+     "t": "Carrera"
+    },
+    {
+     "h": "#topos-mates-3",
+     "t": "Topos"
+    },
+    {
+     "h": "#penaltis-mates-3",
+     "t": "Penaltis"
+    }
+   ]
+  },
+  {
+   "asignatura": "Matemáticas",
+   "tema": "Dividir y fracciones",
+   "principal": "#mcal-3-3",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#mcal-3-3",
+     "t": "Dividir"
+    },
+    {
+     "h": "#mnum-3-2",
+     "t": "Fracciones"
+    },
+    {
+     "h": "#mprob-3-3",
+     "t": "Multiplicar y dividir"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-dividir-resto",
+     "t": "Dividir con resto"
+    },
+    {
+     "h": "#video-fracciones",
+     "t": "Las fracciones"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#reto-mates-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#tres-mates-3",
+     "t": "Tres en raya"
+    },
+    {
+     "h": "#globo-mates-3",
+     "t": "Explota el globo"
+    }
+   ]
+  },
+  {
+   "asignatura": "Matemáticas",
+   "tema": "Problemas y lógica",
+   "principal": "#mprob-3-1",
+   "nota": "Problemas, series y patrones, medidas y reloj.",
+   "paginas": [
+    {
+     "h": "#mprob-3-1",
+     "t": "Antes de empezar"
+    },
+    {
+     "h": "#mprob-3-4",
+     "t": "Dos operaciones y dinero"
+    },
+    {
+     "h": "#mprob-3-5",
+     "t": "Inventa y escribe"
+    },
+    {
+     "h": "#malg-3-1",
+     "t": "Series y patrones"
+    },
+    {
+     "h": "#malg-3-2",
+     "t": "Igualdades e incógnitas"
+    },
+    {
+     "h": "#malg-3-3",
+     "t": "Algoritmos"
+    },
+    {
+     "h": "#mmed-3-1",
+     "t": "Longitud"
+    },
+    {
+     "h": "#mmed-3-2",
+     "t": "Masa y capacidad"
+    },
+    {
+     "h": "#mmed-3-3",
+     "t": "El reloj y el tiempo"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-problemas-dos-pasos",
+     "t": "Problemas de dos operaciones"
+    },
+    {
+     "h": "#video-algoritmos-3",
+     "t": "Algoritmos"
+    },
+    {
+     "h": "#video-reloj-3",
+     "t": "El reloj"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#reto-mates-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#rosco-mates-3",
+     "t": "Rosco"
+    }
+   ]
+  },
+  {
+   "asignatura": "Naturales",
+   "tema": "Método científico",
+   "principal": "#ncie-3-1",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#ncie-3-1",
+     "t": "El método científico"
+    },
+    {
+     "h": "#ncie-3-2",
+     "t": "Instrumentos y seguridad"
+    },
+    {
+     "h": "#ntec-3-2",
+     "t": "Proyectos y algoritmos"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-metodo-cientifico",
+     "t": "El método científico"
+    },
+    {
+     "h": "#video-instrumentos-seguridad-3",
+     "t": "Instrumentos y seguridad"
+    },
+    {
+     "h": "#video-proyectos-algoritmos-3",
+     "t": "Proyectos y algoritmos"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#reto-naturales-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#pareja-naturales-3",
+     "t": "Pareja de palabras"
+    }
+   ]
+  },
+  {
+   "asignatura": "Naturales",
+   "tema": "Seres vivos",
+   "principal": "#nvid-3-1",
+   "nota": "Funciones vitales, reinos, cuerpo y sentidos.",
+   "paginas": [
+    {
+     "h": "#nvid-3-1",
+     "t": "Seres vivos y funciones vitales"
+    },
+    {
+     "h": "#nvid-3-2",
+     "t": "Los reinos de la naturaleza"
+    },
+    {
+     "h": "#ncue-3-1",
+     "t": "Las funciones vitales y el cuerpo"
+    },
+    {
+     "h": "#ncue-3-2",
+     "t": "Los sentidos"
+    },
+    {
+     "h": "#ncue-3-3",
+     "t": "Hábitos saludables y emociones"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-funciones-vitales",
+     "t": "Las funciones vitales"
+    },
+    {
+     "h": "#video-reinos-naturaleza-3",
+     "t": "Los reinos de la naturaleza"
+    },
+    {
+     "h": "#video-funciones-vitales-cuerpo-3",
+     "t": "Las funciones vitales y el cuerpo"
+    },
+    {
+     "h": "#video-los-sentidos",
+     "t": "Los cinco sentidos"
+    },
+    {
+     "h": "#video-habitos-emociones-3",
+     "t": "Hábitos saludables y emociones"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#reto-naturales-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#pareja-naturales-3",
+     "t": "Pareja de palabras"
+    },
+    {
+     "h": "#memory-naturales-3",
+     "t": "Memory"
+    }
+   ]
+  },
+  {
+   "asignatura": "Naturales",
+   "tema": "Plantas",
+   "principal": "#nvid-3-4",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#nvid-3-4",
+     "t": "Las plantas"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-planta-fotosintesis",
+     "t": "Las plantas y la fotosíntesis"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#palabra-naturales-3",
+     "t": "Palabra secreta"
+    },
+    {
+     "h": "#rosco-naturales-3",
+     "t": "Rosco"
+    },
+    {
+     "h": "#pareja-naturales-3",
+     "t": "Pareja de palabras"
+    }
+   ]
+  },
+  {
+   "asignatura": "Naturales",
+   "tema": "Animales y entorno",
+   "principal": "#nvid-3-3",
+   "nota": "Animales, ecosistemas y las tres erres.",
+   "paginas": [
+    {
+     "h": "#nvid-3-3",
+     "t": "Los animales"
+    },
+    {
+     "h": "#nvid-3-5",
+     "t": "Ecosistemas y biodiversidad"
+    },
+    {
+     "h": "#nvid-3-6",
+     "t": "Cuidamos la naturaleza"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-animales-vertebrados",
+     "t": "Vertebrados e invertebrados"
+    },
+    {
+     "h": "#video-cadena-alimentaria",
+     "t": "Las cadenas alimentarias"
+    },
+    {
+     "h": "#video-tres-erres",
+     "t": "Reducir, reutilizar y reciclar"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#globo-naturales-3",
+     "t": "Explota el globo"
+    },
+    {
+     "h": "#lluvia-naturales-3",
+     "t": "Lluvia de palabras"
+    },
+    {
+     "h": "#topos-naturales-3",
+     "t": "Topos"
+    }
+   ]
+  },
+  {
+   "asignatura": "Sociales",
+   "tema": "La Tierra y el tiempo",
+   "principal": "#sgeo-3-1",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#sgeo-3-1",
+     "t": "La Tierra y sus movimientos"
+    },
+    {
+     "h": "#spai-3-4",
+     "t": "El tiempo y el clima"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-tierra-se-mueve",
+     "t": "La Tierra se mueve"
+    },
+    {
+     "h": "#video-tiempo-y-clima",
+     "t": "El tiempo y el clima"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#reto-sociales-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#globo-sociales-3",
+     "t": "Explota el globo"
+    }
+   ]
+  },
+  {
+   "asignatura": "Sociales",
+   "tema": "Mapas y orientación",
+   "principal": "#sgeo-3-2",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#sgeo-3-2",
+     "t": "Mapas y planos"
+    },
+    {
+     "h": "#sgeo-3-3",
+     "t": "Orientarse"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-puntos-cardinales",
+     "t": "Los puntos cardinales"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#mapa-sociales-3",
+     "t": "Mapa de España"
+    },
+    {
+     "h": "#pareja-sociales-3",
+     "t": "Pareja de palabras"
+    }
+   ]
+  },
+  {
+   "asignatura": "Sociales",
+   "tema": "Paisajes y relieve",
+   "principal": "#spai-3-1",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#spai-3-1",
+     "t": "Los paisajes"
+    },
+    {
+     "h": "#spai-3-2",
+     "t": "España: límites, mares e islas"
+    },
+    {
+     "h": "#spai-3-3",
+     "t": "Relieve y ríos"
+    },
+    {
+     "h": "#spai-3-5",
+     "t": "Cuidamos los paisajes"
+    }
+   ],
+   "videos": [],
+   "juegos": [
+    {
+     "h": "#mapa-sociales-3",
+     "t": "Mapa de España"
+    },
+    {
+     "h": "#globo-sociales-3",
+     "t": "Explota el globo"
+    },
+    {
+     "h": "#memory-sociales-3",
+     "t": "Memory"
+    }
+   ]
+  },
+  {
+   "asignatura": "Sociales",
+   "tema": "La localidad y los barrios",
+   "principal": "#spob-3-1",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#spob-3-1",
+     "t": "Mi localidad y el Ayuntamiento"
+    },
+    {
+     "h": "#spob-3-2",
+     "t": "Así se organiza España"
+    },
+    {
+     "h": "#spob-3-3",
+     "t": "La población"
+    },
+    {
+     "h": "#spob-3-4",
+     "t": "Trabajo y sectores productivos"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-sectores-trabajo",
+     "t": "Los sectores productivos"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#reto-sociales-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#pareja-sociales-3",
+     "t": "Pareja de palabras"
+    }
+   ]
+  },
+  {
+   "asignatura": "Sociales",
+   "tema": "Ayuntamiento y elecciones",
+   "principal": "#spob-3-1",
+   "nota": "Profe 2.0 no tiene una página propia de elecciones: se enlaza «Mi localidad y el Ayuntamiento» y «Derechos y deberes». Revisar.",
+   "paginas": [
+    {
+     "h": "#spob-3-1",
+     "t": "Mi localidad y el Ayuntamiento"
+    },
+    {
+     "h": "#sciv-3-3",
+     "t": "Derechos y deberes"
+    }
+   ],
+   "videos": [],
+   "juegos": [
+    {
+     "h": "#reto-sociales-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#lluvia-sociales-3",
+     "t": "Lluvia de palabras"
+    }
+   ]
+  },
+  {
+   "asignatura": "Sociales",
+   "tema": "Educación vial",
+   "principal": "#sciv-3-2",
+   "nota": "",
+   "paginas": [
+    {
+     "h": "#sciv-3-2",
+     "t": "Educación vial"
+    },
+    {
+     "h": "#sciv-3-1",
+     "t": "Normas de convivencia"
+    }
+   ],
+   "videos": [
+    {
+     "h": "#video-educacion-vial",
+     "t": "Educación vial"
+    }
+   ],
+   "juegos": [
+    {
+     "h": "#reto-sociales-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#globo-sociales-3",
+     "t": "Explota el globo"
+    }
+   ]
+  },
+  {
+   "asignatura": "Inglés",
+   "tema": "Vocabulario",
+   "principal": "#enr-3-1",
+   "nota": "En Profe 2.0 el inglés va por units, no por temas. El juego repasa el 1.er trimestre (Units 1 y 2): se enlaza el repaso trimestral. Revisar.",
+   "paginas": [
+    {
+     "h": "#enr-3-1",
+     "t": "1.er trimestre · Units 1 y 2"
+    },
+    {
+     "h": "#eng-3-1",
+     "t": "Unit 1 · Sports"
+    },
+    {
+     "h": "#eng-3-2",
+     "t": "Unit 2 · Amazing animals"
+    },
+    {
+     "h": "#eng-3-3",
+     "t": "Unit 3 · After school"
+    },
+    {
+     "h": "#eng-3-4",
+     "t": "Unit 4 · Yummy food"
+    },
+    {
+     "h": "#eng-3-5",
+     "t": "Unit 5 · My day"
+    },
+    {
+     "h": "#eng-3-6",
+     "t": "Unit 6 · At the beach"
+    }
+   ],
+   "videos": [],
+   "juegos": [
+    {
+     "h": "#pareja-ingles-3",
+     "t": "Pareja de palabras"
+    },
+    {
+     "h": "#memory-ingles-3",
+     "t": "Memory"
+    },
+    {
+     "h": "#palabra-ingles-3",
+     "t": "Palabra secreta"
+    },
+    {
+     "h": "#rosco-ingles-3",
+     "t": "Rosco"
+    }
+   ]
+  },
+  {
+   "asignatura": "Inglés",
+   "tema": "Gramática",
+   "principal": "#enr-3-1",
+   "nota": "Can / can't y estructuras de las Units 1 y 2. Revisar.",
+   "paginas": [
+    {
+     "h": "#eng-3-1",
+     "t": "Unit 1 · Sports"
+    },
+    {
+     "h": "#eng-3-3",
+     "t": "Unit 3 · After school"
+    },
+    {
+     "h": "#enr-3-1",
+     "t": "1.er trimestre · Units 1 y 2"
+    },
+    {
+     "h": "#enr-3-2",
+     "t": "2.º trimestre · Units 3 y 4"
+    },
+    {
+     "h": "#enr-3-4",
+     "t": "Todo el curso · Units 1–6"
+    }
+   ],
+   "videos": [],
+   "juegos": [
+    {
+     "h": "#reto-ingles-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#tres-ingles-3",
+     "t": "Tres en raya"
+    },
+    {
+     "h": "#penaltis-ingles-3",
+     "t": "Penaltis"
+    }
+   ]
+  },
+  {
+   "asignatura": "Inglés",
+   "tema": "Conversación",
+   "principal": "#enr-3-1",
+   "nota": "Presentarse y preguntar la edad. Hay readings y listenings sueltos de 3.º. Revisar.",
+   "paginas": [
+    {
+     "h": "#enr-3-1",
+     "t": "1.er trimestre · Units 1 y 2"
+    },
+    {
+     "h": "#eng-3-5",
+     "t": "Unit 5 · My day"
+    },
+    {
+     "h": "#reading-3-1",
+     "t": "My Town"
+    },
+    {
+     "h": "#reading-3-2",
+     "t": "Our Timetable"
+    },
+    {
+     "h": "#reading-3-5",
+     "t": "An Email to a Friend"
+    },
+    {
+     "h": "#listening-3-1",
+     "t": "Max the Dog"
+    },
+    {
+     "h": "#listening-3-2",
+     "t": "Mia's Backpack"
+    },
+    {
+     "h": "#listening-3-3",
+     "t": "Leo's Birthday"
+    }
+   ],
+   "videos": [],
+   "juegos": [
+    {
+     "h": "#reto-ingles-3",
+     "t": "Reto relámpago"
+    },
+    {
+     "h": "#lluvia-ingles-3",
+     "t": "Lluvia de palabras"
+    }
+   ]
+  }
+ ]
+}
