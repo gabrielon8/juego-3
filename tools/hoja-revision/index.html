@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisión de preguntas</title>
+<meta name="claude:search" content="Hoja de revisión de todas las preguntas del juego educativo «Aventura en el Cole» (3.º de Primaria), agrupadas por asignatura y tema. Cada ficha muestra la pregunta, las opciones con la correcta marcada, el nivel de dificultad y permite marcar OK, Cambiar o Quitar con una nota, y copiar la lista de cambios. También sirve para imprimir. Otros nombres: banco de preguntas, ficha de corrección.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Pixelify+Sans:wght@600&display=swap" rel="stylesheet">
+<style>
+/* Idea: ficha de corrección de un maestro. Papel gris azulado, tinta oscura, un solo acento azul;
+   el estado de cada ficha (OK / Cambiar / Quitar) se ve en una franja lateral y en una etiqueta. */
+:root {
+  --bg: #f1f3f6; --surface: #ffffff; --ink: #18212d; --muted: #566273; --line: #d6dce4;
+  --accent: #2b55c9; --accent-ink: #ffffff; --accent-soft: #e3eafb;
+  --ok: #1d7549; --ok-soft: #e1f3e9; --cambiar: #a85f00; --cambiar-soft: #fdf0d9; --quitar: #b3261e; --quitar-soft: #fbe4e2;
+  --f-display: 'Pixelify Sans', 'Courier New', monospace; --f-body: 'Andika', 'Trebuchet MS', system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #11161d; --surface: #1a212b; --ink: #e8edf4; --muted: #a2adbc; --line: #2f3946;
+    --accent: #7c9cf5; --accent-ink: #0e1420; --accent-soft: #24304d;
+    --ok: #62c590; --ok-soft: #173325; --cambiar: #f0b058; --cambiar-soft: #38290f; --quitar: #f27f77; --quitar-soft: #3d1c1a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #11161d; --surface: #1a212b; --ink: #e8edf4; --muted: #a2adbc; --line: #2f3946;
+  --accent: #7c9cf5; --accent-ink: #0e1420; --accent-soft: #24304d;
+  --ok: #62c590; --ok-soft: #173325; --cambiar: #f0b058; --cambiar-soft: #38290f; --quitar: #f27f77; --quitar-soft: #3d1c1a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { font-size: 17px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); line-height: 1.5; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 0 16px 80px; }
+header.top { padding: 22px 0 10px; }
+h1 { font-family: var(--f-display); font-size: 1.9rem; font-weight: 600; margin: 0 0 4px; text-wrap: balance; }
+.sub { color: var(--muted); margin: 0; max-width: 62ch; }
+.prog { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin: 16px 0 6px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; }
+.stat b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.stat span { color: var(--muted); font-size: .8rem; }
+.stat.ok b { color: var(--ok); } .stat.cambiar b { color: var(--cambiar); } .stat.quitar b { color: var(--quitar); }
+.bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; margin: 8px 0 0; }
+.bar i { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+.toolbar { padding: 10px 0 12px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+.fab { position: fixed; right: 14px; bottom: 14px; z-index: 6; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); padding: 10px 16px; }
+.tabs, .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tabs { margin-bottom: 8px; }
+button, select, input[type=search], textarea { font: inherit; color: inherit; }
+.tab, .chip { background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 5px 13px; cursor: pointer; font-size: .88rem; }
+.tab[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center; }
+.filters select, .filters input { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 9px; font-size: .88rem; min-width: 0; }
+.filters input { flex: 1 1 150px; }
+.btn { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 6px; padding: 7px 14px; font-weight: 700; cursor: pointer; font-size: .9rem; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); font-weight: 400; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.count { color: var(--muted); font-size: .85rem; margin: 0 0 10px; }
+h2.subj { font-family: var(--f-display); font-size: 1.45rem; font-weight: 600; margin: 28px 0 2px; }
+h3.topic { font-size: .95rem; margin: 16px 0 8px; color: var(--muted); font-weight: 700; letter-spacing: .02em; }
+h3.grupo { font-size: 1.05rem; margin: 22px 0 6px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 0 0 10px; }
+.card.s-ok { border-left-color: var(--ok); } .card.s-cambiar { border-left-color: var(--cambiar); } .card.s-quitar { border-left-color: var(--quitar); }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 6px; font-size: .75rem; }
+.id { font-variant-numeric: tabular-nums; font-weight: 700; background: var(--bg); border-radius: 4px; padding: 1px 7px; }
+.tag { color: var(--muted); }
+.tag.new { color: var(--accent); font-weight: 700; } .tag.gen { font-style: italic; }
+.tier { border-radius: 4px; padding: 1px 7px; font-weight: 700; border: 1px solid var(--line); }
+.tier.t0 { background: var(--accent-soft); } .tier.t1 { background: var(--bg); } .tier.t2 { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.q { margin: 0 0 6px; font-size: 1.02rem; font-weight: 700; text-wrap: pretty; }
+ul.opts { list-style: none; margin: 0 0 6px; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px 14px; }
+ul.opts li { padding: 2px 0 2px 22px; position: relative; }
+ul.opts li.ok { font-weight: 700; color: var(--ok); }
+ul.opts li .mk { position: absolute; left: 3px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.exp, .more { margin: 2px 0; color: var(--muted); font-size: .86rem; }
+.more b { color: var(--ink); font-weight: 400; }
+.controls { display: flex; flex-wrap: wrap; gap: 6px; align-items: flex-start; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.controls .st { display: flex; gap: 6px; }
+.controls button { background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 4px 12px; cursor: pointer; font-size: .85rem; }
+.controls button[data-s="ok"][aria-pressed="true"] { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+.controls button[data-s="cambiar"][aria-pressed="true"] { background: var(--cambiar-soft); border-color: var(--cambiar); color: var(--cambiar); font-weight: 700; }
+.controls button[data-s="quitar"][aria-pressed="true"] { background: var(--quitar-soft); border-color: var(--quitar); color: var(--quitar); font-weight: 700; }
+.controls textarea { flex: 1 1 220px; min-height: 34px; height: 34px; resize: vertical; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; font-size: .85rem; }
+.pr { display: none; }
+.f-off, .sg[hidden], .grp[hidden], section[hidden] { display: none; }
+.empty { color: var(--muted); padding: 30px 0; text-align: center; }
+#rep { position: fixed; inset: 0; background: rgba(10, 14, 20, .55); display: grid; place-items: center; padding: 16px; z-index: 20; }
+#rep[hidden] { display: none; }
+#rep .box { background: var(--surface); border-radius: 10px; max-width: 680px; width: 100%; padding: 16px; display: grid; gap: 10px; max-height: 90%; }
+#rep textarea { width: 100%; height: 280px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-size: .82rem; }
+#rep .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.note { background: var(--cambiar-soft); border: 1px solid var(--cambiar); border-radius: 6px; padding: 6px 10px; font-size: .85rem; margin: 8px 0; }
+.legend { color: var(--muted); font-size: .85rem; margin: 8px 0 0; max-width: 70ch; }
+.pcover { display: none; }
+@media (max-width: 520px) { html { font-size: 16px; } h1 { font-size: 1.6rem; } }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
+@media print {
+  @page { size: A4; margin: 13mm 12mm; }
+  html { font-size: 9.5pt; } body { background: #fff; color: #000; }
+  :root { --bg: #fff; --surface: #fff; --ink: #000; --muted: #333; --line: #999; }
+  .toolbar, .controls, .prog, .bar, .count, .note, #rep, .legend.scr, .fab { display: none !important; }
+  .wrap { max-width: none; padding: 0; }
+  section[hidden], .f-off, .sg[hidden], .grp[hidden] { display: block !important; }
+  section { break-before: page; } section:first-of-type { break-before: auto; }
+  .card { break-inside: avoid; border: 1px solid #999; border-left: 4px solid #555; margin-bottom: 7px; padding: 7px 10px; }
+  .card.s-ok, .card.s-cambiar, .card.s-quitar { border-left-color: #555; }
+  ul.opts li.ok { color: #000; }
+  .tier.t2 { background: #333; color: #fff; }
+  h2.subj { break-after: avoid; } h3.topic, h3.grupo { break-after: avoid; }
+  .pr { display: block; margin-top: 6px; padding-top: 5px; border-top: 1px dashed #777; font-size: .9em; }
+  .pcover { display: block; margin-bottom: 8px; }
+  header.top { padding-top: 0; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>Revisión de preguntas</h1>
+    <p class="sub" id="sub">Aventura en el Cole · 3.º de Primaria. Cargando las fichas…</p>
+    <div class="prog" id="prog" aria-live="polite"></div>
+    <div class="bar" aria-hidden="true"><i id="barfill"></i></div>
+    <p class="legend scr">Cada ficha lleva la pregunta, sus opciones (la correcta va marcada con ✔), el nivel con el que sale y su tema en el informe. Marca <b>OK</b>, <b>Cambiar</b> o <b>Quitar</b> y escribe qué cambiarías. Tus marcas se guardan en este navegador. Al terminar pulsa «Copiar mis cambios» y pégalo en el chat.</p>
+    <p class="legend pcover">Marca con una cruz: ☐ OK · ☐ Cambiar · ☐ Quitar, y escribe qué cambiarías. Nivel: los rivales de nivel 1 sacan sobre todo preguntas fáciles; los de nivel 4 o más, sobre todo difíciles.</p>
+    <div class="note" id="nostore" hidden>Este navegador no deja guardar tus marcas: se perderán al cerrar la página. Copia la lista antes de salir.</div>
+  </header>
+  <div class="toolbar" id="toolbar">
+    <div class="tabs" role="tablist" id="tabs"></div>
+    <div class="chips" id="chips"></div>
+    <div class="filters">
+      <select id="fTopic" aria-label="Tema"></select>
+      <select id="fTier" aria-label="Nivel"><option value="">Todos los niveles</option><option value="0">Fácil</option><option value="1">Media</option><option value="2">Difícil</option></select>
+      <select id="fEstado" aria-label="Estado de la revisión"><option value="">Todas</option><option value="nada">Sin revisar</option><option value="ok">OK</option><option value="cambiar">Cambiar</option><option value="quitar">Quitar</option></select>
+      <input id="fText" type="search" placeholder="Buscar en las preguntas" aria-label="Buscar">
+      <button class="btn" id="bCopy" type="button">Copiar mis cambios</button>
+      <button class="btn ghost" id="bReset" type="button">Borrar mis marcas</button>
+    </div>
+  </div>
+  <p class="count" id="count" aria-live="polite"></p>
+  <button class="btn fab" id="bFab" type="button">Mis cambios</button>
+  <main id="main"></main>
+</div>
+<div id="rep" hidden role="dialog" aria-modal="true" aria-label="Lista de cambios">
+  <div class="box">
+    <strong>Mis cambios</strong>
+    <textarea id="repText" readonly></textarea>
+    <div class="row"><button class="btn" id="repCopy" type="button">Copiar</button><button class="btn ghost" id="repClose" type="button">Cerrar</button><span id="repMsg" aria-live="polite"></span></div>
+  </div>
+</div>
+<script>
+(() => {
+const SUBJ = ['Lengua', 'Matemáticas', 'Naturales', 'Sociales', 'Inglés', 'Música, plástica y EF'];
+const SECS = [['repaso', 'Repaso del 1.er trimestre'], ['ciudad', 'Unidad de la ciudad'], ['enigmas', 'Concejalías y elecciones'], ['consola', 'Consola']];
+const TIERS = ['Fácil', 'Media', 'Difícil'];
+const KEY = 'revision-preguntas-v1';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let marks = {}, canStore = true, DATA = [], META = {}, sec = 'repaso', subj = '', cards = [];
+try { marks = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { canStore = false; marks = {}; }
+function persist() { if (!canStore) return; try { localStorage.setItem(KEY, JSON.stringify(marks)); } catch (e) { canStore = false; $('#nostore').hidden = false; } }
+
+function ficha(r) {
+  const e = r.ej[0], tags = [`<span class="id">${esc(r.id)}</span>`, `<span class="tag">${esc(r.subj)} · ${esc(r.topic)}</span>`];
+  if (r.tier != null) tags.push(`<span class="tier t${r.tier}">${TIERS[r.tier]}</span>`);
+  if (r.nueva) tags.push('<span class="tag new">Nueva</span>');
+  if (r.tipo == 'generador') tags.push('<span class="tag gen">Generador: cambia en cada partida</span>');
+  const opts = e.opts.map(o => o === e.ok ? `<li class="ok"><span class="mk" aria-hidden="true">✔</span>${esc(o)}<span class="sr"> (correcta)</span></li>` : `<li>${esc(o)}</li>`).join('');
+  const mas = r.ej.slice(1).map(x => `<p class="more">Otro ejemplo: ${esc(x.q)} <b>→ ${esc(x.ok)}</b></p>`).join('');
+  const exp = e.exp ? `<p class="exp"><b>Explicación:</b> ${esc(e.exp)}</p>` : '';
+  const pista = e.hint ? `<p class="exp"><b>Pista:</b> ${esc(e.hint)}</p>` : '';
+  const btn = (s, t) => `<button type="button" data-s="${s}" aria-pressed="false">${t}</button>`;
+  return `<article class="card" data-id="${esc(r.id)}"><div class="meta">${tags.join('')}</div><p class="q">${esc(e.q)}</p><ul class="opts">${opts}</ul>${exp}${pista}${mas}` +
+    `<div class="controls"><div class="st">${btn('ok', 'OK')}${btn('cambiar', 'Cambiar')}${btn('quitar', 'Quitar')}</div><textarea aria-label="Nota sobre ${esc(r.id)}" placeholder="Qué cambiarías o por qué la quitas"></textarea></div>` +
+    `<div class="pr">☐ OK &nbsp; ☐ Cambiar &nbsp; ☐ Quitar &nbsp; Nota: ________________________________________</div></article>`;
+}
+
+function build() {
+  const main = $('#main'); main.innerHTML = ''; cards = [];
+  for (const [id] of SECS) {
+    const s = document.createElement('section'); s.dataset.sec = id; s.hidden = id != sec;
+    const rs = DATA.filter(r => r.sec == id);
+    let html = `<h2 class="subj" style="margin-top:0">${esc(SECS.find(x => x[0] == id)[1])} <small style="font-family:var(--f-body);font-size:.6em;font-weight:400;color:var(--muted)">${rs.length} fichas</small></h2>`;
+    if (id == 'repaso' || id == 'ciudad' || id == 'enigmas' || id == 'consola') {
+      for (const sj of SUBJ) {
+        const ps = rs.filter(r => r.subj == sj); if (!ps.length) continue;
+        html += `<div class="sg" data-subj="${esc(sj)}"><h2 class="subj">${esc(sj)}</h2>`;
+        const claves = [...new Set(ps.map(r => id == 'repaso' ? r.topic : (r.grupo || r.topic)))];
+        for (const k of claves) {
+          const gs = ps.filter(r => (id == 'repaso' ? r.topic : (r.grupo || r.topic)) == k);
+          html += `<div class="grp"><h3 class="topic">${esc(k)} · ${gs.length}</h3>${gs.map(ficha).join('')}</div>`;
+        }
+        html += '</div>';
+      }
+    }
+    s.innerHTML = html; main.appendChild(s);
+  }
+  main.querySelectorAll('.card').forEach(el => {
+    const r = DATA.find(x => x.id == el.dataset.id); if (!r) return;
+    const txt = r.ej.map(e => e.q + ' ' + e.ok + ' ' + e.opts.join(' ') + ' ' + e.exp).join(' ').toLowerCase();
+    cards.push({ el, r, txt }); paint(el, r.id);
+  });
+}
+function paint(el, id) {
+  const m = marks[id] || {};
+  el.classList.toggle('s-ok', m.s == 'ok'); el.classList.toggle('s-cambiar', m.s == 'cambiar'); el.classList.toggle('s-quitar', m.s == 'quitar');
+  el.querySelectorAll('.controls button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.s == m.s)));
+  const ta = el.querySelector('textarea'); if (ta !== document.activeElement) ta.value = m.n || '';
+}
+function counts() {
+  const n = { ok: 0, cambiar: 0, quitar: 0 };
+  for (const r of DATA) { const s = marks[r.id] && marks[r.id].s; if (s) n[s]++; }
+  const rev = n.ok + n.cambiar + n.quitar, tot = DATA.length;
+  $('#prog').innerHTML = `<div class="stat"><b>${rev} / ${tot}</b><span>revisadas</span></div><div class="stat ok"><b>${n.ok}</b><span>OK</span></div><div class="stat cambiar"><b>${n.cambiar}</b><span>a cambiar</span></div><div class="stat quitar"><b>${n.quitar}</b><span>a quitar</span></div>`;
+  $('#barfill').style.width = (tot ? rev / tot * 100 : 0) + '%';
+}
+function filtros() {
+  const fT = $('#fTopic').value, fN = $('#fTier').value, fE = $('#fEstado').value, q = $('#fText').value.trim().toLowerCase();
+  let vis = 0;
+  for (const c of cards) {
+    const sc = c.el.closest('section').dataset.sec == sec;
+    const m = marks[c.r.id] && marks[c.r.id].s;
+    let ok = sc && (!subj || c.r.subj == subj) && (!fT || (sec == 'repaso' ? c.r.topic : (c.r.grupo || c.r.topic)) == fT) && (fN === '' || c.r.tier === +fN) && (!q || c.txt.includes(q));
+    if (fE) ok = ok && (fE == 'nada' ? !m : m == fE);
+    c.el.classList.toggle('f-off', !ok); if (ok) vis++;
+  }
+  document.querySelectorAll('.grp').forEach(g => { g.hidden = !g.querySelector('.card:not(.f-off)'); });
+  document.querySelectorAll('.sg').forEach(g => { g.hidden = !g.querySelector('.grp:not([hidden])'); });
+  document.querySelectorAll('section').forEach(s => { s.hidden = s.dataset.sec != sec; });
+  $('#count').textContent = vis ? `Mostrando ${vis} fichas.` : 'No hay fichas con estos filtros.';
+}
+function topics() {
+  const set = new Set(DATA.filter(r => r.sec == sec && (!subj || r.subj == subj)).map(r => sec == 'repaso' ? r.topic : (r.grupo || r.topic)));
+  $('#fTopic').innerHTML = '<option value="">' + (sec == 'repaso' ? 'Todos los temas' : 'Todos los grupos') + '</option>' + [...set].map(t => `<option>${esc(t)}</option>`).join('');
+}
+function chips() {
+  const sjs = SUBJ.filter(s => DATA.some(r => r.sec == sec && r.subj == s));
+  $('#chips').innerHTML = `<button class="chip" type="button" aria-pressed="${!subj}" data-sj="">Todas</button>` + sjs.map(s => `<button class="chip" type="button" aria-pressed="${subj == s}" data-sj="${esc(s)}">${esc(s)}</button>`).join('');
+}
+function tabs() {
+  $('#tabs').innerHTML = SECS.map(([id, t]) => `<button class="tab" role="tab" type="button" aria-selected="${id == sec}" data-sec="${id}">${esc(t)} · ${DATA.filter(r => r.sec == id).length}</button>`).join('');
+}
+function refresh() { tabs(); chips(); topics(); filtros(); counts(); }
+function informe() {
+  const by = s => DATA.filter(r => marks[r.id] && marks[r.id].s == s), n = { ok: by('ok').length, cambiar: by('cambiar').length, quitar: by('quitar').length };
+  const L = [`REVISIÓN DE PREGUNTAS · ${META.fecha || ''} · versión ${META.commit || ''}`, `Marcadas: ${n.ok + n.cambiar + n.quitar} de ${DATA.length} · OK ${n.ok} · Cambiar ${n.cambiar} · Quitar ${n.quitar}`, ''];
+  for (const [s, t] of [['cambiar', 'CAMBIAR'], ['quitar', 'QUITAR']]) {
+    const a = by(s); if (!a.length) continue;
+    L.push(`${t} (${a.length})`);
+    for (const r of a) L.push(`- ${r.id} · ${r.subj} · ${r.topic} · «${r.ej[0].q.slice(0, 90)}»` + (marks[r.id].n ? ` → ${marks[r.id].n}` : ''));
+    L.push('');
+  }
+  const oks = by('ok').map(r => r.id); if (oks.length) L.push(`REVISADAS OK: ${oks.join(', ')}`);
+  return L.join('\n');
+}
+async function copiar() {
+  const t = informe(); $('#repText').value = t; $('#rep').hidden = false; $('#repMsg').textContent = '';
+  try { await navigator.clipboard.writeText(t); $('#repMsg').textContent = 'Copiado. Pégalo en el chat con Claude.'; }
+  catch (e) { $('#repText').focus(); $('#repText').select(); $('#repMsg').textContent = 'No se ha podido copiar solo: el texto está seleccionado, cópialo tú.'; }
+}
+document.addEventListener('click', ev => {
+  const t = ev.target.closest('button'); if (!t) return;
+  if (t.dataset.sec) { sec = t.dataset.sec; subj = ''; refresh(); }
+  else if (t.classList.contains('chip')) { subj = t.dataset.sj; topics(); chips(); filtros(); }
+  else if (t.closest('.controls')) {
+    const el = t.closest('.card'), id = el.dataset.id, m = marks[id] || {};
+    if (m.s == t.dataset.s) delete m.s; else m.s = t.dataset.s;
+    if (!m.s && !m.n) delete marks[id]; else marks[id] = m;
+    persist(); paint(el, id); counts(); if ($('#fEstado').value) filtros();
+  }
+  else if (t.id == 'bCopy' || t.id == 'repCopy' || t.id == 'bFab') copiar();
+  else if (t.id == 'repClose') $('#rep').hidden = true;
+  else if (t.id == 'bReset') {
+    if (t.dataset.sure) { marks = {}; persist(); cards.forEach(c => paint(c.el, c.r.id)); delete t.dataset.sure; t.textContent = 'Borrar mis marcas'; refresh(); }
+    else { t.dataset.sure = 1; t.textContent = '¿Seguro? Pulsa otra vez'; setTimeout(() => { delete t.dataset.sure; t.textContent = 'Borrar mis marcas'; }, 4000); }
+  }
+});
+document.addEventListener('input', ev => {
+  const ta = ev.target.closest('.controls textarea'); if (ta) {
+    const id = ta.closest('.card').dataset.id, m = marks[id] || {};
+    m.n = ta.value; if (!m.n) delete m.n;
+    if (!m.s && !m.n) delete marks[id]; else marks[id] = m; persist();
+  }
+});
+['fTopic', 'fTier', 'fEstado'].forEach(i => $('#' + i).addEventListener('change', filtros));
+$('#fText').addEventListener('input', filtros);
+document.addEventListener('keydown', ev => { if (ev.key == 'Escape') $('#rep').hidden = true; });
+if (!canStore) $('#nostore').hidden = false;
+fetch('preguntas.json').then(r => r.json()).then(a => {
+  META = a[0] || {}; DATA = a.slice(1);
+  $('#sub').textContent = `Aventura en el Cole · 3.º de Primaria · ${DATA.length} fichas del juego, versión ${META.commit || ''} del ${META.fecha || ''}. Los generadores muestran varios ejemplos porque cambian en cada partida.`;
+  build(); refresh(); document.body.dataset.ready = '1';
+}).catch(() => { $('#sub').textContent = 'No se han podido cargar las preguntas (preguntas.json). Recarga la página.'; });
+})();
+</script>
+</body>
+</html>

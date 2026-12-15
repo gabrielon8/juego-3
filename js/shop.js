@@ -241,7 +241,7 @@ function passport(onClose) {
     rows: S => ITEMS.BADGES.map(b => {
       const ok = b.ok(S);
       return { icon: ok ? b.icon : ['book', '#9a9aa8'], name: ok ? b.name : (b.future ? b.name : '???'), desc: ok || b.future ? b.desc : 'Sigue la aventura para conseguirlo.',
-        tag: ok ? '¡Conseguida!' : b.future ? 'Próximamente' : 'Por conseguir' };
+        tag: ok ? '¡Conseguida!' : b.future ? 'Misterio' : 'Por conseguir' };
     })
   });
 }
@@ -249,12 +249,14 @@ function passport(onClose) {
 function settings(onClose) {
   open({
     title: 'Ajustes', onClose, head: () => '',
-    hello: 'Aquí puedes cambiar cómo se lee el juego y copiar tu código de partida.',
+    hello: 'Aquí puedes cambiar cómo se lee el juego, apagar el sonido y copiar tu código de partida.',
     rows: S => {
       const tv = S.opts && S.opts.tv != null ? S.opts.tv : 1, last = GAME.lastSay, code = GAME.code;
       return [
         { badge: 'Aa', name: `Velocidad del texto: ${GAME.TV_NAMES[tv]}`, desc: 'Cuánto tarda en salir cada frase de los diálogos. Si lees despacio, elige «Tranquilo».',
           btn: { label: 'Cambiar', fn: S => { S.opts = S.opts || {}; S.opts.tv = (tv + 1) % 3; GAME.sfx(660, .04); return `Velocidad del texto: ${GAME.TV_NAMES[S.opts.tv]}.`; } } },
+        { badge: '♪', name: `Sonido: ${S.opts && S.opts.mute ? 'apagado' : 'encendido'}`, desc: 'Los pitidos del juego. Apágalos si juegas en clase o en un sitio con silencio.',
+          btn: { label: 'Cambiar', fn: S => { S.opts = S.opts || {}; S.opts.mute = S.opts.mute ? 0 : 1; if (!S.opts.mute) GAME.sfx(660, .06); return `Sonido ${S.opts.mute ? 'apagado' : 'encendido'}.`; } } },
         { badge: '↺', name: 'Releer el último diálogo', desc: last ? `«${last.lines[0].slice(0, 60)}${last.lines[0].length > 60 ? '…' : ''}»` : 'Todavía no has leído ningún diálogo.',
           btn: { label: 'Releer', off: !last, why: 'Todavía no hay ningún diálogo que releer.', fn: () => { close(() => GAME.reread()); return ''; } } },
         { badge: '#', name: `Mi código de partida: ${code || 'todavía no tienes'}`, desc: code ? 'Con él puedes seguir jugando en otra tableta u ordenador. ¡Apúntalo en papel!' : 'Se crea solo al guardar la partida cuando hay conexión a internet.',

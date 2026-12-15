@@ -62,7 +62,7 @@ const restyle = () => { if (S) P.look = ITEMS.look(WORLD.PLAYERS[S.look] || WORL
 let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
 
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
-function save(force) { if (!S || !MAP) return; ITEMS.badgesNew(S).forEach((b, i) => setTimeout(() => { banner('¡Nuevo sello! ' + b.name); blip(1175, .15); }, i * 2600)); Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} cloudSave(force === true); syncSave(force === true); }
+function save(force) { if (!S || !MAP) return; ITEMS.badgesNew(S).forEach((b, i) => setTimeout(() => { banner('¡Nuevo sello! ' + b.name); blip(1175, .15); }, i * 2600)); Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { warnNoStorage(); } cloudSave(force === true); syncSave(force === true); }
 
 /* ---------- progreso de los testers en la nube ----------
    Solo funciona en el enlace de Claude con la sesión iniciada (capacidad «db»).
@@ -124,6 +124,17 @@ async function syncSave(force) {
   } catch (e) {}
   SYNC.busy = false;
   if (again) syncSave(true);
+}
+/* si el navegador no deja guardar (modo privado, almacenamiento bloqueado o lleno), se avisa una vez: la partida no quedará en este dispositivo */
+let noStoreWarned = false;
+function warnNoStorage() {
+  if (noStoreWarned) return; noStoreWarned = true;
+  const t = setInterval(() => {
+    if (mode == 'play' && !DLG.on && !busy && !BATTLE.on && !SHOP.on && !P.moving) {
+      clearInterval(t);
+      say('', ['¡Ojo! Este navegador no deja guardar la partida en la tableta.', SYNC.code ? `Apunta tu código de partida: ${SYNC.code}. Con él podrás seguir jugando.` : 'Si sales del juego, tendrás que empezar de nuevo. Prueba a abrirlo en una pestaña normal (no privada) o pide ayuda a tu profe.']);
+    }
+  }, 700);
 }
 /* cuando se crea el código, se avisa en cuanto no haya nada más en pantalla */
 function announceCode() {
@@ -353,7 +364,7 @@ function goal() {
   const q = QUESTS.goal(S); if (q) return q;
   const order = [['clara', 'Cruza el puente del Bosque del Saber.'], ['bruno', 'Sigue el camino al otro lado del río.'], ['elvira', 'Supera a la Sabia Elvira, al norte del bosque.']];
   for (const [id, t] of order) if (!beaten(id)) return t;
-  return QUESTS.goalEnd(S) || 'La guarida del Trol se abrirá muy pronto…';
+  return QUESTS.goalEnd(S) || 'En la guarida del Trol se oyen ruidos extraños…';
 }
 function gate() {
   if (S.tut || MAP.def.id != 'pueblo' || P.y > 3 || P.x < 13 || P.x > 16) return false;
@@ -656,7 +667,7 @@ $('mNew').onclick = () => {
 let ac = null;
 function unlockAudio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume && ac.resume(); } catch (e) {} }
 function blip(freq, len = .05) {
-  if (!ac) return;
+  if (!ac || (S && S.opts && S.opts.mute)) return; // Ajustes → Sonido apagado
   try { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'square'; o.frequency.value = freq; g.gain.setValueAtTime(.04, ac.currentTime); g.gain.exponentialRampToValueAtTime(.0001, ac.currentTime + len); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + len); } catch (e) {}
 }
 
@@ -736,7 +747,6 @@ const ALL = ['leo', 'clara', 'bruno', 'elvira'];
 const CHECKPOINTS = [
   { name: 'Empezar de cero', desc: 'En casa, recién levantado, antes del tutorial.', map: 'casa', x: 7, y: 4, dir: 'left', s: {} },
   { name: 'Tutorial hecho', desc: 'Sales del colegio con la misión del Mapamundi.', map: 'pueblo', x: 7, y: 15, dir: 'down', s: { tut: 1, mq: 1, coins: 10 } },
-  { name: 'El Reto (sala del cole)', desc: 'Dentro de la sala El Reto del colegio, nivel 3: habla con la presentadora para jugar.', map: 'reto', x: 5, y: 5, dir: 'up', s: { tut: 1, mq: 1, coins: 60, xp: 100 } },
   { name: 'Con el recado del Decano', desc: 'En el bosque, con el recado sin descifrar (cuentas).', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 2, coins: 24, xp: 18, defeated: ['leo'], owned: ['recado'] } },
   { name: 'Recado descifrado', desc: 'En la Calle del Ábaco, delante de la casa de Andra.', map: 'pueblo', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 3, coins: 24, xp: 28, defeated: ['leo'], owned: ['recado'] } },
   { name: 'Con el Mapamundi', desc: 'En el bosque, misión 1 terminada; faltan Clara, Bruno y Elvira.', map: 'bosque', x: 12, y: 30, dir: 'right', s: { tut: 1, mq: 5, coins: 40, xp: 40, defeated: ['leo'], owned: ['mapamundi'] } },
@@ -749,6 +759,7 @@ const CHECKPOINTS = [
   { name: 'Leyenda · puzzle del claro', desc: 'En el claro junto a la cueva, con las piedras brillando. Código 4827.', map: 'bosque', x: 17, y: 4, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 4, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Leyenda · el código', desc: 'Delante de la roca gris del pueblo, con los 4 dígitos (4 · 8 · 2 · 7).', map: 'pueblo', x: 25, y: 13, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 5, sqCode: '4827', coins: 60, xp: 110, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Casa del árbol · Tom va a llamar', desc: 'Leyenda acabada, junto a la roca gris. Da un paso y Tom llama con las indicaciones (la ciudad sigue cerrada).', map: 'pueblo', x: 26, y: 14, dir: 'down', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
+  { name: 'El Reto (sala del cole)', desc: 'Dentro de la sala El Reto del colegio (se abre tras la casa del árbol), nivel 4: habla con la presentadora para jugar.', map: 'reto', x: 5, y: 5, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, sqL: 1, tc: 2, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Ciudad · camino cortado (árbol)', desc: 'En el pueblo, delante del árbol caído y del Guarda Olmo: no se puede pasar todavía.', map: 'pueblo', x: 25, y: 15, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 5, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Ciudad de Concordia', desc: 'Con la leyenda resuelta: el árbol ya no está y puedes entrar en la ciudad.', map: 'ciudad', x: 2, y: 18, dir: 'right', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },
   { name: 'Ciudad · comisaría (Alcalde por un día)', desc: 'En la Ciudad de Concordia, ya avisado de las elecciones: ve a la comisaría y supera a los 3 agentes.', map: 'ciudad', x: 18, y: 26, dir: 'up', s: { tut: 1, mq: 5, pq: 3, pqF: 30, xq: 2, sq: 6, tc: 2, sqCode: '4827', cq: 1, coins: 60, xp: 200, defeated: ALL, owned: ['mapamundi', 'movil', 'leyenda'] } },

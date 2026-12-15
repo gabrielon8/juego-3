@@ -182,7 +182,7 @@ M.bosque = map('bosque', 'Bosque del Saber', 24, 36, '.', { enc: { rate: .12 } }
   .trainer('elvira', 'Sabia Elvira', 8, 11, LOOK.vecina, 'left', 2, {
     level: 3, hp: 48, atk: 6,
     intro: ['Soy la última prueba antes de la guarida del Trol.', 'Muéstrame toda tu sabiduría.'],
-    win: ['Lo has conseguido. Eres digno de enfrentarte al Trol Trocapalabras.', 'Un sabio de verdad no solo sabe cosas: sigue aprendiendo siempre. Cuando la guarida se abra, estarás preparado.'],
+    win: ['Lo has conseguido. Eres digno de enfrentarte al Trol Trocapalabras.', 'Un sabio de verdad no solo sabe cosas: sigue aprendiendo siempre. Cuando llegue el momento, estarás preparado.'],
     after: ['La sabiduría no se gana en un día: se gana paso a paso.'] })
   .npc('explora', 'Exploradora Nuria', 18, 23, LOOK.explora, ['Llevo días estudiando a los Saberones.', 'Te ponen a prueba con preguntas de todas las asignaturas. ¡Cuidado!'])
   .trainer('dani', 'Explorador Dani', 6, 22, LOOK.mateo, 'right', 3, {
@@ -238,8 +238,8 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .sign(20, 26, ['COMISARÍA DE CONCORDIA', 'Aquí trabaja la policía local: vigila las calles y ayuda a los vecinos.'])
   /* Sur: lo que todavía está cerrado (se abrirá en otros temas) */
   .decor('station', 8, 22, 8, 6, 4, { closed: true }).decor('palace', 30, 22, 10, 6, 5, { closed: true })
-  .sign(11, 28, ['ESTACIÓN DE EUROPA', 'Cerrada por obras. ¡Muy pronto abrirá!', 'De aquí saldrán los trenes hacia otras provincias y países.'])
-  .sign(34, 28, ['PALACIO DE LA ASAMBLEA', 'Cerrado por reformas. ¡Muy pronto abrirá!'])
+  .sign(11, 28, ['ESTACIÓN DE EUROPA', 'Cerrada por obras. Tras las vallas hay mucho movimiento…', 'De aquí saldrán los trenes hacia otras provincias y países.'])
+  .sign(34, 28, ['PALACIO DE LA ASAMBLEA', 'Cerrado por reformas. Algo importante se está preparando…'])
   .obj('lamp', 21, 21).obj('lamp', 24, 21).obj('lamp', 21, 26).obj('lamp', 24, 26)
   .obj('tree', 26, 22).obj('tree', 26, 25).obj('bush', 27, 27)
   .obj('fence', 22, 33).obj('fence', 23, 33).obj('cone', 21, 32).obj('cone', 24, 32)
@@ -253,7 +253,7 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .npc('vieja', 'Doña Remedios', 9, 9, LOOK.pilar, ['Yo vivo en el Barrio Viejo desde niña. Aquí las calles son estrechas y las casas, antiguas.', 'En el Barrio Nuevo todo es más grande y más moderno.'], { wander: 1 })
   .npc('nueva', 'Sofía', 36, 10, LOOK.nina1, ['Yo vivo en un bloque de pisos del Barrio Nuevo. ¡Desde mi ventana veo todo el bulevar!', 'Aquí las calles son anchas y hay mucho espacio para pasear.'], { wander: 2 })
   .npc('chico', 'Pablo', 18, 14, LOOK.nino1, ['Me encanta la plaza del Ayuntamiento. ¡Hay fuente, bancos y monumentos!'], { wander: 2 })
-  .npc('obrero', 'Obrero Anselmo', 12, 29, LOOK.obrero, ['Estamos arreglando la estación. Cuando acabemos, saldrán trenes a otras provincias y comunidades.', 'Falta poco… ¡pero hoy está cerrada!'], { dir: 'up' });
+  .npc('obrero', 'Obrero Anselmo', 12, 29, LOOK.obrero, ['Estamos arreglando la estación. Cuando acabemos, saldrán trenes a otras provincias y comunidades.', 'Shhh… no puedo decir más. Es un secreto de obra.'], { dir: 'up' });
 M.ciudad
   .obj('chest', 3, 32, { need: '!cofre8', act: 'cofre:8' }).obj('chestOpen', 3, 32, { need: 'cofre8', act: 'cofre:8' })
   .obj('chest', 43, 5, { need: '!cofre9', act: 'cofre:9' }).obj('chestOpen', 43, 5, { need: 'cofre9', act: 'cofre:9' })
@@ -337,7 +337,7 @@ M.colegio = room('colegio', 'Colegio Abecedario', 14, 11, 'w')
   .npc('profe', 'Profe Luna', 9, 3, LOOK.profe, ['Recuerda: la sabiduría se gana paso a paso.', 'Si te atascas, vuelve a hablar conmigo o mira el menú.'])
   .npc('alu1', 'Irene', 5, 6, LOOK.nina1, ['¿Sabías que dividir es repartir en partes iguales? ¡Estoy repasando mates!'], { dir: 'up' })
   .npc('alu2', 'Pablo', 10, 8, LOOK.nino1, ['Yo quiero ser el que más sabe de toda la clase. ¡Estoy repasando todo el trimestre!'], { dir: 'up' })
-  .obj('doorc', 11, 1, { col: '#8a4ae8' }).sign(10, 3, ['EL RETO', '¿Cuántos rivales aguantas? Entra por la puerta morada.'])
+  .obj('doorc', 11, 1, { col: '#8a4ae8' }).sign(10, 3, ['EL RETO', '¿Cuántos rivales aguantas? Solo para mentes inquietas.'])
   .warp(11, 2, 'reto', 4, 6, 'up').lock('reto')
   .warp(6, 9, 'pueblo', 7, 15, 'down');
 for (const [x, y] of [[3, 5], [5, 5], [8, 5], [10, 5], [3, 7], [5, 7], [8, 7], [10, 7]]) M.colegio.obj('desk', x, y);
@@ -474,7 +474,7 @@ const STORY = {
     ['The big tree is in front of you! Press A!', '(«¡El árbol grande está delante de ti! ¡Pulsa A!»)'],
     ['If you forget something, call me again. Bye!', '(«Si se te olvida algo, llámame otra vez. ¡Adiós!»)']
   ],
-  retoLock: ['La puerta morada está cerrada con llave.', 'Primero hay que acabar la clase con la Profe Luna.'],
+  retoLock: ['La puerta morada está cerrada con llave.', 'Al otro lado se oyen pasos y voces lejanas… ¿Qué habrá dentro? Aún no es tu momento.'],
   reto: {
     hello: ['¡Bienvenido a EL RETO, {nombre}! Aquí vienen rivales de todo Saberia a medirse contigo.', 'Es un sitio para practicar: no hay premios gordos, pero sí récords y unas monedas cuando consigues hitos nuevos.'],
     best: 'Tu mejor marca: Torneo {a} rivales (racha de {as} aciertos) · Maratón {b} rivales (racha de {bs}).',
@@ -525,7 +525,7 @@ const STORY = {
   msgLeyenda1: [
     '{nombre}, soy la Profe Luna. Tom me ha contado la leyenda del Trol Trocapalabras… y creo que hay algo más detrás.',
     'Ve a la entrada de la guarida, al norte del bosque, y lee lo que hay escrito en las rocas.',
-    'Dicen que la cueva solo se abre a quien descifra la vieja leyenda del pueblo. ¡Ánimo!'
+    'Dicen que la cueva guarda un secreto que solo conoce quien descifra la vieja leyenda del pueblo. ¡Ánimo!'
   ],
   sqEarly: ['Unas rocas enormes tapan la entrada de la cueva.', 'Todavía no es el momento de acercarse…'],
   sqCave: [
@@ -536,7 +536,7 @@ const STORY = {
     'Has conseguido el Pergamino de la leyenda. Ahí apuntarás los dígitos y las pistas (Menú → Mochila).'
   ],
   sqCaveAgain: ['La placa sigue ahí: «Cuatro dígitos forman la llave. Cada pista te dará uno».', 'Repasa el Pergamino de la leyenda (Menú → Mochila) para recordar dónde está la siguiente pista.'],
-  sqCaveOpen: ['Las rocas siguen cerrando la guarida. Todavía no es el momento de entrar.', 'Dice la placa: «La cueva se abrirá cuando hayas aprendido a convivir… en la ciudad».'],
+  sqCaveOpen: ['Las rocas siguen cerrando la guarida. Desde dentro llega un eco extraño…', 'Bajo el polvo de la placa, se lee: «Para entender a quien asusta, primero hay que aprender a convivir…».'],
   sqRockPlain: ['Es una roca grande y gris, sola junto al camino.', 'Nada especial… por ahora.'],
   sqRock: ['Esta es la roca gris, la que está sola, a la derecha del pueblo.', 'Apartas la tierra de debajo y encuentras un pergamino enrollado, muy viejo.'],
   sqClue1: [
@@ -587,14 +587,14 @@ const STORY = {
   lunaGoal: 'Has descifrado la leyenda. Ve al colegio y cuéntaselo a la Profe Luna: tiene que explicarte lo que viene ahora.',
   lunaLey: [
     '¡{nombre}! Me han llegado noticias: ¡has descifrado la vieja leyenda del Trol! ¡Qué orgullosa estoy de ti!',
-    'La cueva todavía no se abre. La roca gris dice que, para entender al Trol, antes hay que aprender a convivir… en la ciudad de Concordia, al este del pueblo.',
-    'Pero un árbol caído corta el camino y es peligroso. En cuanto lo retiren, te avisaré por el móvil.',
-    'Mientras tanto, hay mucho que hacer: practica en «El Reto», la sala de la puerta morada de nuestro cole; decora la casa del árbol de Tom y juega a su consola; busca los cofres con candado; y mejora tu equipo en la Tienda del Saber.',
+    'La roca gris dice que, para entender al Trol, antes hay que aprender a convivir… y eso se aprende en la ciudad de Concordia, al este del pueblo.',
+    'Pero un árbol caído corta el camino y es peligroso. Ya veremos qué se puede hacer… ¡Ten el móvil a mano!',
+    'Mientras tanto, hay mucho por descubrir: la casa del árbol de Tom, los cofres con candado, la Tienda del Saber… y dicen que en nuestro cole hay una puerta morada que esconde algo.',
     'Y si te quedas sin energía lejos de casa, busca las tiendas de campaña: apunta tu refugio y volverás allí.',
     'Y recuerda lo que dijo el Abuelo Tomás: a veces, quien asusta es quien más necesita que lo escuchen.',
     'Cada pista, cada duelo y cada cosa que aprendes te acerca a tu sueño, {nombre}: ser el Gran Sabio de Saberia.'
   ],
-  lunaWait: ['El camino del este sigue cortado por el árbol caído. En cuanto se abra, te aviso por el móvil.', 'Mientras, practica en «El Reto», decora la casa del árbol, abre cofres… ¡y no te olvides de apuntar tu código de partida!', 'Los grandes sabios también saben esperar y repasar.'],
+  lunaWait: ['El camino del este sigue cortado por el árbol caído. Ya veremos qué pasa…', 'Mientras, explora, decora la casa del árbol, abre cofres… ¡y no te olvides de apuntar tu código de partida!', 'Los grandes sabios también saben esperar y repasar.'],
   lunaCity: ['¡Ya puedes visitar la ciudad de Concordia! Cuéntame cómo te va.', 'Allí aprenderás a ser un buen ciudadano, y eso también es sabiduría. ¿Has apuntado tu código de partida?'],
   /* refugios (tiendas de campaña) */
   refugioSet: ['Es una tienda de campaña con una manta calentita.', 'Apuntas el lugar: si te quedas sin energía, volverás aquí en lugar de a casa.', '(Descansar aquí no recupera energía: para eso están la fuente, tu casa o las pócimas.)'],
@@ -637,7 +637,7 @@ const STORY = {
     '¡Hola, {nombre}! Soy la Profe Luna. Tu madre me ha dado tu número.',
     'Me han dicho que has superado a todos los aprendices del bosque. ¡Enhorabuena!',
     'Al norte del bosque, tras unas rocas, vive el Trol Trocapalabras. Rompe las palabras y las mezcla…',
-    'Pronto podrás enfrentarte a él. Te avisaré por aquí.'
+    'Ten el móvil a mano: nunca se sabe cuándo habrá novedades.'
   ],
   call: ['¡Hola, cariño! ¿Qué tal vas?', 'Lo siguiente que tienes que hacer es esto: {goal}', '¡Ánimo, que tú puedes!'],
   /* Plumo, la alcaldesa, el mercadillo y la fuente */
@@ -667,12 +667,12 @@ const STORY = {
     'Anoche, con la tormenta, se cayó este árbol enorme sobre el camino. ¡Podría haberte caído encima!',
     'Está todo cortado y es muy peligroso. Hasta que no se calme la tormenta, nadie pasa.',
     'Dicen en el pueblo que no parará hasta que se resuelva la vieja leyenda del Trol, ¡qué cosas!',
-    'Termina lo que tengas pendiente y vuelve: en cuanto los leñadores retiren el árbol, abriremos el paso.'
+    'Termina lo que tengas pendiente y vuelve a verme. Quién sabe cuándo podremos retirar el árbol…'
   ],
   guardaWait: [
     '¡Hola, {nombre}! Sigo aquí vigilando el árbol caído.',
-    'Ya ha pasado la tormenta, pero los leñadores todavía no han podido venir. Hay que tener paciencia.',
-    'En cuanto retiren el árbol, abriremos el paso. Mientras tanto, ¡sigue practicando en la hierba alta!'
+    'Ya ha pasado la tormenta, pero los leñadores no han venido. Quién sabe cuándo llegarán…',
+    'Mientras tanto, ¡explora, practica en la hierba alta y descubre lo que esconde el pueblo!'
   ],
   guardaOpen: [
     '¡Ya hemos retirado el árbol! El camino está libre.',
@@ -693,7 +693,7 @@ const STORY = {
   cqInsp3: ['Gracias por tu ayuda, {nombre}. ¡La ciudad cuenta contigo!'],
   cqAndra: ['¡{nombre}! ¡Tú por aquí! Me he inscrito antes que tú, ¿eh?', 'Yo también quiero ayudar a que las elecciones salgan bien… ¡y ser la más sabia de Saberia!', 'Pero no te preocupes: somos amigos. ¡Que gane el mejor… o la mejor!'],
   cqAlcalde: ['¡Ah, {nombre}! La Inspectora Marta me ha hablado de ti. ¡Bienvenido al ayuntamiento!', 'Dentro de poco los vecinos de Concordia votarán y elegirán a quienes les gobernarán durante cuatro años.', 'Pero alguien anda enredando para que las elecciones salgan mal. Todavía no sé quién es… ¡pero lo descubriremos!', 'Antes de nada, quiero comprobar que cada concejalía funciona bien: Servicios Sociales, Sanidad, Educación, Movilidad, Urbanismo y Limpieza.', 'Las concejalías están reunidas, gestionando asuntos urgentes, y se abrirán de una en una.', 'La primera, Servicios Sociales, ya está abierta: ve a comprobarla. Cuando termines, se abrirá la siguiente.'],
-  cqAlcaldeNext: ['{conc}', 'Las demás siguen reunidas, gestionando asuntos urgentes. Se abrirán de una en una, a medida que compruebes que la anterior funciona.'],
+  cqAlcaldeNext: ['{conc}', 'Las demás siguen reunidas, gestionando asuntos urgentes. Todo a su tiempo.'],
   elecIntro: ['¡Ahí estás, {nombre}! Gracias a ti las concejalías funcionan.', 'Ahora toca lo más importante: las elecciones. Un proceso electoral tiene cuatro fases: la campaña, la votación, el recuento y la formación del gobierno.', 'Y alguien está enredando para que salgan mal… Iremos fase a fase y buscaremos pistas por el camino.', 'Empezamos por la campaña: ayúdame a preparar los carteles de los candidatos.'],
   elecCampanaWin: ['¡Carteles listos! Las mejores campañas explican bien sus propuestas y no tienen faltas.', 'Pero acaban de avisarme: ¡un cartel ha aparecido arrancado en la Plaza Vieja, en el Barrio Viejo! Ve a examinarlo, a ver si hay alguna pista.'],
   elecPista1: ['Un cartel de campaña ha aparecido arrancado en la Plaza Vieja, en el Barrio Viejo.', '¡Ve a examinarlo! Puede que quien lo arrancó haya dejado alguna pista.'],
@@ -726,14 +726,14 @@ const STORY = {
   andraIntro: ['¡Eh, {nombre}! ¡Lo he visto todo! Has convencido a Don Cascarrabias antes que yo… ¡No me lo puedo creer!', '¡Esto no se queda así! Soy tu amiga, pero también tu rival: ¡yo también voy a ser la Gran Sabia de Saberia! ¡Un duelo de sabiduría ahora mismo!'],
   andraWin: ['¡Auch! Me has ganado… otra vez. Pero la próxima será la mía, ¡te lo prometo!', 'Por cierto, ¿sabes qué me han contado? Que en la cueva del Trol ocurren cosas mágicas… ¡dicen que se puede viajar en el tiempo!', '¡Estoy deseando ver cómo vivían en la antigüedad! Iré yo primero… ¡o quizá nos veamos allí!', '¡Hasta pronto, amigo-rival! ¡Que gane el más sabio!'],
   andraDone: ['¡Te estaré esperando en la cueva del Trol! ¡Y la próxima vez te gano yo!', 'Solo uno puede ser el más sabio del mundo… ¡pero qué divertido es competir contigo!'],
-  elecFin: ['¡Gracias a ti, Concordia ha votado con seguridad y sin trampas, {nombre}!', 'La misión de Concordia ha terminado. Cada día estás más cerca de ser el Gran Sabio de Saberia. La cueva del Trol se abrirá más adelante.', 'Vuelve a verme cuando quieras: ¡el ayuntamiento siempre tiene sitio para quien ayuda a su ciudad!'],
-  concClosed: ['Está cerrada: los concejales están reunidos, gestionando asuntos urgentes.', 'Vuelve más tarde. El alcalde te avisará cuando se abra.'],
+  elecFin: ['¡Gracias a ti, Concordia ha votado con seguridad y sin trampas, {nombre}!', 'La misión de Concordia ha terminado. Cada día estás más cerca de ser el Gran Sabio de Saberia. Y dicen que en el bosque, tras las rocas de la cueva, algo se mueve… pero eso es otra historia.', 'Vuelve a verme cuando quieras: ¡el ayuntamiento siempre tiene sitio para quien ayuda a su ciudad!'],
+  concClosed: ['Está cerrada: los concejales están reunidos, gestionando asuntos urgentes.', 'Detrás de la puerta se oyen murmullos… Vuelve más tarde.'],
   concDone: ['Ya has comprobado que esta concejalía funciona. ¡Gracias por tu ayuda!'],
   concNo: ['La puerta está cerrada y no se oye nada. Habla primero con el alcalde Rafael.'],
   concPz: 'Comprobando…',
   concDoneMsg: 'Comprobación terminada: ¡todo funciona!',
   concReward: 8,
-  concNext: ['Ya está abierta la concejalía de {conc}. ¡Ve a comprobarla!', 'Cuando termines con esta se abrirá la siguiente.'],
+  concNext: ['Parece que la reunión de {conc} ha terminado. ¡Ve a comprobar cómo funciona!', 'Tengo el presentimiento de que no será la última sorpresa…'],
   /* cada concejalía: quién te atiende, qué hace (intro) y qué dice al terminar (outro) */
   conc: {
     sociales: { who: 'Concejala Alicia', name: 'Servicios Sociales', title: 'CONCEJALÍA DE SERVICIOS SOCIALES', desc: 'Ayuda y atiende a todas las personas que lo necesitan.',
