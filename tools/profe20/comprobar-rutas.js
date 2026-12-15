@@ -1,11 +1,11 @@
-/* Comprueba que cada enlace de temas-enlaces.json abre una página de Profe 2.0 con el título esperado.
+/* Comprueba que cada enlace de profe20-enlaces.json (en la raíz del juego) abre una página de Profe 2.0 con el título esperado.
    Uso: servir la carpeta public/ de Profe 2.0 (p. ej. `python3 -m http.server 8772` dentro de public) y ejecutar
         node tools/profe20/comprobar-rutas.js [http://localhost:8772/index.html] */
 const { chromium } = require('playwright');
 const fs = require('fs');
 const BASE = process.argv[2] || 'http://localhost:8772/index.html';
 (async () => {
-  const data = JSON.parse(fs.readFileSync(__dirname + '/temas-enlaces.json', 'utf8'));
+  const data = JSON.parse(fs.readFileSync(__dirname + '/../../profe20-enlaces.json', 'utf8'));
   const hrefs = new Set(['#zzz-9-9']);
   data.temas.forEach(t => [...t.paginas, ...t.videos, ...t.juegos].forEach(x => hrefs.add(x.h)));
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: 900, height: 700 } });
