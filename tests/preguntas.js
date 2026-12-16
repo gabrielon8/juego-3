@@ -30,6 +30,10 @@ for (const t of ['repaso', 'ciudad', 'ciudad1', 'ciudad2', 'ciudad3', 'ciudadDif
 for (const id of ['sociales', 'sanidad', 'educacion', 'movilidad', 'urbanismo', 'limpieza']) veces(() => C.conc(id).forEach((q, i) => mira('conc.' + id + '.' + i, q)));
 for (const id of ['series', 'anagramas', 'ingles', 'logica']) veces(() => C.consola(id).forEach((q, i) => mira('consola.' + id + '.' + i, q)));
 for (const id of ['campana', 'pista1', 'votacion', 'recuento', 'pista2', 'gobierno', 'pista3', 'gruñon']) veces(() => C.elec(id).forEach((q, i) => mira('elec.' + id + '.' + i, q)));
+// recado (misión 1; la casa de Andra es la 36) y móvil (misión 2): restas generadas. Un bucle infinito con precios acabados en 0 congeló el juego, así que se prueban con límite de tiempo
+for (const [nombre, js] of [['movil', 'for (let i = 0; i < 4000; i++) CONTENT.movil(i % 90 + 10)'], ['recado', 'for (const t of [27, 36, 52]) for (let i = 0; i < 1000; i++) CONTENT.recado(t)']])
+  try { vm.runInContext(js, ctx, { timeout: 5000 }); } catch (e) { fallos.push(nombre + ': se cuelga o falla (' + e.message + ')'); }
+if (!fallos.some(f => /se cuelga/.test(f))) for (let i = 0; i < 300; i++) { C.movil(10 + i % 90).puzzle.forEach((q, j) => mira('movil.' + j, q)); for (const t of [27, 36, 52]) C.recado(t).forEach((q, j) => mira('recado.' + t + '.' + j, q)); }
 const uniq = [...new Set(fallos.map(f => f.split('  →')[0]))];
 console.log(`${total} preguntas generadas · ${uniq.length} con fallos`);
 if (fallos.length) { fallos.slice(0, 25).forEach(f => console.log(' ✗ ' + f)); process.exit(1); }
