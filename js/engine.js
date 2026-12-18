@@ -62,7 +62,7 @@ const restyle = () => { if (S) P.look = ITEMS.look(WORLD.PLAYERS[S.look] || WORL
 let MAP = null, busy = true, debug = false, encCool = 0, time = 0, bumpT = 0, mode = 'title';
 
 function loadSave() { try { const s = JSON.parse(localStorage.getItem(KEY)); return s && s.name ? s : null; } catch (e) { return null; } }
-function save(force) { if (!S || !MAP) return; ITEMS.badgesNew(S).forEach((b, i) => setTimeout(() => { banner('¡Nuevo sello! ' + b.name); blip(1175, .15); }, i * 2600)); Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { warnNoStorage(); } cloudSave(force === true); syncSave(force === true); }
+function save(force) { if (!S || !MAP) return; ITEMS.badgesNew(S).forEach((b, i) => setTimeout(() => { banner('¡Nuevo sello! ' + b.name); blip(1175, .15); }, i * 2600)); Object.assign(S, { map: MAP.def.id, x: P.x, y: P.y, dir: P.dir }); try { if (!locked()) localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { warnNoStorage(); } cloudSave(force === true); syncSave(force === true); }
 
 /* ---------- progreso de los testers en la nube ----------
    Solo funciona en el enlace de Claude con la sesión iniciada (capacidad «db»).
@@ -92,14 +92,18 @@ function cloudSave(force) {
    Si el sitio tiene la API (/api/ping responde), cada partida recibe un código tipo LUNA-4827,
    se copia al servidor mientras juegas y se puede recuperar en otro dispositivo.
    Si no la tiene (archivo local, enlace de Claude…), todo sigue igual que antes. */
-const SYNC = { on: false, code: '', t: 0, last: '', busy: false };
+/* Códigos de partida: los reparte el profe (el alumno no se los crea). Con el servidor activo y sin código solo se juegan las 2 primeras misiones y no se guarda nada;
+   una partida antigua de este dispositivo (LEGACY) sigue como estaba. SYNC.on: null = comprobando, true = hay servidor, false = no hay (archivo local, enlace de Claude). */
+const SYNC = { on: null, code: '', t: 0, last: '', busy: false };
+let LEGACY = false;
 try { SYNC.code = localStorage.getItem('aventura_code') || ''; } catch (e) {}
+const locked = () => !profe && SYNC.on !== false && !SYNC.code && !LEGACY;
 const syncFetch = (path, opt) => fetch(path, { cache: 'no-store', ...opt });
 /* interruptor de la ciudad desde el panel del profe (si hay API): manda sobre js/config.js */
 async function loadConfig() {
   if (profe) return;
   try {
-    const r = await syncFetch('/api/config'); const j = r.ok && await r.json();
+    const r = await syncFetch('/api/config' + (SYNC.code ? '?code=' + encodeURIComponent(SYNC.code) : '')); const j = r.ok && await r.json();
     let ch = false;
     if (j && typeof j.ciudad == 'boolean' && j.ciudad != WORLD.FLAGS.ciudad) { WORLD.FLAGS.ciudad = j.ciudad; ch = true; }
     if (j && typeof j.cueva == 'boolean' && j.cueva != WORLD.FLAGS.cueva) { WORLD.FLAGS.cueva = j.cueva; ch = true; }
@@ -107,23 +111,20 @@ async function loadConfig() {
   } catch (e) {}
 }
 loadConfig(); document.addEventListener('visibilitychange', () => { if (!document.hidden) loadConfig(); });
-(async () => { try { const r = await syncFetch('/api/ping'); const j = r.ok && await r.json(); if (j && j.ok) { SYNC.on = true; $('tCodeBtn').hidden = false; } } catch (e) {} })();
+(async () => { try { const r = await syncFetch('/api/ping'); const j = r.ok && await r.json(); if (j && j.ok) { SYNC.on = true; $('tCodeBtn').hidden = false; } } catch (e) {} if (SYNC.on !== true) { SYNC.on = false; if (S) save(); } })();
 async function syncSave(force) {
-  if (!SYNC.on || !S || profe || SYNC.busy) return;
+  if (!SYNC.on || !SYNC.code || !S || profe || SYNC.busy) return;
   const now = Date.now(); if (!force && now - SYNC.t < 15000) return;
-  const k = JSON.stringify(S); if (!force && k == SYNC.last && SYNC.code) return;
+  const k = JSON.stringify(S); if (!force && k == SYNC.last) return;
   const sum = { lvl: BATTLE.lvlOf(S.xp), tut: S.tut || 0, mq: S.mq || 0, pq: S.pq || 0, xq: S.xq || 0, sq: S.sq || 0, cq: S.cq || 0, defeated: S.defeated.filter(id => ['leo', 'clara', 'bruno', 'elvira'].includes(id)).length, coins: S.coins, tc: S.tc || 0, tm: Math.floor(S.tm || 0), sellos: ITEMS.badgesEarned(S).length, ...(() => { let pr = 0, ac = 0; for (const t of Object.values(S.stats || {})) for (const [a, n] of Object.values(t)) { ac += a; pr += n; } return { pr, ac }; })(), place: MAP ? MAP.def.name : '', goal: goal() };
-  SYNC.busy = true; SYNC.t = now; let again = false;
+  SYNC.busy = true; SYNC.t = now;
   try {
     const r = await syncFetch('/api/save', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ code: SYNC.code, nick: S.name, save: S, sum }) });
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.code) {
-      SYNC.last = k;
-      if (j.code != SYNC.code) { SYNC.code = j.code; try { localStorage.setItem('aventura_code', j.code); } catch (e) {} announceCode(); }
-    } else if (r.status == 404) { SYNC.code = ''; SYNC.t = 0; try { localStorage.removeItem('aventura_code'); } catch (e) {} again = true; } // el profe borró ese código: se crea otro
+    if (r.ok && j.code) SYNC.last = k;
+    else if (r.status == 404 || r.status == 403) { SYNC.code = ''; try { localStorage.removeItem('aventura_code'); } catch (e) {} } // el profe borró ese código: hace falta otro
   } catch (e) {}
   SYNC.busy = false;
-  if (again) syncSave(true);
 }
 /* si el navegador no deja guardar (modo privado, almacenamiento bloqueado o lleno), se avisa una vez: la partida no quedará en este dispositivo */
 let noStoreWarned = false;
@@ -137,11 +138,11 @@ function warnNoStorage() {
   }, 700);
 }
 /* cuando se crea el código, se avisa en cuanto no haya nada más en pantalla */
-function announceCode() {
+function announceCode() { // en cuanto no haya nada más en pantalla
   const t = setInterval(() => {
     if (mode == 'play' && !DLG.on && !busy && !BATTLE.on && !SHOP.on && !P.moving) {
       clearInterval(t);
-      say('', [`Tu código de partida es ${SYNC.code}.`, 'Apúntalo: con él puedes seguir jugando en otra tableta o en otro ordenador. También lo ves siempre en el menú.']);
+      say('', [`¡Código aceptado! Tu código de partida es ${SYNC.code}.`, 'Ya se guarda tu partida. Con el código puedes seguir jugando en otra tableta o en otro ordenador, y también lo ves en el menú.']);
     }
   }, 700);
 }
@@ -615,6 +616,7 @@ function toggleMenu() {
       <div><span>Monedas</span><b>${S.coins}</b></div><div><span>Atributos</span><b>${ITEMS.ATTR.map(a => a.short + ' ' + ITEMS.stats(S)[a.id]).join(' · ')}</b></div><div><span>Duelos ganados</span><b>${S.defeated.length}</b></div>${SYNC.code ? `<div><span>Código de partida</span><b>${SYNC.code}</b></div>` : ''}<p class="goal">Objetivo: ${goal()}</p>`;
     $('mStats').querySelector('b').textContent = S.name;
     $('mNew').textContent = 'Nueva partida'; delete $('mNew').dataset.sure;
+    $('mSave').hidden = locked(); $('mCode').hidden = !locked(); // sin código no se guarda: el alumno escribe el que le da su profe
     $('mMap').hidden = !ITEMS.has(S, 'mapamundi');
     const unread = S.msgs.filter(m => !m.read).length;
     $('mPhone').hidden = !ITEMS.has(S, 'movil'); $('mPhone').innerHTML = 'Móvil' + (unread ? `<span class="pip">${unread}</span>` : '');
@@ -659,7 +661,7 @@ $('mProfeOut').onclick = () => location.reload();
 $('mCoords').onclick = () => { debug = !debug; $('mCoords').textContent = 'Coordenadas: ' + (debug ? 'sí' : 'no'); };
 $('mHome').onclick = () => { toggleMenu(); warp({ to: 'casa', tx: 5, ty: 6, dir: 'right' }); };
 $('mNew').onclick = () => {
-  if ($('mNew').dataset.sure) { try { localStorage.removeItem(KEY); } catch (e) {} location.reload(); return; }
+  if ($('mNew').dataset.sure) { try { localStorage.removeItem(KEY); localStorage.removeItem('aventura_code'); } catch (e) {} location.reload(); return; }
   $('mNew').dataset.sure = 1; $('mNew').textContent = '¿Seguro? Se borrará todo. Pulsa otra vez';
 };
 
@@ -676,7 +678,7 @@ const saved = loadSave();
 $('tGo').textContent = saved ? `Pulsa A para continuar (${saved.name})` : 'Pulsa A para empezar';
 function titleGo() {
   unlockAudio(); blip(660, .08); $('title').hidden = true;
-  if (saved && WORLD.MAPS[saved.map]) { S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
+  if (saved && WORLD.MAPS[saved.map]) { if (!SYNC.code) LEGACY = true; S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
   mode = 'story'; storyI = -1; $('story').hidden = false; storyNext();
 }
 let storyI = 0;
@@ -708,11 +710,13 @@ $('story').addEventListener('click', e => { if (mode == 'story') storyNext(); })
 $('title').addEventListener('click', () => { if (mode == 'title' && !lpDone) titleGo(); lpDone = false; });
 
 /* escribir un código para seguir una partida en este dispositivo */
-$('tCodeBtn').addEventListener('click', e => {
-  e.stopPropagation(); if (mode != 'title') return;
-  mode = 'codeBox'; $('codeBox').hidden = false; $('kCode').value = ''; $('kErr').textContent = ''; $('kWarn').hidden = !loadSave(); setTimeout(() => $('kCode').focus(), 50);
-});
-$('kCancel').onclick = () => { $('codeBox').hidden = true; mode = 'title'; };
+let codeIn = false; // true si la caja de código se abre desde el menú, dentro de la partida
+function openCodeBox(inGame) {
+  codeIn = inGame; mode = 'codeBox'; $('codeBox').hidden = false; $('kCode').value = ''; $('kErr').textContent = ''; $('kWarn').hidden = inGame || !loadSave(); setTimeout(() => $('kCode').focus(), 50);
+}
+$('tCodeBtn').addEventListener('click', e => { e.stopPropagation(); if (mode == 'title') openCodeBox(false); });
+$('mCode').onclick = () => { toggleMenu(); if (mode == 'play') openCodeBox(true); };
+$('kCancel').onclick = () => { $('codeBox').hidden = true; mode = codeIn ? 'play' : 'title'; };
 $('kCode').addEventListener('keydown', e => { if (e.key == 'Enter') { e.preventDefault(); e.stopPropagation(); $('kOk').click(); } });
 $('kOk').onclick = async () => {
   let c = $('kCode').value.trim().toUpperCase().replace(/\s+/g, '');
@@ -722,7 +726,12 @@ $('kOk').onclick = async () => {
   try {
     const r = await syncFetch('/api/load?code=' + encodeURIComponent(c)), j = await r.json().catch(() => ({}));
     if (!r.ok) { $('kErr').textContent = j.error || 'No se ha podido recuperar.'; return; }
-    localStorage.setItem(KEY, JSON.stringify(j.save)); localStorage.setItem('aventura_code', c); location.reload();
+    localStorage.setItem('aventura_code', c);
+    if (j.fresh) { // código sin estrenar
+      if (codeIn && S) { SYNC.code = c; SYNC.last = ''; $('codeBox').hidden = true; mode = 'play'; save(true); loadConfig(); announceCode(); return; } // lo que ya llevas se guarda con el código
+      localStorage.removeItem(KEY); location.reload(); return; // desde el título: empieza una partida nueva con ese código
+    }
+    localStorage.setItem(KEY, JSON.stringify(j.save)); location.reload();
   } catch (e) { $('kErr').textContent = 'No hay conexión. Inténtalo otra vez.'; }
 };
 
@@ -808,7 +817,7 @@ requestAnimationFrame(loop);
 function giveOwl(name, lines, after) {
   say(name, lines, () => { S.owl = { xp: 0 }; Object.assign(OWL, { tx: P.x, ty: P.y, px: P.px, py: P.py - 20 }); blip(990, .1); setTimeout(() => blip(1320, .2), 120); save(); say('', WORLD.STORY.owlGot, after); });
 }
-const API = { get S() { return S; }, giveOwl, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, panel, lost, recompile, msg: phoneMsg,
+const API = { get S() { return S; }, locked, giveOwl, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, panel, lost, recompile, msg: phoneMsg,
   face: d => { P.dir = d; }, phone: () => sheet('phone'), go: (map, x, y, dir, after) => warp({ to: map, tx: x, ty: y, dir }, after) };
 window.GAME = { lost, get code() { return SYNC.code; }, TV_NAMES, get lastSay() { return lastSay; }, reread: () => lastSay && say(lastSay.name, lastSay.lines, null, true), fmt, tip, giveOwl, callTom: () => QUESTS.callTom(API), call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();

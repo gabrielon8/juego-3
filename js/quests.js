@@ -384,6 +384,7 @@ function step(mapId, P, G) {
     return true;
   }
   if (mapId != 'bosque' || P.y > 8 || S.xq || S.pq < 3 || !allBeaten(S)) return false;
+  if (G.locked()) { G.say('', T().codeNeed, () => G.go('bosque', P.x, 10, 'down')); return true; } // sin código de partida el camino se detiene aquí
   G.sfx(1320, .08); setTimeout(() => G.sfx(1320, .08), 180);
   G.say('', T().xqRing, () => { S.xq = 1; G.save(); G.banner('Objetivo: vuelve a casa'); });
   return true;

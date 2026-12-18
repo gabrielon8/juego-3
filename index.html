@@ -193,6 +193,7 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
         <b>Menú</b>
         <div id="mStats"></div>
         <button id="mSave">Guardar partida</button>
+        <button id="mCode" hidden>Escribir mi código</button>
         <button id="mBag">Mochila</button>
         <button id="mAttr">Atributos</button>
         <button id="mMap" hidden>Mapamundi</button>
@@ -299,7 +300,7 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
       #title[hidden]{display:none}
       #title h1,#banner,#shTitle,#create h2,#wmap h2{font-family:"Pixelify Sans",system-ui,sans-serif}
       #tCodeBtn{margin-top:calc(var(--s)*3px);background:#fdfdf8;color:#2a2230;font-weight:700;border-radius:10px;padding:8px 16px;min-height:44px;font-size:max(15px,calc(var(--s)*5.5px));box-shadow:0 3px 0 #1a1528}
-      #codeBox{position:absolute;inset:0;margin:auto;width:min(340px,92%);height:fit-content;background:#fdfdf8;color:#2a2230;border:3px solid #2a2230;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+      #codeBox{z-index:60;position:absolute;inset:0;margin:auto;width:min(340px,92%);height:fit-content;background:#fdfdf8;color:#2a2230;border:3px solid #2a2230;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
       #codeBox[hidden]{display:none}#codeBox h2{margin:0;font-size:22px;font-family:"Pixelify Sans",system-ui,sans-serif}
       #kCode{background:#fff;color:#2a2230;font:inherit;font-size:22px;padding:8px 10px;border:3px solid #5a8ad8;border-radius:8px;text-transform:uppercase;letter-spacing:1px}
       #kErr{margin:0;color:#c0392b;min-height:1.2em}#kWarn{margin:0;background:#fff4cc;border-radius:8px;padding:6px 10px;font-size:15px}
@@ -358,19 +359,19 @@ button:focus-visible{outline:3px solid var(--b);outline-offset:3px}
 </div>
 
 <!-- ?v= evita que el navegador use copias antiguas: súbelo al publicar cambios -->
-<script src="js/config.js?v=46"></script>
-<script src="js/pixel.js?v=46"></script>
-<script src="js/world.js?v=46"></script>
-<script src="js/content-3.js?v=46"></script>
-<script src="js/repaso-3.js?v=46"></script>
-<script src="js/repaso-3b.js?v=46"></script>
-<script src="js/ciudad-3.js?v=46"></script>
-<script src="js/temas.js?v=46"></script>
-<script src="js/items.js?v=46"></script>
-<script src="js/battle.js?v=46"></script>
-<script src="js/shop.js?v=46"></script>
-<script src="js/quests.js?v=46"></script>
-<script src="js/engine.js?v=46"></script>
+<script src="js/config.js?v=47"></script>
+<script src="js/pixel.js?v=47"></script>
+<script src="js/world.js?v=47"></script>
+<script src="js/content-3.js?v=47"></script>
+<script src="js/repaso-3.js?v=47"></script>
+<script src="js/repaso-3b.js?v=47"></script>
+<script src="js/ciudad-3.js?v=47"></script>
+<script src="js/temas.js?v=47"></script>
+<script src="js/items.js?v=47"></script>
+<script src="js/battle.js?v=47"></script>
+<script src="js/shop.js?v=47"></script>
+<script src="js/quests.js?v=47"></script>
+<script src="js/engine.js?v=47"></script>
 <script>
 /* si falta algún archivo del juego, avisarlo en el título en vez de quedarse parado */
 (() => {
