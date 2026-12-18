@@ -57,7 +57,7 @@ const LIST = [
   { id: 'camOro', cat: 'ropa', slot: 'shirt', val: '#f0c040', name: 'Camiseta de campeón', price: 120, perm: true, icon: ['shirt', '#f0c040'], desc: 'Dorada, para quien gana muchos duelos.' },
   { id: 'vaqueros', cat: 'ropa', slot: 'pants', val: '#3f6ac8', name: 'Vaqueros', price: 40, perm: true, icon: ['pants', '#3f6ac8'], desc: 'Cómodos para caminar por el bosque.' },
   { id: 'zapRojas', cat: 'ropa', slot: 'shoes', val: '#e03c3c', name: 'Zapatillas rojas', price: 35, perm: true, icon: ['shoe', '#e03c3c'], desc: 'Rápidas… al menos lo parecen.' },
-  { id: 'gafasPasta', cat: 'ropa', slot: 'glasses', val: true, name: 'Gafas de pasta', price: 60, perm: true, icon: ['glasses', '#2a2230'], desc: 'Solo de adorno: ¡pero qué listo pareces!' },
+  { id: 'gafasPasta', cat: 'ropa', slot: 'glasses', val: true, name: 'Gafas de pasta', price: 60, perm: true, icon: ['glasses', '#2a2230'], desc: 'Solo de adorno: ¡pero qué aire tan estudioso te dan!' },
   /* tu cuarto (Mercadillo): aparecen en casa */
   { id: 'poster', cat: 'hogar', name: 'Póster del sistema solar', price: 60, perm: true, icon: ['poster', '#2a3a7a'], desc: 'Para la pared de tu cuarto.' },
   { id: 'cuadro', cat: 'hogar', name: 'Cuadro del Reino', price: 80, perm: true, icon: ['map', '#58ac4a'], desc: 'Un paisaje de Saberia pintado a mano.' },

@@ -163,7 +163,8 @@ async function cloudList() {
   const snap = await Promise.race([q, new Promise((_, no) => setTimeout(() => no('tiempo'), 10000))]);
   return snap.docs.map(d => d.data()).sort((a, b) => (b.at || 0) - (a.at || 0));
 }
-const fmt = t => t.replace(/\{nombre\}/g, S ? S.name : '');
+/* {nombre} y marcas de género: {o} → o/a (list{o}), {a} → nada/a (chaval{a}), {el} → el/la */
+const fmt = t => { const f = S && S.g == 'a'; return t.replace(/\{nombre\}/g, S ? S.name : '').replace(/\{o\}/g, f ? 'a' : 'o').replace(/\{a\}/g, f ? 'a' : '').replace(/\{el\}/g, f ? 'la' : 'el'); };
 const beaten = id => S && S.defeated.includes(id);
 
 function enter(id, x, y, dir, quiet) {
@@ -678,7 +679,17 @@ const saved = loadSave();
 $('tGo').textContent = saved ? `Pulsa A para continuar (${saved.name})` : 'Pulsa A para empezar';
 function titleGo() {
   unlockAudio(); blip(660, .08); $('title').hidden = true;
-  if (saved && WORLD.MAPS[saved.map]) { if (!SYNC.code) LEGACY = true; S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); return; }
+  if (saved && WORLD.MAPS[saved.map]) {
+    if (!SYNC.code) LEGACY = true; S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir);
+    // partidas de antes de elegir chico/chica: se pregunta una sola vez
+    if (S.g !== 'o' && S.g !== 'a') {
+      const set = g => { S.g = g; save(); };
+      setTimeout(() => choose('¿Eres chico o chica?', 'Así el juego te hablará bien.', [
+        { badge: '♂', name: 'Chico', desc: '', label: 'Chico', fn: () => set('o') },
+        { badge: '♀', name: 'Chica', desc: '', label: 'Chica', fn: () => set('a') }]), 400);
+    }
+    return;
+  }
   mode = 'story'; storyI = -1; $('story').hidden = false; storyNext();
 }
 let storyI = 0;
@@ -695,10 +706,16 @@ $('cLooks').querySelectorAll('button').forEach((b, i) => {
   const c = b.querySelector('canvas').getContext('2d'); c.drawImage(PX.makeSprite(WORLD.PLAYERS[i]), 0, 0, 16, 16, 0, 0, 16, 16);
   b.onclick = () => { lookI = i; $('cLooks').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); };
 });
+/* evitar el zoom accidental en tabletas (Safari no respeta user-scalable=no al pellizcar ni al tocar dos veces) */
+for (const t of ['gesturestart', 'gesturechange', 'gestureend']) document.addEventListener(t, e => e.preventDefault(), { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+let genI = null;
+$('cGen').querySelectorAll('button').forEach(b => b.onclick = () => { genI = b.dataset.g; $('cGen').classList.remove('need'); $('cGen').querySelectorAll('button').forEach(x => x.classList.toggle('sel', x === b)); });
 $('cGo').onclick = () => {
   const nm = $('cName').value.trim().replace(/\s+/g, ' ');
   if (!nm) { $('cName').focus(); $('cName').placeholder = '¡Escribe tu nombre!'; return; }
-  S = ITEMS.migrate({ v: 1, name: nm.charAt(0).toUpperCase() + nm.slice(1, 14), look: lookI, hp: 20, xp: 0, coins: 0, defeated: [] });
+  if (!genI) { $('cGen').classList.add('need'); blip(200, .1); return; }
+  S = ITEMS.migrate({ v: 1, name: nm.charAt(0).toUpperCase() + nm.slice(1, 14), look: lookI, g: genI, hp: 20, xp: 0, coins: 0, defeated: [] });
   restyle(); for (const k in compiled) delete compiled[k]; $('cName').blur();
   $('fade').classList.add('on');
   setTimeout(() => {

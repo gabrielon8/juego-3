@@ -128,11 +128,11 @@ M.pueblo = map('pueblo', 'Pueblo Abecedario', 30, 30, '.')
     level: 1, hp: 28, atk: 4,
     intro: ['¡Alto ahí! Nadie sale del pueblo sin demostrar lo que sabe.', '¡Te reto a un duelo de sabiduría con todo lo que hemos aprendido este trimestre!'],
     win: ['¡Vaya! Sabes más de lo que parece.', 'Así empiezan los grandes sabios: ganando el primer duelo. Puedes pasar: el Bosque del Saber está al norte.'],
-    after: ['Dicen que en la hierba alta se esconden los Saberones…', '¡Practica con ellos para hacerte más sabio!'] })
+    after: ['Dicen que en la hierba alta se esconden los Saberones…', '¡Practica con ellos para hacerte más sabi{o}!'] })
   /* aprendices OPCIONALES (no cuentan para la misión): más preguntas de práctica; la mitad de monedas */
   .trainer('pili', 'Lectora Pili', 5, 17, LOOK.pilar, 'right', 3, {
     level: 1, hp: 28, atk: 4, coinsMul: .5, show: S => !!S && S.defeated.includes('leo'),
-    intro: ['¡Hola! Leo siempre dice que eres muy listo.', '¿Hacemos un duelo de repaso? ¡Es solo por practicar!'],
+    intro: ['¡Hola! Leo siempre dice que eres muy list{o}.', '¿Hacemos un duelo de repaso? ¡Es solo por practicar!'],
     win: ['¡Qué bien lo has hecho! Yo también repasaré más.'],
     after: ['Repasar un poquito cada día es el truco de los sabios.'] })
   .npc('vecina', 'Marta', 11, 5, LOOK.vecina, ['¡Buenos días! Hoy hace un día perfecto para aprender algo nuevo.'], { wander: 2 })
@@ -182,7 +182,7 @@ M.bosque = map('bosque', 'Bosque del Saber', 24, 36, '.', { enc: { rate: .12 } }
   .trainer('elvira', 'Sabia Elvira', 8, 11, LOOK.vecina, 'left', 2, {
     level: 3, hp: 48, atk: 6,
     intro: ['Soy la última prueba antes de la guarida del Trol.', 'Muéstrame toda tu sabiduría.'],
-    win: ['Lo has conseguido. Eres digno de enfrentarte al Trol Trocapalabras.', 'Un sabio de verdad no solo sabe cosas: sigue aprendiendo siempre. Cuando llegue el momento, estarás preparado.'],
+    win: ['Lo has conseguido. Tienes lo que hace falta para enfrentarte al Trol Trocapalabras.', 'Un sabio de verdad no solo sabe cosas: sigue aprendiendo siempre. Cuando llegue el momento, estarás preparado.'],
     after: ['La sabiduría no se gana en un día: se gana paso a paso.'] })
   .npc('explora', 'Exploradora Nuria', 18, 23, LOOK.explora, ['Llevo días estudiando a los Saberones.', 'Te ponen a prueba con preguntas de todas las asignaturas. ¡Cuidado!'])
   .trainer('dani', 'Explorador Dani', 6, 22, LOOK.mateo, 'right', 3, {
@@ -192,7 +192,7 @@ M.bosque = map('bosque', 'Bosque del Saber', 24, 36, '.', { enc: { rate: .12 } }
     after: ['Un buen explorador siempre lleva en la mochila algo que repasar.'] })
   .npc('nino2', 'Hugo', 12, 16, LOOK.nino2, ['Me he perdido… ¿El pueblo estaba al sur?'], { wander: 1 })
   .npc('decano', 'Decano Augusto', 13, 30, LOOK.decano, ['Sigue el camino al norte y cruza el puente. Los grandes sabios te esperan.'], { dir: 'up' })
-  .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando estés preparado, volverás a por él.']);
+  .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando llegue el momento, volverás a por él.']);
 M.bosque
   .obj('tent', 6, 30, { act: 'refugio:bs' }).obj('tent', 14, 4, { act: 'refugio:bn' })
   .obj('chest', 3, 2, { need: '!cofre4', act: 'cofre:4' }).obj('chestOpen', 3, 2, { need: 'cofre4', act: 'cofre:4' })
@@ -245,7 +245,7 @@ M.ciudad = map('ciudad', 'Ciudad de Concordia', 46, 36, '.')
   .obj('fence', 22, 33).obj('fence', 23, 33).obj('cone', 21, 32).obj('cone', 24, 32)
   .sign(21, 31, ['CARRETERA A OTRAS CIUDADES', 'Cerrada por obras. Todavía no se puede pasar.'])
   /* vecinos */
-  .npc('guia', 'Guía Lía', 3, 17, LOOK.guia, ['¡Bienvenido a Concordia, {nombre}! Es una ciudad grande, no un pueblo como el tuyo.', 'Al noroeste está el Barrio Viejo, al este el Barrio Nuevo y en el centro, el Ayuntamiento.', 'La estación y el palacio, al sur, están cerrados por ahora.'], { dir: 'down' })
+  .npc('guia', 'Guía Lía', 3, 17, LOOK.guia, ['¡Bienvenid{o} a Concordia, {nombre}! Es una ciudad grande, no un pueblo como el tuyo.', 'Al noroeste está el Barrio Viejo, al este el Barrio Nuevo y en el centro, el Ayuntamiento.', 'La estación y el palacio, al sur, están cerrados por ahora.'], { dir: 'down' })
   .npc('testigo', 'Doña Remedios', 21, 14, LOOK.testigo, ['…'], { dir: 'right', show: S => S && S.cq >= 12 && S.cq <= 14 })
   .npc('gruñon', 'Don Cascarrabias', 11, 17, LOOK.gruñon, ['…'], { dir: 'left', show: S => S && S.cq >= 17 && S.cq <= 19 })
   .npc('andra3', 'Andra', 9, 17, LOOK.andra, ['…'], { dir: 'right', show: S => S && S.cq == 18 })
@@ -361,7 +361,7 @@ for (const x of [1, 2, 9, 10]) M.biblioteca.obj('shelf', x, 4);
 M.tienda = room('tienda', 'Tienda del Saber', 10, 8, 'q').rect('m', 4, 6, 1, 1)
   .obj('counter', 1, 4, { w: 3 }).obj('winIn', 3, 1)
   .obj('shelf', 6, 1, { kind: 'potions' }).obj('shelf', 7, 1, { kind: 'potions' }).obj('shelf', 8, 1, { kind: 'potions' }).obj('plant', 8, 3)
-  .npc('tendero', 'Don Ernesto', 2, 3, LOOK.tendero, ['¡Bienvenido a la Tienda del Saber, {nombre}!', 'Aquí tengo pócimas, conjuros, ataques y equipo para que seas aún más sabio. ¡Echa un vistazo!'])
+  .npc('tendero', 'Don Ernesto', 2, 3, LOOK.tendero, ['¡Hola, {nombre}! Te doy la bienvenida a la Tienda del Saber.', 'Aquí tengo pócimas, conjuros, ataques y equipo para que sepas aún más. ¡Echa un vistazo!'])
   .warp(4, 6, 'pueblo', 21, 15, 'down');
 
 /* ---------- HISTORIA ---------- */
@@ -389,7 +389,7 @@ const STORY = {
     'HABLAR: ponte delante de una persona o de un cartel y pulsa A.',
     'LA HIERBA ALTA: ahí se esconden los Saberones, criaturas que te ponen a prueba con preguntas de todas las asignaturas. Si caminas por ella, ¡pueden saltar sobre ti!',
     'LOS DUELOS: en cada turno te haré una pregunta. Si aciertas, lanzas un Golpe de Sabiduría. Si fallas, el rival te quita energía.',
-    'Lo mejor es practicar. ¡Te reto a un duelo de prueba! Tranquilo: en este no pierdes energía.'
+    'Lo mejor es practicar. ¡Te reto a un duelo de prueba! Y tranquilidad: en este no pierdes energía.'
   ],
   tutorial2: [
     '¡Muy bien! Así se gana un duelo.',
@@ -425,7 +425,7 @@ const STORY = {
     '¿Un recado de mi padre? ¡A ver, a ver!',
     '«Querida Andra: ha llegado el día. Ya estás preparada para salir de viaje y buscar la sabiduría por todo el reino. Estoy muy orgulloso de ti. Papá».',
     '¡¡Por fin!! ¡Llevaba muchísimo tiempo esperando este momento!',
-    'Gracias por traérmelo, {nombre}. Oye… tú también quieres ser el Gran Sabio de Saberia, ¿verdad?',
+    'Gracias por traérmelo, {nombre}. Oye… tú también quieres ser {el} Gran Sabi{o} de Saberia, ¿verdad?',
     'Pues que lo sepas: yo también voy a ser la persona más sabia del mundo.',
     'Así que desde hoy somos amigos… ¡y rivales! Nos veremos por el camino. ¡Y no pienso ponértelo fácil!',
     '¡Hasta pronto!'
@@ -446,7 +446,7 @@ const STORY = {
     'Es mamá.',
     '«¿{nombre}? ¡Menos mal que te encuentro! Ha llegado un amigo de intercambio, Tom, para pasar unos días con nosotros.»',
     '«El problema es que solo habla inglés y yo no consigo entenderle. ¿Puedes volver a casa un momentito?»',
-    '«Seguro que a ti, que eres tan sabio, te entiende mejor que a mí. ¡Te espero!»'
+    '«Seguro que a ti, que sabes tanto, te entiende mejor que a mí. ¡Te espero!»'
   ],
   xqMama: ['¡Ya has llegado! Tom está en el salón. Habla con él, anda: yo solo le entiendo cuando dice «okay».'],
   xqTom: ['Un chico pelirrojo con una mochila enorme te sonríe y te saluda con la mano.', 'Habla otro idioma, pero con calma y con gestos se le entiende bastante.'],
@@ -477,7 +477,7 @@ const STORY = {
   ],
   retoLock: ['La puerta morada está cerrada con llave.', 'Al otro lado se oyen pasos y voces lejanas… ¿Qué habrá dentro? Aún no es tu momento.'],
   reto: {
-    hello: ['¡Bienvenido a EL RETO, {nombre}! Aquí vienen rivales de todo Saberia a medirse contigo.', 'Es un sitio para practicar: no hay premios gordos, pero sí récords y unas monedas cuando consigues hitos nuevos.'],
+    hello: ['¡Bienvenid{o} a EL RETO, {nombre}! Aquí vienen rivales de todo Saberia a medirse contigo.', 'Es un sitio para practicar: no hay premios gordos, pero sí récords y unas monedas cuando consigues hitos nuevos.'],
     best: 'Tu mejor marca: Torneo {a} rivales (racha de {as} aciertos) · Maratón {b} rivales (racha de {bs}).',
     pick: 'Elige cómo quieres jugar.',
     subject: 'Elige de qué quieres que te pregunten.',
@@ -509,7 +509,7 @@ const STORY = {
   tcAsk: ['Tom habla en inglés y no has entendido todo. ¿Quieres que te lo cuente en español?'],
   tcHello: 'Es el gran árbol del pueblo… ¡y ahora tiene una casa entre las ramas! Una escalera de cuerda cuelga del tronco. ¿Quieres subir?',
   tcWelcome: [
-    ['Welcome to our treehouse, {nombre}!', '(«¡Bienvenido a nuestra casa del árbol, {nombre}!»)'],
+    ['Welcome to our treehouse, {nombre}!', '(«¡Bienvenid{o} a nuestra casa del árbol, {nombre}!»)'],
     ['You found it! Great job!', '(«¡La has encontrado! ¡Buen trabajo!»)'],
     ['It is a bit empty now…', '(«Ahora está un poco vacía…»)'],
     ['But we can decorate it together!', '(«¡Pero podemos decorarla juntos!»)']
@@ -626,7 +626,7 @@ const STORY = {
   pqGot: ['Al rato, mamá vuelve con una caja envuelta en papel de regalo.', '¡Has conseguido un MÓVIL!', 'Está en Menú → Móvil: ahí puedes leer los mensajes y llamar a mamá.'],
   pqNo: ['Vale, cariño. No pasa nada, son tus monedas.', 'Ya buscaré la manera. ¡Ve con cuidado!'],
   pqThink: [
-    'Sales de casa… pero algo no te deja tranquilo.',
+    'Sales de casa… pero hay algo que no se te va de la cabeza.',
     'Mamá te cuida cada vez que vuelves sin energía. Nunca te ha pedido nada a cambio.',
     'Ella ha ahorrado casi todo y solo le faltan {F} monedas. Y el móvil… ¡era para ti!',
     'Ser sabio no es solo saber muchas cosas. También es saber compartir y ayudar a quien te ayuda.',
@@ -689,11 +689,11 @@ const STORY = {
   /* Misión 5 · Alcalde por un día (S.cq) */
   cqAviso: ['¡Eh, {nombre}! ¡Qué suerte que llegues justo hoy!', 'En Concordia se van a celebrar elecciones para elegir a quienes gobiernan la ciudad.', 'Pero corre un rumor: alguien está intentando amañarlas. ¡No quiere que las elecciones salgan bien!', 'La policía busca ayudantes para vigilar que todo el proceso funcione, y paga monedas a quien colabore.', 'Ve a la comisaría: está al sur de la plaza, junto a la estación. ¡Pregunta por la Inspectora Marta!'],
   cqInsp: ['Soy la Inspectora Marta. Para inscribirte como ayudante tienes que superar las pruebas de mis tres agentes.', 'Están en esta sala: Quique (Lengua y Mates), Nuria (Inglés y Naturales) y Samuel (Sociales).', 'Cuando los hayas superado, vuelve conmigo.'],
-  cqInspOk: ['¡Los tres agentes me dicen que eres digno de confianza!', 'Quedas inscrito como ayudante de la policía. Toma 20 monedas: es un adelanto de la recompensa.', 'Ahora ve al ayuntamiento y habla con el alcalde Rafael: necesita ayuda para que las elecciones salgan bien.', 'Y date prisa… la otra aspirante ya se ha inscrito.'],
-  cqInsp2: ['Ya estás inscrito, {nombre}. Ve al ayuntamiento y habla con el alcalde Rafael.'],
+  cqInspOk: ['¡Los tres agentes me dicen que eres dign{o} de confianza!', 'Quedas inscrit{o} como ayudante de la policía. Toma 20 monedas: es un adelanto de la recompensa.', 'Ahora ve al ayuntamiento y habla con el alcalde Rafael: necesita ayuda para que las elecciones salgan bien.', 'Y date prisa… la otra aspirante ya se ha inscrito.'],
+  cqInsp2: ['Ya estás inscrit{o}, {nombre}. Ve al ayuntamiento y habla con el alcalde Rafael.'],
   cqInsp3: ['Gracias por tu ayuda, {nombre}. ¡La ciudad cuenta contigo!'],
-  cqAndra: ['¡{nombre}! ¡Tú por aquí! Me he inscrito antes que tú, ¿eh?', 'Yo también quiero ayudar a que las elecciones salgan bien… ¡y ser la más sabia de Saberia!', 'Pero no te preocupes: somos amigos. ¡Que gane el mejor… o la mejor!'],
-  cqAlcalde: ['¡Ah, {nombre}! La Inspectora Marta me ha hablado de ti. ¡Bienvenido al ayuntamiento!', 'Dentro de poco los vecinos de Concordia votarán y elegirán a quienes les gobernarán durante cuatro años.', 'Pero alguien anda enredando para que las elecciones salgan mal. Todavía no sé quién es… ¡pero lo descubriremos!', 'Antes de nada, quiero comprobar que cada concejalía funciona bien: Servicios Sociales, Sanidad, Educación, Movilidad, Urbanismo y Limpieza.', 'Las concejalías están reunidas, gestionando asuntos urgentes, y se abrirán de una en una.', 'La primera, Servicios Sociales, ya está abierta: ve a comprobarla. Cuando termines, se abrirá la siguiente.'],
+  cqAndra: ['¡{nombre}! ¡Tú por aquí! Me he inscrito antes que tú, ¿eh?', 'Yo también quiero ayudar a que las elecciones salgan bien… ¡y ser la más sabia de Saberia!', 'Pero no te preocupes: somos amig{o}s. ¡Que gane el mejor… o la mejor!'],
+  cqAlcalde: ['¡Ah, {nombre}! La Inspectora Marta me ha hablado de ti. ¡Bienvenid{o} al ayuntamiento!', 'Dentro de poco los vecinos de Concordia votarán y elegirán a quienes les gobernarán durante cuatro años.', 'Pero alguien anda enredando para que las elecciones salgan mal. Todavía no sé quién es… ¡pero lo descubriremos!', 'Antes de nada, quiero comprobar que cada concejalía funciona bien: Servicios Sociales, Sanidad, Educación, Movilidad, Urbanismo y Limpieza.', 'Las concejalías están reunidas, gestionando asuntos urgentes, y se abrirán de una en una.', 'La primera, Servicios Sociales, ya está abierta: ve a comprobarla. Cuando termines, se abrirá la siguiente.'],
   cqAlcaldeNext: ['{conc}', 'Las demás siguen reunidas, gestionando asuntos urgentes. Todo a su tiempo.'],
   elecIntro: ['¡Ahí estás, {nombre}! Gracias a ti las concejalías funcionan.', 'Ahora toca lo más importante: las elecciones. Un proceso electoral tiene cuatro fases: la campaña, la votación, el recuento y la formación del gobierno.', 'Y alguien está enredando para que salgan mal… Iremos fase a fase y buscaremos pistas por el camino.', 'Empezamos por la campaña: ayúdame a preparar los carteles de los candidatos.'],
   elecCampanaWin: ['¡Carteles listos! Las mejores campañas explican bien sus propuestas y no tienen faltas.', 'Pero acaban de avisarme: ¡un cartel ha aparecido arrancado en la Plaza Vieja, en el Barrio Viejo! Ve a examinarlo, a ver si hay alguna pista.'],
@@ -705,8 +705,8 @@ const STORY = {
   elecVotacionIntro: ['¡Buen trabajo, {nombre}! «Votar no sirve para nada»… ¡qué cosas! Pues vamos a demostrar que sí sirve.', 'Segunda fase: la votación. Ayúdame a montar la mesa electoral y a dejar claras las normas.'],
   elecVotacionWin: ['¡Mesa lista! Cada persona se identifica, elige su papeleta en la cabina, la mete en un sobre y el sobre en la urna.', 'Y el voto es secreto: nadie tiene por qué saber a quién votas.', 'Una vecina de la plaza, Doña Remedios, dice que vio algo raro esta mañana. Pero solo se lo cuenta a quien demuestre que es muy sabio… ¡Ve a hablar con ella!'],
   elecTestigo: ['Doña Remedios, en la plaza, vio algo raro. Solo habla con quien le gane en un duelo de sabiduría.'],
-  testigoIntro: ['¡Ah, eres el ayudante del alcalde! Vi algo esta mañana, sí… pero no se lo cuento a cualquiera.', 'Antes tienes que demostrarme que sabes mucho. ¡Un duelo de sabiduría, jovencito! Y no te lo pondré fácil.'],
-  testigoWin: ['¡Vaya, qué listo eres! Está bien, te lo cuento.', 'Vi a un hombre refunfuñando junto a las urnas. Llevaba una bolsa llena de papeletas y decía: «¡Total, para qué votar!».', 'Se marchó hacia el Barrio Viejo con la gorra calada… y sus zapatos hacían «clic, clic» al andar.', '¡Cuéntaselo al alcalde!'],
+  testigoIntro: ['¡Ah, eres el ayudante del alcalde! Vi algo esta mañana, sí… pero no se lo cuento a cualquiera.', 'Antes tienes que demostrarme que sabes mucho. ¡Un duelo de sabiduría, jovencit{o}! Y no te lo pondré fácil.'],
+  testigoWin: ['¡Vaya, qué list{o} eres! Está bien, te lo cuento.', 'Vi a un hombre refunfuñando junto a las urnas. Llevaba una bolsa llena de papeletas y decía: «¡Total, para qué votar!».', 'Se marchó hacia el Barrio Viejo con la gorra calada… y sus zapatos hacían «clic, clic» al andar.', '¡Cuéntaselo al alcalde!'],
   testigoDone: ['Ya te lo he contado todo, {nombre}. ¡Ve con el alcalde!'],
   elecRecuentoIntro: ['¡Con el testimonio de Doña Remedios ya sabemos algo del saboteador: un hombre gruñón con la gorra calada y zapatos que hacen «clic»!', 'Pero antes, la tercera fase: el recuento. Hay que contar los votos con mucho cuidado. ¡Ayúdame con las cuentas!'],
   elecRecuentoWin: ['¡Recuento terminado! Gana quien tiene más votos: la mitad es más que un cuarto.', 'Pero… faltan papeletas de reserva. ¡Alguien las ha escondido! Doña Remedios las vio en una bolsa. Busca en los contenedores de reciclaje del Barrio Nuevo, al este.'],
@@ -721,13 +721,13 @@ const STORY = {
   notaWin: ['Ya la has leído entera: «Soy Don Cascarrabias. No pienso votar. Votar no sirve de nada y nadie me escucha.»', '¡Por fin sabes quién es! Vive en este barrio y suele estar en la Plaza Vieja. Ve a hablar con él… sin enfadarte.'],
   notaDone: ['La nota arrugada sigue aquí: «Soy Don Cascarrabias. No pienso votar. Nadie me escucha.»'],
   elecGruñon: ['Don Cascarrabias está en la Plaza Vieja, en el Barrio Viejo.', 'Habla con él: no hace falta pelear, hace falta convencerle.'],
-  gruñonIntro: ['¡Mmm! ¿Qué quieres, chaval? ¡Déjame en paz!', '¿Has venido a decirme que vote? ¡Votar no sirve para nada!', '…Anda, di lo que quieras. Pero no creo que me convenzas.'],
+  gruñonIntro: ['¡Mmm! ¿Qué quieres, chaval{a}? ¡Déjame en paz!', '¿Has venido a decirme que vote? ¡Votar no sirve para nada!', '…Anda, di lo que quieras. Pero no creo que me convenzas.'],
   gruñonWin: ['…Vaya. Nadie me había explicado nunca las cosas así de bien.', 'Es verdad que me sentía ignorado y quería llamar la atención. Escondí las papeletas… y rompí los carteles. No debí hacerlo.', 'Votaré, y propondré cosas al ayuntamiento… con respeto. ¡Gracias, {nombre}!'],
   gruñonDone: ['¡Voy a votar el domingo! Y a proponer mejoras para mi calle. ¡Gracias, {nombre}!', 'Por cierto, lo de los zapatos que hacen clic… ¡ya los he cambiado!'],
   andraIntro: ['¡Eh, {nombre}! ¡Lo he visto todo! Has convencido a Don Cascarrabias antes que yo… ¡No me lo puedo creer!', '¡Esto no se queda así! Soy tu amiga, pero también tu rival: ¡yo también voy a ser la Gran Sabia de Saberia! ¡Un duelo de sabiduría ahora mismo!'],
   andraWin: ['¡Auch! Me has ganado… otra vez. Pero la próxima será la mía, ¡te lo prometo!', 'Por cierto, ¿sabes qué me han contado? Que en la cueva del Trol ocurren cosas mágicas… ¡dicen que se puede viajar en el tiempo!', '¡Estoy deseando ver cómo vivían en la antigüedad! Iré yo primero… ¡o quizá nos veamos allí!', '¡Hasta pronto, amigo-rival! ¡Que gane el más sabio!'],
   andraDone: ['¡Te estaré esperando en la cueva del Trol! ¡Y la próxima vez te gano yo!', 'Solo uno puede ser el más sabio del mundo… ¡pero qué divertido es competir contigo!'],
-  elecFin: ['¡Gracias a ti, Concordia ha votado con seguridad y sin trampas, {nombre}!', 'La misión de Concordia ha terminado. Cada día estás más cerca de ser el Gran Sabio de Saberia. Y dicen que en el bosque, tras las rocas de la cueva, algo se mueve… pero eso es otra historia.', 'Vuelve a verme cuando quieras: ¡el ayuntamiento siempre tiene sitio para quien ayuda a su ciudad!'],
+  elecFin: ['¡Gracias a ti, Concordia ha votado con seguridad y sin trampas, {nombre}!', 'La misión de Concordia ha terminado. Cada día estás más cerca de ser {el} Gran Sabi{o} de Saberia. Y dicen que en el bosque, tras las rocas de la cueva, algo se mueve… pero eso es otra historia.', 'Vuelve a verme cuando quieras: ¡el ayuntamiento siempre tiene sitio para quien ayuda a su ciudad!'],
   concClosed: ['Está cerrada: los concejales están reunidos, gestionando asuntos urgentes.', 'Detrás de la puerta se oyen murmullos… Vuelve más tarde.'],
   concDone: ['Ya has comprobado que esta concejalía funciona. ¡Gracias por tu ayuda!'],
   concNo: ['La puerta está cerrada y no se oye nada. Habla primero con el alcalde Rafael.'],
@@ -738,7 +738,7 @@ const STORY = {
   /* cada concejalía: quién te atiende, qué hace (intro) y qué dice al terminar (outro) */
   conc: {
     sociales: { who: 'Concejala Alicia', name: 'Servicios Sociales', title: 'CONCEJALÍA DE SERVICIOS SOCIALES', desc: 'Ayuda y atiende a todas las personas que lo necesitan.',
-      intro: ['¡Bienvenido a Servicios Sociales, {nombre}! Aquí ayudamos a las personas que lo necesitan: mayores, familias, gente que se ha quedado sin casa…', 'Organizamos el comedor social, el reparto de mantas y la ayuda a domicilio.', 'El alcalde quiere comprobar que todo funciona. ¡Revisa conmigo los repartos!'],
+      intro: ['¡Bienvenid{o} a Servicios Sociales, {nombre}! Aquí ayudamos a las personas que lo necesitan: mayores, familias, gente que se ha quedado sin casa…', 'Organizamos el comedor social, el reparto de mantas y la ayuda a domicilio.', 'El alcalde quiere comprobar que todo funciona. ¡Revisa conmigo los repartos!'],
       outro: ['¡Perfecto! Los repartos salen exactos. Ayudar bien también es contar bien.', 'Dile al alcalde que Servicios Sociales funciona.'] },
     sanidad: { who: 'Concejal Mateo', name: 'Sanidad y Consumo', title: 'CONCEJALÍA DE SANIDAD Y CONSUMO', desc: 'Se ocupa de cuidar nuestra salud y de controlar los productos que consumimos.',
       intro: ['Soy Mateo, de Sanidad y Consumo. Cuidamos la salud de la ciudad: centros de salud, campañas de vacunas…', 'Y revisamos que los mercados y las tiendas vendan comida en buen estado.', 'Vamos a comprobar que todo está en orden. ¡Ayúdame con la inspección!'],

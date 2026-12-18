@@ -16,3 +16,5 @@ shots
 # Herramientas del profe (no se publican en la web)
 tools
 tests
+.git
+.nojekyll

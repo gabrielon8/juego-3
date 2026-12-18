@@ -68,7 +68,7 @@ function newCode() {
 /* resumen que se muestra al profe (calculado en el servidor a partir de lo que manda el juego) */
 function summary(body) {
   const s = body.sum || {};
-  return { nick: txt(body.nick, 14) || '¿?', lvl: num(s.lvl, 99), tut: num(s.tut, 1), mq: num(s.mq, 9), pq: num(s.pq, 9), xq: num(s.xq, 9), sq: num(s.sq, 9), cq: num(s.cq, 9), tc: num(s.tc, 9), tm: num(s.tm, 1e7), sellos: num(s.sellos, 9), pr: num(s.pr, 1e6), ac: num(s.ac, 1e6),
+  return { nick: txt(body.nick, 14) || '¿?', lvl: num(s.lvl, 99), tut: num(s.tut, 1), mq: num(s.mq, 9), pq: num(s.pq, 9), xq: num(s.xq, 9), sq: num(s.sq, 9), cq: num(s.cq, 99), tc: num(s.tc, 9), tm: num(s.tm, 1e7), sellos: num(s.sellos, 9), pr: num(s.pr, 1e6), ac: num(s.ac, 1e6),
     defeated: num(s.defeated, 99), coins: num(s.coins), place: txt(s.place, 40), goal: txt(s.goal, 200) };
 }
 
