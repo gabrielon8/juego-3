@@ -440,6 +440,7 @@ const STORY = {
   mqGot: ['¡Has conseguido el MAPAMUNDI!', 'Ábrelo desde el menú para ver dónde estás. Cuantos más lugares descubras, más completo estará.'],
   mqReadIntro: ['Abres el recado del Decano.', 'Está escrito en clave: para saber el número de la casa hay que resolver tres cuentas seguidas.'],
   /* Misión 3 · El amigo de intercambio (S.xq) */
+  codeNeed: ['De pronto un viento misterioso te empuja hacia atrás: el camino sigue, pero todavía no puedes avanzar.', 'Dicen que hace falta un código, el de tu partida. Pídeselo a tu profe y escríbelo en Menú → «Escribir mi código».'],
   xqRing: [
     'Estás cerca de la guarida del Trol cuando… ¡riiing, riiing! Te suena el móvil.',
     'Es mamá.',

@@ -58,7 +58,12 @@ td.n,th.n{text-align:right;white-space:nowrap}
 .repasar{background:var(--card);border:2px solid #5a8ad8;border-radius:12px;padding:12px 16px;margin-bottom:14px;break-inside:avoid}.repasar h3{margin:0 0 2px;font-size:20px}.repasar>p{margin:0 0 8px;color:var(--mut)}
 .rp{border-top:1px solid var(--line);padding:8px 0}.rp b{font-size:17px}.rp .lk{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .rp a{display:inline-block;padding:6px 12px;border-radius:99px;border:1px solid #5a8ad8;color:#1f4ea3;text-decoration:none;font-weight:700;font-size:15px;background:#eef3fc}.rp a:hover{background:#dde8fa}
-@media print{.rp a{background:none;border:0;padding:0;text-decoration:underline}.rp a::after{content:" (" attr(href) ")";font-weight:400;font-size:12px;word-break:break-all}header,.acts,.top,.ciudad,.sm.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.subj,.sum{border-color:#bbb}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+select,textarea{font:inherit;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;padding:8px 12px;max-width:100%}select{min-height:44px}textarea{width:100%}
+.top select{flex:1 1 200px;max-width:340px}
+.sum.clave{border:2px solid var(--ok)}
+table.lista td,table.lista th{padding:6px 10px}
+.cartas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}.carta{border:2px dashed #8a82a8;border-radius:10px;padding:10px 12px;background:var(--card);break-inside:avoid;display:grid;gap:2px}.carta b{font-size:24px;letter-spacing:.5px}.carta small{color:var(--mut);line-height:1.3}
+@media print{.noprint{display:none!important}.carta{border-color:#000;color:#000}.carta small,.carta .sm{color:#333}table.lista th,table.lista td{border:1px solid #999}.rp a{background:none;border:0;padding:0;text-decoration:underline}.rp a::after{content:" (" attr(href) ")";font-weight:400;font-size:12px;word-break:break-all}header,.acts,.top,.ciudad,.sm.noprint{display:none!important}body{background:#fff;color:#000}main{padding:0;max-width:none}.subj,.sum{border-color:#bbb}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(prefers-reduced-motion:no-preference){button{transition:filter .15s}button:hover{filter:brightness(.95)}}
 </style>
 </head>
@@ -68,9 +73,9 @@ td.n,th.n{text-align:right;white-space:nowrap}
 <script>
 {
 const $ = s => document.querySelector(s), main = $('#main');
-const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let key = ''; try { key = sessionStorage.getItem('profeKey') || ''; } catch (e) {}
-let players = [], now = Date.now(), q = '', cfg = { ciudad: false, cueva: false };
+let players = [], now = Date.now(), q = '', me = { master: false, name: '' }, classes = [], teachers = [], cid = null; // cid: clase elegida ('all' = todas)
 const STEPS = ['Tutorial', 'Misión 1 · Mapamundi', 'Aprendices del bosque', 'Misión 2 · Móvil', 'Misión 3 · Tom', 'Misión 4 · La leyenda', 'Casa del árbol (Tom)', 'Misión 5 · Alcalde por un día'];
 const done = r => [r.tut >= 1, r.mq >= 5, r.defeated >= 4, r.pq >= 3, r.xq >= 2, r.sq >= 6, r.tc >= 2, r.cq >= 20]; /* cq 3-8 = concejalía abierta, 9 = las 6 revisadas, 10-19 = proceso electoral, 20 = final */
 const stage = r => { const d = done(r), i = d.indexOf(false); return i < 0 ? 'Listo para el Trol' : i == 5 ? `${STEPS[i]} (${Math.max(0, (r.sq || 0) - 1)}/5 pistas)` : i == 7 ? `${STEPS[i]} (paso ${r.cq || 0})` : STEPS[i]; };
@@ -86,37 +91,47 @@ async function api(method, path) {
   const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Error'), { status: r.status }); return j;
 }
 async function load() {
-  try { const j = await api('GET', '/api/teacher'); players = j.players; now = j.now; try { cfg = await api('GET', '/api/config'); } catch (e) {} try { sessionStorage.setItem('profeKey', key); } catch (e) {} draw(); }
+  try { const j = await api('GET', '/api/teacher'); players = j.players; classes = j.classes || []; teachers = j.teachers || []; me = j.me || me; now = j.now;
+    if (cid == null || (cid != 'all' && !classes.some(c => c.id == cid))) cid = classes.length == 1 ? classes[0].id : 'all';
+    try { sessionStorage.setItem('profeKey', key); } catch (e) {} draw(); }
   catch (e) { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (x) {} login(e.status == 404 ? 'Aún no está activada la base de datos de Cloudflare (mira el README).' : e.message); }
 }
+const curClass = () => classes.find(c => c.id == cid);
+const clsName = c => c ? (me.master ? `${c.teacher} · ${c.name}` : c.name) : '—';
 const NSELLOS = 3; // Decano, alcalde y Trol (los sellos del Pasaporte Sabiondo)
 const hm = s => { s = s || 0; const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60); return h ? `${h} h ${m} min` : `${m} min`; };
 function draw() {
-  const list = players.filter(r => !q || (r.nick + ' ' + r.code).toLowerCase().includes(q.toLowerCase()));
-  const today = players.filter(r => now - r.updated_at < 86400000).length, ready = players.filter(r => done(r).every(Boolean)).length;
+  const inCls = players.filter(r => cid == 'all' || r.class_id == cid), cc = curClass();
+  const list = inCls.filter(r => !q || (r.nick + ' ' + r.code).toLowerCase().includes(q.toLowerCase()));
+  const today = inCls.filter(r => !r.fresh && now - r.updated_at < 86400000).length, ready = inCls.filter(r => !r.fresh && done(r).every(Boolean)).length, fresh = inCls.filter(r => r.fresh).length;
   const rows = list.map(r => { const d = done(r);
-    return `<tr><td class="nm"><b>${esc(r.nick)}</b><br><span class="code">${esc(r.code)}</span></td>
-      <td data-l="Camino"><div class="bar" title="${esc(stage(r))}">${d.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</div><b>${esc(stage(r))}</b><br><span class="sm">${esc(r.goal)}</span></td>
-      <td class="n" data-l="Nivel">${r.lvl}</td><td class="n" data-l="Duelos">${r.defeated}/4</td><td class="n" data-l="Monedas">${r.coins}</td><td class="n" data-l="Sellos">${r.sellos || 0}/${NSELLOS}</td><td class="n" data-l="Acierto">${r.pr >= 10 ? Math.round(100 * r.ac / r.pr) + ' %' : '<span class="sm" title="Menos de 10 preguntas contestadas">—</span>'}</td><td class="n" data-l="Tiempo">${hm(r.tm)}</td>
-      <td data-l="Última vez" class="when ${now - r.updated_at < 600000 ? 'hot' : ''}">${ago(r.updated_at)}<br><span class="sm">${esc(r.place)}</span></td>
-      <td><button class="p" data-rep="${esc(r.code)}">Informe</button> <button class="d" data-del="${esc(r.code)}">Borrar</button></td></tr>`; }).join('');
-  const ciudadBox = `<div class="ciudad"><div><b>Ciudad de Concordia: ${cfg.ciudad ? 'ABIERTA' : 'cerrada'}</b><br><span class="sm">${cfg.ciudad ? 'Quien haya acabado la leyenda puede pasar: el árbol caído ya no corta el camino.' : 'Aunque acaben la leyenda, el árbol caído les corta el camino hasta que la abras.'} Los alumnos lo ven al recargar el juego o al volver a la pestaña.</span></div><button id="ci">${cfg.ciudad ? 'Cerrar de nuevo' : 'Abrir la ciudad'}</button></div>`;
-  const cuevaBox = `<div class="ciudad"><div><b>Cueva del Trol: ${cfg.cueva ? 'ABIERTA' : 'cerrada'}</b><br><span class="sm">${cfg.cueva ? 'Quien haya acabado la misión de Concordia puede entrar: las rocas ya no tapan la cueva.' : 'Aunque acaben la misión de Concordia, las rocas tapan la cueva hasta que la abras.'} Los alumnos lo ven al recargar el juego o al volver a la pestaña.</span></div><button id="cu">${cfg.cueva ? 'Cerrar de nuevo' : 'Abrir la cueva'}</button></div>`;
-  main.innerHTML = ciudadBox + cuevaBox + `<div class="stats"><div class="stat"><b>${players.length}</b><span>alumnos</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
+    return `<tr><td class="nm"><b>${r.fresh ? 'Sin estrenar' : esc(r.nick)}</b><br><span class="code">${esc(r.code)}</span>${cid == 'all' && classes.length > 1 ? `<br><span class="sm">${esc(clsName(classes.find(c => c.id == r.class_id)))}</span>` : ''}</td>
+      <td data-l="Camino"><div class="bar" title="${esc(r.fresh ? 'Sin estrenar' : stage(r))}">${d.map(x => `<i class="${x ? 'on' : ''}"></i>`).join('')}</div><b>${esc(r.fresh ? 'Todavía no ha entrado con este código' : stage(r))}</b><br><span class="sm">${esc(r.goal)}</span></td>
+      <td class="n" data-l="Nivel">${r.fresh ? '—' : r.lvl}</td><td class="n" data-l="Duelos">${r.fresh ? '—' : r.defeated + '/4'}</td><td class="n" data-l="Monedas">${r.fresh ? '—' : r.coins}</td><td class="n" data-l="Sellos">${r.sellos || 0}/${NSELLOS}</td><td class="n" data-l="Acierto">${r.pr >= 10 ? Math.round(100 * r.ac / r.pr) + ' %' : '<span class="sm" title="Menos de 10 preguntas contestadas">—</span>'}</td><td class="n" data-l="Tiempo">${hm(r.tm)}</td>
+      <td data-l="Última vez" class="when ${!r.fresh && now - r.updated_at < 600000 ? 'hot' : ''}">${r.fresh ? '—' : ago(r.updated_at)}<br><span class="sm">${esc(r.place)}</span></td>
+      <td>${r.fresh ? '' : `<button class="p" data-rep="${esc(r.code)}">Informe</button> `}<button class="d" data-del="${esc(r.code)}">Borrar</button></td></tr>`; }).join('');
+  const sw = (on, id, titulo, abre, cierra, bAbre, bCierra) => `<div class="ciudad"><div><b>${titulo}: ${on ? 'ABIERTA' : 'cerrada'}</b> <span class="sm">· ${esc(clsName(cc))}</span><br><span class="sm">${on ? abre : cierra} Los alumnos de esta clase lo ven al recargar el juego o al volver a la pestaña.</span></div><button id="${id}">${on ? bCierra : bAbre}</button></div>`;
+  const ciudadBox = cc ? sw(cc.ciudad, 'ci', 'Ciudad de Concordia', 'Quien haya acabado la leyenda puede pasar: el árbol caído ya no corta el camino.', 'Aunque acaben la leyenda, el árbol caído les corta el camino hasta que la abras.', 'Abrir la ciudad', 'Cerrar de nuevo') : '';
+  const cuevaBox = cc ? sw(cc.cueva, 'cu', 'Cueva del Trol', 'Quien haya acabado la misión de Concordia puede entrar: las rocas ya no tapan la cueva.', 'Aunque acaben la misión de Concordia, las rocas tapan la cueva hasta que la abras.', 'Abrir la cueva', 'Cerrar de nuevo') : '<p class="sm">Elige una clase para abrir la ciudad o la cueva solo a esa clase.</p>';
+  main.innerHTML = ciudadBox + cuevaBox + `<div class="stats"><div class="stat"><b>${inCls.length - fresh}</b><span>alumnos jugando${fresh ? ` (${fresh} códigos sin estrenar)` : ''}</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
+    <div class="top"><select id="cs" aria-label="Clase">${classes.length > 1 ? `<option value="all" ${cid == 'all' ? 'selected' : ''}>Todas las clases</option>` : ''}${classes.map(c => `<option value="${c.id}" ${c.id == cid ? 'selected' : ''}>${esc(clsName(c))}</option>`).join('')}</select><button id="nc">Nueva clase</button><button id="cd" class="p">Crear códigos</button>${me.master ? '<button id="tp">Profes</button>' : ''}</div>
     <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="cl" class="p">Informe de clase</button><button id="out">Salir</button></div>
     ${list.length ? `<table><thead><tr><th>Alumno</th><th>Camino hasta el Trol</th><th class="n">Nivel</th><th class="n">Duelos</th><th class="n">Monedas</th><th class="n" title="Sellos del Pasaporte Sabiondo">Sellos</th><th class="n" title="Acierto a la primera (con 10 preguntas o más)">Acierto</th><th class="n">Tiempo</th><th>Última vez</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
-      : `<div class="empty">${players.length ? 'Nadie coincide con la búsqueda.' : 'Todavía no ha jugado nadie con códigos. Cuando alguien empiece, aparecerá aquí.'}</div>`}
-    <p class="sm">Solo se guardan el apodo, el código y el progreso. Pide a los alumnos que usen un apodo, no su nombre real.</p>`;
+      : `<div class="empty">${inCls.length ? 'Nadie coincide con la búsqueda.' : 'Esta clase no tiene alumnos todavía. Pulsa «Crear códigos», reparte uno a cada alumno y aparecerán aquí.'}</div>`}
+    <p class="sm">Solo se guardan el apodo, el código, la clase y el progreso. Los nombres reales de los alumnos solo están en tu hoja de códigos. Pide a los alumnos que usen un apodo.</p>`;
+  document.querySelector('header p').textContent = `Aventura en el Cole · progreso de cada alumno${me.name ? ' · ' + me.name : ''}`;
   $('#q').oninput = e => { q = e.target.value; const p = e.target.selectionStart; draw(); $('#q').focus(); $('#q').setSelectionRange(p, p); };
-  $('#ci').onclick = async () => { const on = !cfg.ciudad; if (!confirm(on ? '¿Abrir la Ciudad de Concordia a todos los alumnos que hayan acabado la leyenda?' : '¿Volver a cerrar la ciudad? Los alumnos que estén dentro no pierden nada: solo se corta el camino de entrada.')) return;
-    try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ ciudad: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
-  $('#cu').onclick = async () => { const on = !cfg.cueva; if (!confirm(on ? '¿Abrir la cueva del Trol a todos los alumnos que hayan terminado la misión de Concordia?' : '¿Volver a cerrar la cueva? Los alumnos que estén dentro no pierden nada: solo vuelven a taparse las rocas de la entrada.')) return;
-    try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ cueva: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
+  if ($('#ci')) $('#ci').onclick = async () => { const on = !cc.ciudad; if (!confirm(on ? `¿Abrir la Ciudad de Concordia a ${clsName(cc)}? Podrán pasar quienes hayan acabado la leyenda.` : '¿Volver a cerrar la ciudad? Los alumnos que estén dentro no pierden nada: solo se corta el camino de entrada.')) return;
+    try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ class_id: cc.id, ciudad: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
+  if ($('#cu')) $('#cu').onclick = async () => { const on = !cc.cueva; if (!confirm(on ? `¿Abrir la cueva del Trol a ${clsName(cc)}? Podrán entrar quienes hayan terminado la misión de Concordia.` : '¿Volver a cerrar la cueva? Los alumnos que estén dentro no pierden nada: solo vuelven a taparse las rocas de la entrada.')) return;
+    try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ class_id: cc.id, cueva: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
+  $('#cs').onchange = e => { cid = e.target.value == 'all' ? 'all' : +e.target.value; draw(); };
+  $('#nc').onclick = newClass; $('#cd').onclick = () => openCodes(); if ($('#tp')) $('#tp').onclick = () => openTeachers();
   $('#cl').onclick = openClass; $('#re').onclick = load; $('#out').onclick = () => { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (e) {} login(); };
   main.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => openReport(b.dataset.rep));
   main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {
     const r = players.find(p => p.code == b.dataset.del);
-    if (!confirm(`¿Borrar a ${r.nick} (${r.code})? Perderá su partida y no se puede deshacer.`)) return;
+    if (!confirm(`¿Borrar a ${r.nick || 'este código'} (${r.code})? Perderá su partida y no se puede deshacer.`)) return;
     try { await api('DELETE', '/api/teacher?code=' + encodeURIComponent(r.code)); load(); } catch (e) { alert(e.message); }
   });
 }
@@ -222,11 +237,73 @@ function drawClass(alumnos) {
       return `<div class="t"><b>${esc(x.t)}</b><div class="meter"><i class="${k}" style="width:${x.p}%"></i></div><span class="pc">${x.p} % <span class="sm">(${x.n})</span></span></div>`; }).join('');
     return `<section class="subj"><h3>${esc(s.name)} <span>${s.n >= MIN_C ? `<span class="tag ${c}">${s.p} %</span> ` : ''}${s.n} preguntas</span></h3>${s.n >= MIN_C ? `<div class="meter"><i class="${c}" style="width:${s.p}%"></i></div>` : ''}${topics}</section>`; }).join('');
   main.innerHTML = `<div class="rep"><div class="acts"><button id="bk">← Volver a la lista</button><button class="p" id="pr">Imprimir / guardar PDF</button></div>
-    <h2>Informe de clase</h2><p class="sub">Informe para el profe · ${new Date(now).toLocaleDateString('es-ES')} · sin nombres de alumnos</p><div class="sum">${resumen}</div>${cards}</div>`;
+    <h2>Informe de clase</h2><p class="sub">${esc(cid == 'all' ? 'Todas las clases' : clsName(curClass()))} · Informe para el profe · ${new Date(now).toLocaleDateString('es-ES')} · sin nombres de alumnos</p><div class="sum">${resumen}</div>${cards}</div>`;
   $('#bk').onclick = () => { viendoInforme = false; draw(); }; $('#pr').onclick = () => window.print();
 }
+/* ---------- clases, códigos y profes ---------- */
+async function post(body) {
+  const r = await fetch('/api/teacher', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'No se pudo hacer.'); return j;
+}
+async function newClass() {
+  const name = prompt('Nombre de la clase nueva (por ejemplo 3.º A):'); if (!name || !name.trim()) return;
+  try { const r = await post({ action: 'newClass', name: name.trim() }); cid = r.id; await load(); } catch (e) { alert(e.message); }
+}
+/* Hoja de códigos: un código por alumno. Los nombres solo se quedan en esta pantalla (no se guardan en el servidor) */
+function openCodes() {
+  viendoInforme = true;
+  main.innerHTML = `<div class="rep"><div class="acts"><button id="bk">← Volver a la lista</button></div>
+    <div class="sum noprint" id="frm"><h2 style="margin:0 0 6px">Crear códigos para tus alumnos</h2>
+      <p><label for="cc"><b>Clase</b></label><br><select id="cc">${classes.map(c => `<option value="${c.id}" ${c.id == cid ? 'selected' : ''}>${esc(clsName(c))}</option>`).join('')}</select></p>
+      <p><label for="nl"><b>Lista de alumnos</b> (uno por línea)</label><br><textarea id="nl" rows="8" placeholder="Ana García&#10;Luis Pérez&#10;…"></textarea></p>
+      <p class="sm">Si prefieres, deja la lista vacía y escribe cuántos códigos necesitas: <input id="nn" type="number" min="1" max="60" style="width:90px"></p>
+      <p class="sm">Los nombres <b>no se guardan</b> en el servidor: solo salen en esta hoja. Imprímela o descárgala antes de salir de esta pantalla. En el panel verás cada alumno por su código y su apodo.</p>
+      <button class="p" id="mk">Crear códigos</button> <span class="err" id="er"></span></div><div id="hoja"></div></div>`;
+  $('#bk').onclick = () => { viendoInforme = false; load(); };
+  $('#mk').onclick = async () => {
+    const nombres = $('#nl').value.split('\n').map(x => x.trim()).filter(Boolean), n = nombres.length || Math.floor(+$('#nn').value) || 0;
+    if (!n) { $('#er').textContent = 'Escribe la lista de alumnos o cuántos códigos necesitas.'; return; }
+    if (n > 60) { $('#er').textContent = 'Máximo 60 códigos cada vez.'; return; }
+    $('#mk').disabled = true; $('#er').textContent = 'Creando…';
+    try {
+      const cl = +$('#cc').value, r = await post({ action: 'newCodes', class_id: cl, n }), c = classes.find(x => x.id == cl);
+      const fil = r.codes.map((code, i) => ({ nombre: nombres[i] || '', code }));
+      const url = location.origin;
+      $('#frm').hidden = true;
+      $('#hoja').innerHTML = `<div class="acts noprint"><button class="p" id="pt">Imprimir hoja</button><button id="dl">Descargar lista (CSV)</button><button id="mas">Crear más</button></div>
+        <h2>Códigos de ${esc(clsName(c))}</h2><p class="sub">${new Date().toLocaleDateString('es-ES')} · ${fil.length} códigos · cada alumno entra en <b>${esc(url)}</b></p>
+        <table class="lista"><thead><tr><th>Nº</th><th>Alumno</th><th>Código</th></tr></thead><tbody>${fil.map((f, i) => `<tr><td>${i + 1}</td><td>${esc(f.nombre) || '&nbsp;'}</td><td class="code">${esc(f.code)}</td></tr>`).join('')}</tbody></table>
+        <h3 class="noprint">Para recortar</h3><div class="cartas">${fil.map((f, i) => `<div class="carta"><span class="sm">${esc(f.nombre) || 'Alumno ' + (i + 1)}</span><b class="code">${esc(f.code)}</b><small>Aventura en el Cole · ${esc(url.replace(/^https?:\/\//, ''))}<br>Pulsa «Tengo un código de partida» y escríbelo. Elige un apodo, no tu nombre.</small></div>`).join('')}</div>`;
+      $('#pt').onclick = () => window.print();
+      $('#mas').onclick = openCodes;
+      $('#dl').onclick = () => { const csv = '\ufeffNúmero;Alumno;Código\n' + fil.map((f, i) => `${i + 1};"${f.nombre.replace(/"/g, '""')}";${f.code}`).join('\n'), a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'codigos-' + (c ? c.name : 'clase').replace(/[^\wÀ-ÿ.-]+/g, '_') + '.csv'; a.click(); };
+    } catch (e) { $('#mk').disabled = false; $('#er').textContent = e.message; }
+  };
+}
+/* Solo el profe principal: crear profes (cada uno con su clave) */
+function openTeachers(nuevo) {
+  viendoInforme = true;
+  const filas = teachers.map(t => { const cl = classes.filter(c => c.teacher_id == t.id), n = players.filter(p => cl.some(c => c.id == p.class_id)).length;
+    return `<tr><td><b>${esc(t.name)}</b></td><td>${cl.map(c => esc(c.name)).join(', ') || '—'}</td><td class="n">${n}</td><td><button data-rk="${t.id}">Clave nueva</button> <button class="d" data-dt="${t.id}">Borrar</button></td></tr>`; }).join('');
+  main.innerHTML = `<div class="rep"><div class="acts"><button id="bk">← Volver a la lista</button></div><h2>Profes</h2>
+    <p class="sub">Cada profe entra en <b>${esc(location.origin)}/profe.html</b> con su propia clave, crea sus códigos y solo ve a sus alumnos. Tú ves todo, separado por profe y clase.</p>
+    ${nuevo ? `<div class="sum clave"><p>Clave de <b>${esc(nuevo.name)}</b> (cópiala ahora y pásasela: <b>no se puede volver a ver</b>; si se pierde, genera una nueva):</p><p class="code" style="font-size:26px">${esc(nuevo.key)}</p></div>` : ''}
+    <div class="sum"><label for="nt"><b>Nuevo profe</b> (su nombre, por ejemplo «Marta»)</label><input id="nt" maxlength="30"><p class="err" id="er"></p><button class="p" id="mk">Crear profe y generar su clave</button></div>
+    ${teachers.length ? `<table><thead><tr><th>Profe</th><th>Clases</th><th class="n">Alumnos</th><th></th></tr></thead><tbody>${filas}</tbody></table>` : '<div class="empty">Todavía no has creado ningún profe.</div>'}</div>`;
+  $('#bk').onclick = () => { viendoInforme = false; load(); };
+  const refresh = async nv => { await load(); openTeachers(nv); };
+  $('#mk').onclick = async () => { const name = $('#nt').value.trim(); if (!name) { $('#er').textContent = 'Escribe su nombre.'; return; }
+    try { const r = await post({ action: 'newTeacher', name }); await refresh({ name, key: r.key }); } catch (e) { $('#er').textContent = e.message; } };
+  main.querySelectorAll('[data-rk]').forEach(b => b.onclick = async () => { const t = teachers.find(x => x.id == b.dataset.rk);
+    if (!confirm(`¿Generar una clave nueva para ${t.name}? La anterior dejará de funcionar.`)) return;
+    try { const r = await post({ action: 'resetKey', id: t.id }); await refresh({ name: t.name, key: r.key }); } catch (e) { alert(e.message); } });
+  main.querySelectorAll('[data-dt]').forEach(b => b.onclick = async () => { const t = teachers.find(x => x.id == b.dataset.dt);
+    if (!confirm(`¿Borrar a ${t.name} y sus clases vacías? Solo se puede si no tiene alumnos.`)) return;
+    try { await post({ action: 'delTeacher', id: t.id }); await refresh(); } catch (e) { alert(e.message); } });
+}
 async function openClass() {
-  try { const r = await api('GET', '/api/teacher?class=1'); viendoInforme = true; drawClass(r.alumnos || []); window.scrollTo(0, 0); } catch (e) { alert(e.message); }
+  try { const r = await api('GET', '/api/teacher?class=1' + (cid != 'all' ? '&cid=' + cid : '')); viendoInforme = true; drawClass(r.alumnos || []); window.scrollTo(0, 0); } catch (e) { alert(e.message); }
 }
 async function openReport(code) {
   try { rep = await api('GET', '/api/teacher?code=' + encodeURIComponent(code)); viendoInforme = true; drawReport(); window.scrollTo(0, 0); } catch (e) { alert(e.message); }
