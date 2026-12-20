@@ -55,7 +55,13 @@ const mkCall = (env, n) => async (method, path, key, body) => { // cada prueba c
   r = await call('POST', '/api/config', K, { class_id: cid, ciudad: true }); ok(r.s == 200, 'abre la de su clase');
   r = await call('GET', '/api/config?code=' + c2[0]); ok(r.j.ciudad === true && r.j.cueva === false, 'su alumno la ve abierta');
   r = await call('GET', '/api/config?code=' + codes[0]); ok(r.j.ciudad === false, 'el de la otra clase la ve cerrada');
-  r = await call('GET', '/api/config'); ok(r.j.ciudad === false && r.j.cueva === false, 'sin código: todo cerrado');
+  r = await call('GET', '/api/config'); ok(r.j.ciudad === false && r.j.cueva === false && r.j.libreta === false, 'sin código: todo cerrado');
+  r = await call('GET', '/api/config?code=' + c2[0]); ok(r.j.libreta === false, 'el Cuaderno de repaso empieza cerrado');
+  r = await call('POST', '/api/config', K, { class_id: 1, libreta: true }); ok(r.s == 403, 'no abre el cuaderno de otra clase');
+  r = await call('POST', '/api/config', K, { class_id: cid, libreta: true }); ok(r.s == 200, 'abre el cuaderno de su clase');
+  r = await call('GET', '/api/config?code=' + c2[0]); ok(r.j.libreta === true && r.j.ciudad === true, 'su alumno lo ve abierto y no cambia lo demás');
+  r = await call('GET', '/api/config?code=' + codes[0]); ok(r.j.libreta === false, 'el de la otra clase no lo ve');
+  r = await call('POST', '/api/config', K, { class_id: cid, libreta: false }); ok(r.s == 200, 'lo vuelve a cerrar');
   r = await call('POST', '/api/teacher', M, { action: 'resetKey', id: tid }); const K2 = r.j.key;
   r = await call('GET', '/api/teacher', K); ok(r.s == 401, 'la clave antigua deja de valer');
   r = await call('GET', '/api/teacher', K2); ok(r.s == 200, 'la nueva vale');
