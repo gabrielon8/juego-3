@@ -72,7 +72,24 @@ function summary(body) {
     defeated: num(s.defeated, 99), coins: num(s.coins), place: txt(s.place, 40), goal: txt(s.goal, 200) };
 }
 
+/* El «Cuaderno del profesor» (otra web del profe) puede pedir el informe de sus alumnos con la clave del profe:
+   solo esa dirección, solo /api/teacher y siempre con la cabecera X-Teacher-Key. */
+const CUADERNO = ['https://gabrielon8.github.io'];
+const corsFor = request => { const o = request.headers.get('origin') || ''; return CUADERNO.includes(o) ? { 'access-control-allow-origin': o, 'access-control-allow-headers': 'x-teacher-key, content-type', 'access-control-allow-methods': 'GET', 'access-control-max-age': '86400', vary: 'origin' } : null; };
+
 export async function handle(request, env) {
+  const cors = corsFor(request), path0 = new URL(request.url).pathname.replace(/\/+$/, '');
+  if (cors && path0 == '/api/teacher') {
+    if (request.method == 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+    if (request.method != 'GET') return json({ error: 'Solo lectura desde el cuaderno.' }, 405);
+    const r = await handle0(request, env), h = new Headers(r.headers);
+    for (const [k, v] of Object.entries(cors)) h.set(k, v);
+    return new Response(r.body, { status: r.status, headers: h });
+  }
+  return handle0(request, env);
+}
+
+async function handle0(request, env) {
   const url = new URL(request.url), path = url.pathname.replace(/\/+$/, ''), method = request.method;
   if (!env.DB) return json({ ok: false, error: 'Falta la base de datos (enlace D1 llamado DB).' }, 503);
   try {
@@ -136,6 +153,11 @@ export async function handle(request, env) {
         const alumnos = [];
         for (const r of results) { try { const s = JSON.parse(r.save) || {}; if (s.stats && typeof s.stats == 'object') alumnos.push(s.stats); } catch (e) {} }
         return json({ alumnos });
+      }
+      if (method == 'GET' && url.searchParams.get('export')) { // para el Cuaderno del profesor: aciertos de cada alumno con su código (sin nombres)
+        const { results } = await db.prepare(`SELECT p.code, p.nick, p.class_id, p.updated_at, p.save FROM players p LEFT JOIN classes c ON c.id = p.class_id WHERE p.save <> ''${scope} LIMIT 1000`).all();
+        const alumnos = results.map(r => { let s = {}; try { s = JSON.parse(r.save) || {}; } catch (e) {} return { code: r.code, nick: r.nick, class_id: r.class_id, updated_at: r.updated_at, stats: s.stats && typeof s.stats == 'object' ? s.stats : {} }; });
+        return json({ ok: true, alumnos, now: Date.now() });
       }
       if (method == 'GET' && url.searchParams.get('code')) { // informe de un alumno: sus aciertos por asignatura y tema
         const code = txt(url.searchParams.get('code'), 20).trim().toUpperCase();

@@ -115,7 +115,7 @@ function draw() {
   const cuevaBox = cc ? sw(cc.cueva, 'cu', 'Cueva del Trol', 'Quien haya acabado la misión de Concordia puede entrar: las rocas ya no tapan la cueva.', 'Aunque acaben la misión de Concordia, las rocas tapan la cueva hasta que la abras.', 'Abrir la cueva', 'Cerrar de nuevo') : '<p class="sm">Elige una clase para abrir la ciudad o la cueva solo a esa clase.</p>';
   main.innerHTML = ciudadBox + cuevaBox + `<div class="stats"><div class="stat"><b>${inCls.length - fresh}</b><span>alumnos jugando${fresh ? ` (${fresh} códigos sin estrenar)` : ''}</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
     <div class="top"><select id="cs" aria-label="Clase">${classes.length > 1 ? `<option value="all" ${cid == 'all' ? 'selected' : ''}>Todas las clases</option>` : ''}${classes.map(c => `<option value="${c.id}" ${c.id == cid ? 'selected' : ''}>${esc(clsName(c))}</option>`).join('')}</select><button id="nc">Nueva clase</button><button id="cd" class="p">Crear códigos</button>${me.master ? '<button id="tp">Profes</button>' : ''}</div>
-    <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="cl" class="p">Informe de clase</button><button id="out">Salir</button></div>
+    <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="cl" class="p">Informe de clase</button><button id="cu" title="Copia los aciertos de tus alumnos (con su código, sin nombres) para pegarlos en el Cuaderno del profesor">📋 Para el cuaderno</button><button id="out">Salir</button></div>
     ${list.length ? `<table><thead><tr><th>Alumno</th><th>Camino hasta el Trol</th><th class="n">Nivel</th><th class="n">Duelos</th><th class="n">Monedas</th><th class="n" title="Sellos del Pasaporte Sabiondo">Sellos</th><th class="n" title="Acierto a la primera (con 10 preguntas o más)">Acierto</th><th class="n">Tiempo</th><th>Última vez</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
       : `<div class="empty">${inCls.length ? 'Nadie coincide con la búsqueda.' : 'Esta clase no tiene alumnos todavía. Pulsa «Crear códigos», reparte uno a cada alumno y aparecerán aquí.'}</div>`}
     <p class="sm">Solo se guardan el apodo, el código, la clase y el progreso. Los nombres reales de los alumnos solo están en tu hoja de códigos. Pide a los alumnos que usen un apodo.</p>`;
@@ -127,6 +127,11 @@ function draw() {
     try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ class_id: cc.id, cueva: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
   $('#cs').onchange = e => { cid = e.target.value == 'all' ? 'all' : +e.target.value; draw(); };
   $('#nc').onclick = newClass; $('#cd').onclick = () => openCodes(); if ($('#tp')) $('#tp').onclick = () => openTeachers();
+  $('#cu').onclick = async () => { // para pegar en el Cuaderno del profesor («✦ Pegar lo que te dé Claude»), que lo une con el «Usuario juego» de cada alumno
+    try { const r = await api('GET', '/api/teacher?export=1');
+      const txt = JSON.stringify({ 'cuaderno-acciones': 1, acciones: [{ tipo: 'juego', alumnos: r.alumnos.map(a => ({ codigo: a.code, apodo: a.nick, stats: a.stats })) }] });
+      await navigator.clipboard.writeText(txt); alert(`Copiados los datos de ${r.alumnos.length} alumnos. En el Cuaderno del profesor: «✦ Pegar lo que te dé Claude» y pegar.`);
+    } catch (e) { alert('No se pudo copiar: ' + e.message); } };
   $('#cl').onclick = openClass; $('#re').onclick = load; $('#out').onclick = () => { key = ''; try { sessionStorage.removeItem('profeKey'); } catch (e) {} login(); };
   main.querySelectorAll('[data-rep]').forEach(b => b.onclick = () => openReport(b.dataset.rep));
   main.querySelectorAll('[data-del]').forEach(b => b.onclick = async () => {

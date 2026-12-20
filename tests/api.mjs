@@ -62,6 +62,16 @@ const mkCall = (env, n) => async (method, path, key, body) => { // cada prueba c
   r = await call('POST', '/api/teacher', K2, { action: 'newTeacher', name: 'x' }); ok(r.s == 403, 'un profe normal no crea profes');
   r = await call('POST', '/api/teacher', M, { action: 'delTeacher', id: tid }); ok(r.s == 409, 'no se borra a un profe con alumnos');
   r = await call('POST', '/api/teacher', K2, { action: 'delClass', id: cid }); ok(r.s == 409, 'no se borra una clase con alumnos');
+  /* exportar para el Cuaderno del profesor (con su clave, solo sus alumnos, con la dirección del cuaderno) */
+  r = await call('GET', '/api/teacher?export=1', K2); ok(r.s == 200 && r.j.alumnos.length == 1 && r.j.alumnos[0].code == c2[0] && r.j.alumnos[0].stats.Mates.Dividir[1] == 10, 'export: el compañero recibe solo a sus alumnos con datos');
+  r = await call('GET', '/api/teacher?export=1', M); ok(r.j.alumnos.length == 2 && r.j.alumnos.every(a => !('save' in a) && !('name' in a)), 'export: el principal, todos los que han jugado, sin la partida entera');
+  r = await call('GET', '/api/teacher?export=1', 'mala'); ok(r.s == 401, 'export: sin clave buena → 401');
+  const { handle } = await import('../functions/api/[[route]].js?prueba=2');
+  const raw = (method, origin, key) => handle(new Request('http://x/api/teacher?export=1', { method, headers: { origin, ...(key ? { 'x-teacher-key': key } : {}) } }), env);
+  let x = await raw('OPTIONS', 'https://gabrielon8.github.io'); ok(x.status == 204 && x.headers.get('access-control-allow-origin') == 'https://gabrielon8.github.io', 'CORS: el cuaderno puede preguntar');
+  x = await raw('GET', 'https://gabrielon8.github.io', M); ok(x.status == 200 && x.headers.get('access-control-allow-origin') == 'https://gabrielon8.github.io', 'CORS: el cuaderno recibe el export');
+  x = await raw('GET', 'https://otra-web.example', M); ok(!x.headers.get('access-control-allow-origin'), 'CORS: otra web no');
+  x = await raw('POST', 'https://gabrielon8.github.io', M); ok(x.status == 405, 'CORS: desde el cuaderno solo se lee');
 }
 console.log(fallos ? `✗ ${fallos} fallos` : '✓ API de códigos, profes y clases: todo bien');
 process.exit(fallos ? 1 : 0);
