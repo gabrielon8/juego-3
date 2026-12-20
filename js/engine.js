@@ -107,6 +107,7 @@ async function loadConfig() {
     let ch = false;
     if (j && typeof j.ciudad == 'boolean' && j.ciudad != WORLD.FLAGS.ciudad) { WORLD.FLAGS.ciudad = j.ciudad; ch = true; }
     if (j && typeof j.cueva == 'boolean' && j.cueva != WORLD.FLAGS.cueva) { WORLD.FLAGS.cueva = j.cueva; ch = true; }
+    if (j && typeof j.libreta == 'boolean') { WORLD.FLAGS.libreta = j.libreta; if (j.libreta) loadEnlaces(); } // el menú se rehace cada vez que se abre
     if (ch && S && MAP) { recompile(); refresh(); }
   } catch (e) {}
 }
@@ -622,6 +623,7 @@ function toggleMenu() {
     const unread = S.msgs.filter(m => !m.read).length;
     $('mPhone').hidden = !ITEMS.has(S, 'movil'); $('mPhone').innerHTML = 'Móvil' + (unread ? `<span class="pip">${unread}</span>` : '');
     $('mPass').hidden = !ITEMS.has(S, 'pasaporte');
+    $('mLib').hidden = !WORLD.FLAGS.libreta; if (WORLD.FLAGS.libreta) loadEnlaces();
     $('mOwl').hidden = !S.owl; $('mWard').hidden = !ITEMS.LIST.some(it => it.cat == 'ropa' && ITEMS.has(S, it.id));
     $('mAttr').innerHTML = 'Atributos' + (S.pts ? `<span class="pip">+${S.pts}</span>` : '');
     $('mProfe').hidden = !profe; mSel = 0; m.scrollTop = 0; menuHl();
@@ -648,6 +650,10 @@ $('mAttr').onclick = () => { toggleMenu(); sheet('attrs', () => toggleMenu()); }
 $('mPhone').onclick = () => { toggleMenu(); sheet('phone', () => toggleMenu()); };
 $('mOwl').onclick = () => { toggleMenu(); sheet('owl', () => toggleMenu()); };
 $('mPass').onclick = () => { toggleMenu(); sheet('passport', () => toggleMenu()); };
+$('mLib').onclick = () => { toggleMenu(); sheet('libreta', () => toggleMenu()); };
+/* Cuaderno de repaso: tabla «tema del informe → enlaces de Profe 2.0» (la misma que usa el panel del profe) */
+let ENL = null;
+function loadEnlaces() { if (!ENL) fetch('profe20-enlaces.json').then(r => r.json()).then(d => { ENL = d; }).catch(() => {}); }
 $('mWard').onclick = () => { toggleMenu(); sheet('wardrobe', () => toggleMenu()); };
 $('mOpts').onclick = () => { toggleMenu(); sheet('settings', () => toggleMenu()); };
 $('mMap').onclick = () => { toggleMenu(); showMap(() => toggleMenu()); };
@@ -815,7 +821,7 @@ async function testersPanel() {
       tag: t.at ? ago(t.at) : '' })) });
 }
 function profeStart(c) {
-  KEY = 'aventura_save_profe'; profe = true; WORLD.FLAGS.ciudad = true; WORLD.FLAGS.cueva = true; // en modo profe la ciudad siempre está abierta
+  KEY = 'aventura_save_profe'; profe = true; WORLD.FLAGS.ciudad = true; WORLD.FLAGS.cueva = true; WORLD.FLAGS.libreta = true; // en modo profe la ciudad siempre está abierta
   const { all, ...s } = c.s;
   S = ITEMS.migrate({ v: 1, name: 'Profe', look: 0, hp: 20, xp: 0, coins: 0, defeated: [], ...JSON.parse(JSON.stringify(s)) });
   if (all) for (const it of ITEMS.LIST) if (it.perm && it.cat != 'clave' && !ITEMS.has(S, it.id)) S.owned.push(it.id);
@@ -836,5 +842,5 @@ function giveOwl(name, lines, after) {
 }
 const API = { get S() { return S; }, locked, giveOwl, say, fight, banner, save, sfx: blip, walkOut, refresh, showMap: () => showMap(), choose, panel, lost, recompile, msg: phoneMsg,
   face: d => { P.dir = d; }, phone: () => sheet('phone'), go: (map, x, y, dir, after) => warp({ to: map, tx: x, ty: y, dir }, after) };
-window.GAME = { lost, get code() { return SYNC.code; }, TV_NAMES, get lastSay() { return lastSay; }, reread: () => lastSay && say(lastSay.name, lastSay.lines, null, true), fmt, tip, giveOwl, callTom: () => QUESTS.callTom(API), call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
+window.GAME = { lost, get code() { return SYNC.code; }, get enlaces() { return ENL; }, TV_NAMES, get lastSay() { return lastSay; }, reread: () => lastSay && say(lastSay.name, lastSay.lines, null, true), fmt, tip, giveOwl, callTom: () => QUESTS.callTom(API), call: () => say('Mamá', WORLD.STORY.call.map(l => l.replace('{goal}', goal()))), P, get MAP() { return MAP; }, get S() { return S; }, enter, say, save, sfx: blip, recompile, restyle, useKey: id => QUESTS.useKey(id, API) };
 })();

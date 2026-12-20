@@ -38,6 +38,7 @@ async function init(db) {
   try { await db.prepare('ALTER TABLE players ADD COLUMN class_id INTEGER DEFAULT 0').run(); } catch (e) { /* ya existe */ }
   await db.prepare('CREATE TABLE IF NOT EXISTS teachers (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, key_hash TEXT NOT NULL UNIQUE, created_at INTEGER)').run();
   await db.prepare('CREATE TABLE IF NOT EXISTS classes (id INTEGER PRIMARY KEY AUTOINCREMENT, teacher_id INTEGER NOT NULL, name TEXT NOT NULL, ciudad INTEGER DEFAULT 0, cueva INTEGER DEFAULT 0, created_at INTEGER)').run();
+  try { await db.prepare('ALTER TABLE classes ADD COLUMN libreta INTEGER DEFAULT 0').run(); } catch (e) { /* ya existe */ } // Cuaderno de repaso (cerrado hasta que el profe lo abra)
   // clase por defecto (id 1, del profe principal): recibe a los alumnos que ya existían y los interruptores que había antes
   const { results } = await db.prepare("SELECT k, v FROM config WHERE k IN ('ciudad','cueva')").all();
   const on = k => (results || []).find(r => r.k == k && r.v == '1') ? 1 : 0;
@@ -58,7 +59,7 @@ async function who(request, env) {
 }
 /* ¿puede este profe ver/cambiar esta clase? */
 const mine = (me, cls) => !!cls && (me.master || cls.teacher_id == me.id);
-const getClass = (db, id) => db.prepare('SELECT id, teacher_id, name, ciudad, cueva FROM classes WHERE id = ?').bind(num(id, 1e9)).first();
+const getClass = (db, id) => db.prepare('SELECT id, teacher_id, name, ciudad, cueva, libreta FROM classes WHERE id = ?').bind(num(id, 1e9)).first();
 /* clase y profe de un código */
 const ownerOf = (db, code) => db.prepare('SELECT p.code, p.class_id, c.teacher_id FROM players p LEFT JOIN classes c ON c.id = p.class_id WHERE p.code = ?').bind(code).first();
 function newCode() {
@@ -101,8 +102,8 @@ async function handle0(request, env) {
     if (path == '/api/config') {
       if (method == 'GET') {
         const code = txt(url.searchParams.get('code'), 20).trim().toUpperCase();
-        const row = CODE_RE.test(code) ? await db.prepare('SELECT c.ciudad, c.cueva FROM players p JOIN classes c ON c.id = p.class_id WHERE p.code = ?').bind(code).first() : null;
-        return json({ ok: true, ciudad: !!(row && row.ciudad), cueva: !!(row && row.cueva) });
+        const row = CODE_RE.test(code) ? await db.prepare('SELECT c.ciudad, c.cueva, c.libreta FROM players p JOIN classes c ON c.id = p.class_id WHERE p.code = ?').bind(code).first() : null;
+        return json({ ok: true, ciudad: !!(row && row.ciudad), cueva: !!(row && row.cueva), libreta: !!(row && row.libreta) });
       }
       if (method == 'POST') {
         const me = await who(request, env);
@@ -110,8 +111,8 @@ async function handle0(request, env) {
         let body; try { body = JSON.parse(await request.text()); } catch (e) { return json({ error: 'Datos no válidos.' }, 400); }
         const cls = await getClass(db, body.class_id || 1);
         if (!mine(me, cls)) return json({ error: 'Esa clase no es tuya.' }, 403);
-        const done = {}; // se cambia solo lo que venga en el cuerpo: {ciudad} y/o {cueva}
-        for (const k of ['ciudad', 'cueva']) if (typeof body[k] == 'boolean') {
+        const done = {}; // se cambia solo lo que venga en el cuerpo: {ciudad}, {cueva} y/o {libreta}
+        for (const k of ['ciudad', 'cueva', 'libreta']) if (typeof body[k] == 'boolean') {
           await db.prepare(`UPDATE classes SET ${k} = ? WHERE id = ?`).bind(body[k] ? 1 : 0, cls.id).run();
           done[k] = body[k];
         }
@@ -172,8 +173,8 @@ async function handle0(request, env) {
       if (method == 'GET') {
         const { results } = await db.prepare(`SELECT p.code, p.nick, p.lvl, p.tut, p.mq, p.pq, p.xq, p.sq, p.cq, p.tc, p.tm, p.sellos, p.pr, p.ac, p.defeated, p.coins, p.place, p.goal, p.created_at, p.updated_at, p.class_id, CASE WHEN p.save = '' THEN 1 ELSE 0 END AS fresh
           FROM players p LEFT JOIN classes c ON c.id = p.class_id WHERE 1 = 1${scope} ORDER BY p.updated_at DESC LIMIT 1000`).all();
-        const cl = await db.prepare(`SELECT c.id, c.teacher_id, c.name, c.ciudad, c.cueva, COALESCE(t.name, 'Profe principal') AS teacher FROM classes c LEFT JOIN teachers t ON t.id = c.teacher_id WHERE 1 = 1${scope} ORDER BY c.teacher_id, c.id`).all();
-        const out = { players: results, classes: cl.results.map(c => ({ ...c, ciudad: !!c.ciudad, cueva: !!c.cueva })), me, now: Date.now() };
+        const cl = await db.prepare(`SELECT c.id, c.teacher_id, c.name, c.ciudad, c.cueva, c.libreta, COALESCE(t.name, 'Profe principal') AS teacher FROM classes c LEFT JOIN teachers t ON t.id = c.teacher_id WHERE 1 = 1${scope} ORDER BY c.teacher_id, c.id`).all();
+        const out = { players: results, classes: cl.results.map(c => ({ ...c, ciudad: !!c.ciudad, cueva: !!c.cueva, libreta: !!c.libreta })), me, now: Date.now() };
         if (me.master) out.teachers = (await db.prepare('SELECT id, name, created_at FROM teachers ORDER BY id').all()).results;
         return json(out);
       }

@@ -7,5 +7,7 @@
    cuevaAbierta: false → las rocas siguen tapando la cueva del Trol aunque el alumno haya acabado la
    ciudad; true → se abre (solo a quien ya haya terminado la misión de Concordia). Igual que la ciudad:
    se puede cambiar aquí o con el botón del panel del profe. En modo profe siempre está abierta.
+   libretaAbierta: false → el Cuaderno de repaso (Menú → Cuaderno de repaso, con enlaces a Profe 2.0 según los temas
+   más flojos de cada alumno) no aparece; true → aparece. Igual que los otros: aquí o con el botón del panel.
    ========================================================= */
-window.GAME_CONFIG = { ciudadAbierta: false, cuevaAbierta: false };
+window.GAME_CONFIG = { ciudadAbierta: false, cuevaAbierta: false, libretaAbierta: false };

@@ -245,6 +245,36 @@ function passport(onClose) {
     })
   });
 }
+/* ---------- Cuaderno de repaso: los temas más flojos del alumno (≥ 10 preguntas y < 60 %) con su lección, vídeo y juego de Profe 2.0 ---------- */
+function libreta(onClose) {
+  const MIN = 10, FLOJO = 60;
+  const flojos = S => { // [{subj, tema, n, ok, p}] de peor a mejor, como mucho 3
+    const out = [];
+    for (const [subj, temas] of Object.entries(S.stats || {})) for (const [tema, a] of Object.entries(temas)) if (a && a[1] >= MIN && Math.round(100 * a[0] / a[1]) < FLOJO) out.push({ subj, tema, ok: a[0], n: a[1], p: Math.round(100 * a[0] / a[1]) });
+    return out.sort((x, y) => x.p - y.p).slice(0, 3);
+  };
+  const abre = (x, base) => ({ label: 'Abrir', fn: () => { try { window.open(base + x.h, '_blank', 'noopener'); } catch (e) {} return 'Se ha abierto en otra pestaña. ¡Vuelve al juego cuando acabes!'; } });
+  open({
+    title: 'Cuaderno de repaso', onClose, head: () => '',
+    hello: 'Aquí salen los temas que más te cuestan, con lecciones, vídeos y juegos para repasarlos. Se abren en otra pestaña.',
+    rows: S => {
+      const ENL = GAME.enlaces, fl = flojos(S);
+      if (!fl.length) return [{ badge: '✓', name: '¡Vas muy bien!', desc: 'Todavía no hay ningún tema que te cueste. Sigue jugando y, cuando hayas contestado más preguntas, aquí saldrán los temas para repasar.' }];
+      if (!ENL) return [{ badge: '…', name: 'Cargando el cuaderno', desc: 'Cierra esta pantalla y ábrela otra vez en un momento.' }];
+      const rows = [];
+      for (const f of fl) {
+        const m = ENL.temas.find(t => t.asignatura == f.subj && t.tema == f.tema); if (!m) continue;
+        const todos = m.paginas.concat(m.videos, m.juegos), pr = todos.find(x => x.h == m.principal);
+        const v = m.videos.find(x => x.h != m.principal), j = m.juegos.find(x => x.h != m.principal);
+        rows.push({ badge: '📓', name: `${f.subj} · ${f.tema}`, desc: `Has acertado ${f.ok} de ${f.n} preguntas a la primera. ¡Vamos a repasarlo!`, tag: `${f.p} %` });
+        if (pr) rows.push({ badge: '📄', name: `${pr.hub ? 'Todas las fichas' : 'Lección'}: ${pr.t}`, desc: 'Para leer y aprender.', btn: abre(pr, ENL.base) });
+        if (v) rows.push({ badge: '🎬', name: `Vídeo: ${v.t}`, desc: 'Para ver y escuchar.', btn: abre(v, ENL.base) });
+        if (j) rows.push({ badge: '🎮', name: `Juego: ${j.t}`, desc: 'Para practicar jugando.', btn: abre(j, ENL.base) });
+      }
+      return rows.length ? rows : [{ badge: '…', name: 'Todavía no hay enlaces para tus temas', desc: 'Tu profe los irá añadiendo. ¡Sigue jugando!' }];
+    }
+  });
+}
 /* ---------- Ajustes: velocidad del texto, releer el último diálogo y copiar el código de partida ---------- */
 function settings(onClose) {
   open({
@@ -268,5 +298,5 @@ function settings(onClose) {
     }
   });
 }
-return { on: false, open, close, nav, a: act, shop, bag, attrs, market, wardrobe, works, classes, owl, phone, passport, settings };
+return { on: false, open, close, nav, a: act, shop, bag, attrs, market, wardrobe, works, classes, owl, phone, passport, libreta, settings };
 })();

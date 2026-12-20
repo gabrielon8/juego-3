@@ -8,7 +8,7 @@
    ========================================================= */
 const WORLD = (() => {
 /* la ciudad se abre cuando el alumno acaba la leyenda Y el profe la abre (js/config.js, panel del profe o modo profe) */
-const FLAGS = { ciudad: !!(window.GAME_CONFIG && window.GAME_CONFIG.ciudadAbierta), cueva: !!(window.GAME_CONFIG && window.GAME_CONFIG.cuevaAbierta) };
+const FLAGS = { ciudad: !!(window.GAME_CONFIG && window.GAME_CONFIG.ciudadAbierta), cueva: !!(window.GAME_CONFIG && window.GAME_CONFIG.cuevaAbierta), libreta: !!(window.GAME_CONFIG && window.GAME_CONFIG.libretaAbierta) };
 const cityOpen = S => !!S && (S.sq | 0) >= 6 && FLAGS.ciudad;
 /* la cueva del Trol se abre cuando el alumno acaba la ciudad (cq 20) Y el profe la abre (panel o config.js) */
 const caveOpen = S => !!S && (S.cq | 0) >= 20 && FLAGS.cueva;
