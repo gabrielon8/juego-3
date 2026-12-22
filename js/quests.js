@@ -573,7 +573,7 @@ function goalEnd(S) {
   if (S.xq == 1) return 'Vuelve a casa: mamá te ha llamado, ha llegado Tom, un amigo que solo habla inglés.';
   if (S.xq >= 2 && S.sq < LEY) return goalLey(S);
   if (S.xq >= 2 && S.tc == 1) return T().tcGoal;
-  if (S.xq >= 2 && S.sq >= LEY && !S.sqL) return T().lunaGoal;
+  if (S.xq >= 2 && S.sq >= LEY && !S.sqL && !S.cq) return T().lunaGoal; // si ya está en la ciudad (cq ≥ 1) manda el objetivo de la ciudad, aunque no haya pasado por el cole
   if (S.xq >= 2 && S.cq == 1) return polisBeaten(S) ? 'Habla con la Inspectora Marta, en la comisaría, para inscribirte.' : `Ve a la comisaría (al sur de la plaza de Concordia) y supera a los 3 agentes (${POLIS.filter(id => S.defeated.includes(id)).length}/3).`;
   if (S.xq >= 2 && S.cq == 2) return 'Ve al ayuntamiento de Concordia y habla con el alcalde Rafael.';
   if (S.xq >= 2 && S.cq >= 3 && S.cq < 9) return `Ve a la concejalía de ${T().conc[CONCS[S.cq - 3]].name}, en el ayuntamiento, y comprueba que funciona.`;
