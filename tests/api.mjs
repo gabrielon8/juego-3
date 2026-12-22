@@ -34,6 +34,8 @@ const mkCall = (env, n) => async (method, path, key, body) => { // cada prueba c
   r = await call('POST', '/api/save', null, { code: 'ZZZ-9999', save: { name: 'X' }, nick: 'X', sum: {} }); ok(r.s == 404, 'código inventado → 404');
   r = await call('POST', '/api/teacher', M, { action: 'newCodes', class_id: 1, n: 3 }); const codes = r.j.codes || [];
   ok(codes.length == 3 && new Set(codes).size == 3, 'el principal crea 3 códigos distintos');
+  r = await call('POST', '/api/teacher', M, { action: 'newCodes', class_id: 1, codes: [codes[0], 'HADA-1111', 'hada-1111'] }); ok(r.j.codes && r.j.codes.length == 2 && r.j.codes.includes('HADA-1111') && r.j.codes.includes(codes[0]), 'importa códigos propios (sin duplicar y conservando los que ya existen)');
+  r = await call('POST', '/api/teacher', M, { action: 'newCodes', class_id: 1, codes: ['MAL'] }); ok(r.s == 400, 'rechaza un código con formato malo');
   r = await call('GET', '/api/load?code=' + codes[0]); ok(r.s == 200 && r.j.fresh && r.j.save === null, 'código sin estrenar → fresh');
   r = await call('POST', '/api/save', null, { code: codes[0], save: { name: 'Ana', stats: { Lengua: { Gramática: [3, 10] } } }, nick: 'Ana', sum: { lvl: 2, mq: 1 } }); ok(r.s == 200, 'guarda con su código');
   r = await call('GET', '/api/load?code=' + codes[0]); ok(r.j.save && r.j.save.name == 'Ana', 'carga la partida');
@@ -44,7 +46,7 @@ const mkCall = (env, n) => async (method, path, key, body) => { // cada prueba c
   r = await call('POST', '/api/teacher', K, { action: 'newCodes', class_id: cid, n: 2 }); const c2 = r.j.codes || []; ok(c2.length == 2, 'crea códigos en la suya');
   await call('POST', '/api/save', null, { code: c2[0], save: { name: 'Leo', stats: { Mates: { Dividir: [1, 10] } } }, nick: 'Leo', sum: { lvl: 1 } });
   r = await call('GET', '/api/teacher', K); ok(r.j.players.length == 2, 'el compañero ve solo a sus 2');
-  r = await call('GET', '/api/teacher', M); ok(r.j.players.length == 5 && r.j.classes.length == 2 && r.j.teachers.length == 1, 'el principal lo ve todo');
+  r = await call('GET', '/api/teacher', M); ok(r.j.players.length == 6 && r.j.classes.length == 2 && r.j.teachers.length == 1, 'el principal lo ve todo');
   r = await call('GET', '/api/teacher?code=' + codes[0], K); ok(r.s == 403, 'no ve el informe de un alumno ajeno');
   r = await call('GET', '/api/teacher?code=' + c2[0], K); ok(r.s == 200 && r.j.nick == 'Leo', 've el informe de uno suyo');
   r = await call('DELETE', '/api/teacher?code=' + codes[0], K); ok(r.s == 403, 'no borra un alumno ajeno');
