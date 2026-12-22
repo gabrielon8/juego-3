@@ -115,7 +115,7 @@ function draw() {
   const cuevaBox = cc ? sw(cc.cueva, 'cu', 'Cueva del Trol', 'Quien haya acabado la misión de Concordia puede entrar: las rocas ya no tapan la cueva.', 'Aunque acaben la misión de Concordia, las rocas tapan la cueva hasta que la abras.', 'Abrir la cueva', 'Cerrar de nuevo') : '<p class="sm">Elige una clase para abrir la ciudad o la cueva solo a esa clase.</p>';
   const libretaBox = cc ? sw(cc.libreta, 'lb', 'Cuaderno de repaso', 'En el menú del juego aparece el Cuaderno de repaso: cada alumno ve sus temas más flojos con enlaces a Profe 2.0.', 'En el menú del juego no aparece el Cuaderno de repaso hasta que lo abras.', 'Abrir el cuaderno', 'Cerrar de nuevo') : '';
   main.innerHTML = ciudadBox + cuevaBox + libretaBox + `<div class="stats"><div class="stat"><b>${inCls.length - fresh}</b><span>alumnos jugando${fresh ? ` (${fresh} códigos sin estrenar)` : ''}</span></div><div class="stat"><b>${today}</b><span>han jugado en las últimas 24 h</span></div><div class="stat"><b>${ready}</b><span>listos para el Trol</span></div></div>
-    <div class="top"><select id="cs" aria-label="Clase">${classes.length > 1 ? `<option value="all" ${cid == 'all' ? 'selected' : ''}>Todas las clases</option>` : ''}${classes.map(c => `<option value="${c.id}" ${c.id == cid ? 'selected' : ''}>${esc(clsName(c))}</option>`).join('')}</select><button id="nc">Nueva clase</button><button id="cd" class="p">Crear códigos</button>${me.master ? '<button id="tp">Profes</button>' : ''}</div>
+    <div class="top"><select id="cs" aria-label="Clase">${classes.length > 1 ? `<option value="all" ${cid == 'all' ? 'selected' : ''}>Todas las clases</option>` : ''}${classes.map(c => `<option value="${c.id}" ${c.id == cid ? 'selected' : ''}>${esc(clsName(c))}</option>`).join('')}</select><button id="nc">Nueva clase</button><button id="cd" class="p">Crear códigos</button><button id="pc" title="Vuelve a sacar la hoja con los códigos que ya existen en esta clase">Imprimir códigos existentes</button>${me.master ? '<button id="tp">Profes</button>' : ''}</div>
     <div class="top"><input id="q" type="search" placeholder="Buscar por apodo o código" value="${esc(q)}"><button id="re">Actualizar</button><button id="cl" class="p">Informe de clase</button><button id="cn" title="Copia los aciertos de tus alumnos (con su código, sin nombres) para pegarlos en el Cuaderno del profesor">📋 Para el cuaderno</button><button id="out">Salir</button></div>
     ${list.length ? `<table><thead><tr><th>Alumno</th><th>Camino hasta el Trol</th><th class="n">Nivel</th><th class="n">Duelos</th><th class="n">Monedas</th><th class="n" title="Sellos del Pasaporte Sabiondo">Sellos</th><th class="n" title="Acierto a la primera (con 10 preguntas o más)">Acierto</th><th class="n">Tiempo</th><th>Última vez</th><th></th></tr></thead><tbody>${rows}</tbody></table>`
       : `<div class="empty">${inCls.length ? 'Nadie coincide con la búsqueda.' : 'Esta clase no tiene alumnos todavía. Pulsa «Crear códigos», reparte uno a cada alumno y aparecerán aquí.'}</div>`}
@@ -129,7 +129,7 @@ function draw() {
   if ($('#lb')) $('#lb').onclick = async () => { const on = !cc.libreta; if (!confirm(on ? `¿Abrir el Cuaderno de repaso a ${clsName(cc)}? Los alumnos lo verán en su menú, con enlaces a Profe 2.0 según sus temas más flojos.` : '¿Volver a cerrar el Cuaderno de repaso? Desaparece del menú de los alumnos de esta clase.')) return;
     try { await fetch('/api/config', { method: 'POST', headers: { 'x-teacher-key': key, 'content-type': 'application/json' }, body: JSON.stringify({ class_id: cc.id, libreta: on }) }).then(r => { if (!r.ok) throw new Error('No se pudo cambiar (¿clave?).'); }); load(); } catch (e) { alert(e.message); } };
   $('#cs').onchange = e => { cid = e.target.value == 'all' ? 'all' : +e.target.value; draw(); };
-  $('#nc').onclick = newClass; $('#cd').onclick = () => openCodes(); if ($('#tp')) $('#tp').onclick = () => openTeachers();
+  $('#nc').onclick = newClass; $('#cd').onclick = () => openCodes(); $('#pc').onclick = reimprimirCodigos; if ($('#tp')) $('#tp').onclick = () => openTeachers();
   $('#cn').onclick = async () => { // para pegar en el Cuaderno del profesor («✦ Pegar lo que te dé Claude»), que lo une con el «Usuario juego» de cada alumno
     try { const r = await api('GET', '/api/teacher?export=1');
       const txt = JSON.stringify({ 'cuaderno-acciones': 1, acciones: [{ tipo: 'juego', alumnos: r.alumnos.map(a => ({ codigo: a.code, apodo: a.nick, stats: a.stats })) }] });
@@ -257,6 +257,29 @@ async function newClass() {
   const name = prompt('Nombre de la clase nueva (por ejemplo 3.º A):'); if (!name || !name.trim()) return;
   try { const r = await post({ action: 'newClass', name: name.trim() }); cid = r.id; await load(); } catch (e) { alert(e.message); }
 }
+/* Dibuja la hoja de códigos (tabla + cartas para recortar) con botones de imprimir y CSV */
+function pintarHoja(fil, c, reimpresion) {
+  const url = location.origin;
+  if ($('#frm')) $('#frm').hidden = true;
+  $('#hoja').innerHTML = `<div class="acts noprint"><button class="p" id="pt">Imprimir hoja</button><button id="dl">Descargar lista (CSV)</button>${reimpresion ? '' : '<button id="mas">Crear más</button>'}</div>
+    <h2>Códigos de ${esc(clsName(c))}</h2><p class="sub">${new Date().toLocaleDateString('es-ES')} · ${fil.length} códigos · cada alumno entra en <b>${esc(url)}</b></p>
+    <table class="lista"><thead><tr><th>Nº</th><th>Alumno</th><th>Código</th></tr></thead><tbody>${fil.map((f, i) => `<tr><td>${i + 1}</td><td>${esc(f.nombre) || '&nbsp;'}</td><td class="code">${esc(f.code)}</td></tr>`).join('')}</tbody></table>
+    <h3 class="noprint">Para recortar</h3><div class="cartas">${fil.map((f, i) => `<div class="carta"><span class="sm">${esc(f.nombre) || 'Alumno ' + (i + 1)}</span><b class="code">${esc(f.code)}</b><small>Aventura en el Cole · ${esc(url.replace(/^https?:\/\//, ''))}<br>Pulsa «Tengo un código de partida» y escríbelo. Elige un apodo, no tu nombre.</small></div>`).join('')}</div>`;
+  $('#pt').onclick = () => window.print();
+  if ($('#mas')) $('#mas').onclick = openCodes;
+  $('#dl').onclick = () => { const csv = '\ufeffNúmero;Alumno;Código\n' + fil.map((f, i) => `${i + 1};"${(f.nombre || '').replace(/"/g, '""')}";${f.code}`).join('\n'), a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'codigos-' + (c ? c.name : 'clase').replace(/[^\wÀ-ÿ.-]+/g, '_') + '.csv'; a.click(); };
+}
+/* Reimprimir los códigos que ya existen en una clase (sin nombres: el servidor no los guarda). Los ya estrenados llevan su apodo */
+function reimprimirCodigos() {
+  const lista = players.filter(r => cid == 'all' || r.class_id == cid).slice().sort((x, y) => (x.fresh ? 0 : 1) - (y.fresh ? 0 : 1) || x.code.localeCompare(y.code));
+  const c = curClass() || classes[0];
+  viendoInforme = true;
+  main.innerHTML = `<div class="rep"><div class="acts"><button id="bk">← Volver a la lista</button></div><div id="hoja"></div></div>`;
+  $('#bk').onclick = () => { viendoInforme = false; draw(); };
+  if (!lista.length) { $('#hoja').innerHTML = '<div class="empty">Esta clase no tiene códigos todavía. Pulsa «Crear códigos».</div>'; return; }
+  pintarHoja(lista.map(r => ({ nombre: r.fresh ? '' : 'Ya usado: ' + r.nick, code: r.code })), c, true);
+}
 /* Hoja de códigos: un código por alumno. Los nombres solo se quedan en esta pantalla (no se guardan en el servidor) */
 function openCodes() {
   viendoInforme = true;
@@ -275,17 +298,7 @@ function openCodes() {
     $('#mk').disabled = true; $('#er').textContent = 'Creando…';
     try {
       const cl = +$('#cc').value, r = await post({ action: 'newCodes', class_id: cl, n }), c = classes.find(x => x.id == cl);
-      const fil = r.codes.map((code, i) => ({ nombre: nombres[i] || '', code }));
-      const url = location.origin;
-      $('#frm').hidden = true;
-      $('#hoja').innerHTML = `<div class="acts noprint"><button class="p" id="pt">Imprimir hoja</button><button id="dl">Descargar lista (CSV)</button><button id="mas">Crear más</button></div>
-        <h2>Códigos de ${esc(clsName(c))}</h2><p class="sub">${new Date().toLocaleDateString('es-ES')} · ${fil.length} códigos · cada alumno entra en <b>${esc(url)}</b></p>
-        <table class="lista"><thead><tr><th>Nº</th><th>Alumno</th><th>Código</th></tr></thead><tbody>${fil.map((f, i) => `<tr><td>${i + 1}</td><td>${esc(f.nombre) || '&nbsp;'}</td><td class="code">${esc(f.code)}</td></tr>`).join('')}</tbody></table>
-        <h3 class="noprint">Para recortar</h3><div class="cartas">${fil.map((f, i) => `<div class="carta"><span class="sm">${esc(f.nombre) || 'Alumno ' + (i + 1)}</span><b class="code">${esc(f.code)}</b><small>Aventura en el Cole · ${esc(url.replace(/^https?:\/\//, ''))}<br>Pulsa «Tengo un código de partida» y escríbelo. Elige un apodo, no tu nombre.</small></div>`).join('')}</div>`;
-      $('#pt').onclick = () => window.print();
-      $('#mas').onclick = openCodes;
-      $('#dl').onclick = () => { const csv = '\ufeffNúmero;Alumno;Código\n' + fil.map((f, i) => `${i + 1};"${f.nombre.replace(/"/g, '""')}";${f.code}`).join('\n'), a = document.createElement('a');
-        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'codigos-' + (c ? c.name : 'clase').replace(/[^\wÀ-ÿ.-]+/g, '_') + '.csv'; a.click(); };
+      pintarHoja(r.codes.map((code, i) => ({ nombre: nombres[i] || '', code })), c);
     } catch (e) { $('#mk').disabled = false; $('#er').textContent = e.message; }
   };
 }
