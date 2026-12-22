@@ -207,8 +207,19 @@ async function handle0(request, env) {
         if (act == 'newCodes') { // el profe reparte los códigos: uno por alumno
           const cls = await getClass(db, b.class_id);
           if (!mine(me, cls)) return json({ error: 'Esa clase no es tuya.' }, 403);
-          const n = num(b.n, 60); if (n < 1) return json({ error: 'Indica cuántos códigos.' }, 400);
           const codes = [], now = Date.now();
+          if (Array.isArray(b.codes) && b.codes.length) { // la hoja ya tiene códigos (de la agenda): se conservan los mismos
+            const lista = [...new Set(b.codes.slice(0, 60).map(x => String(x).toUpperCase().trim()))];
+            if (lista.some(x => !CODE_RE.test(x))) return json({ error: 'Algún código no tiene el formato LUNA-1234.' }, 400);
+            for (const code of lista) {
+              const ya = await db.prepare('SELECT class_id FROM players WHERE code = ?').bind(code).first();
+              if (ya && ya.class_id != cls.id) return json({ error: 'El código ' + code + ' ya pertenece a otra clase.' }, 409);
+              if (!ya) await db.prepare("INSERT INTO players (code, nick, save, created_at, updated_at, class_id) VALUES (?, '', '', ?, ?, ?)").bind(code, now, now, cls.id).run();
+              codes.push(code);
+            }
+            return json({ ok: true, codes });
+          }
+          const n = num(b.n, 60); if (n < 1) return json({ error: 'Indica cuántos códigos.' }, 400);
           for (let k = 0; k < n; k++) for (let i = 0; i < 20; i++) {
             const code = newCode();
             try { await db.prepare("INSERT INTO players (code, nick, save, created_at, updated_at, class_id) VALUES (?, '', '', ?, ?, ?)").bind(code, now, now, cls.id).run(); codes.push(code); break; }

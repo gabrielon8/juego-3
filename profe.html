@@ -287,17 +287,22 @@ function openCodes() {
     <div class="sum noprint" id="frm"><h2 style="margin:0 0 6px">Crear códigos para tus alumnos</h2>
       <p><label for="cc"><b>Clase</b></label><br><select id="cc">${classes.map(c => `<option value="${c.id}" ${c.id == cid ? 'selected' : ''}>${esc(clsName(c))}</option>`).join('')}</select></p>
       <p><label for="nl"><b>Lista de alumnos</b> (uno por línea)</label><br><textarea id="nl" rows="8" placeholder="Ana García&#10;Luis Pérez&#10;…"></textarea></p>
+      <p class="sm">Si tu lista ya trae el código al final de cada línea (por ejemplo «Ana García LUNA-1234»), se conservan esos mismos códigos y no se crean otros.</p>
       <p class="sm">Si prefieres, deja la lista vacía y escribe cuántos códigos necesitas: <input id="nn" type="number" min="1" max="60" style="width:90px"></p>
       <p class="sm">Los nombres <b>no se guardan</b> en el servidor: solo salen en esta hoja. Imprímela o descárgala antes de salir de esta pantalla. En el panel verás cada alumno por su código y su apodo.</p>
       <button class="p" id="mk">Crear códigos</button> <span class="err" id="er"></span></div><div id="hoja"></div></div>`;
   $('#bk').onclick = () => { viendoInforme = false; load(); };
   $('#mk').onclick = async () => {
-    const nombres = $('#nl').value.split('\n').map(x => x.trim()).filter(Boolean), n = nombres.length || Math.floor(+$('#nn').value) || 0;
+    /* si cada línea acaba en un código (LUNA-1234), se conservan esos mismos códigos; el resto de la línea es el nombre */
+    const lineas = $('#nl').value.split('\n').map(x => x.trim()).filter(Boolean), CRE = /\b([A-ZÑ]{2,8}-\d{4})\s*$/i;
+    const conCodigo = lineas.length && lineas.every(l => CRE.test(l));
+    const nombres = conCodigo ? lineas.map(l => l.replace(CRE, '').replace(/[\t;|,]+/g, ' ').replace(/\s{2,}/g, ' ').trim()) : lineas, usar = conCodigo ? lineas.map(l => l.match(CRE)[1].toUpperCase()) : null, n = nombres.length || Math.floor(+$('#nn').value) || 0;
+    if (!conCodigo && lineas.some(l => CRE.test(l))) { $('#er').textContent = 'Unas líneas llevan código y otras no. Deja el código en todas o en ninguna.'; return; }
     if (!n) { $('#er').textContent = 'Escribe la lista de alumnos o cuántos códigos necesitas.'; return; }
     if (n > 60) { $('#er').textContent = 'Máximo 60 códigos cada vez.'; return; }
     $('#mk').disabled = true; $('#er').textContent = 'Creando…';
     try {
-      const cl = +$('#cc').value, r = await post({ action: 'newCodes', class_id: cl, n }), c = classes.find(x => x.id == cl);
+      const cl = +$('#cc').value, r = await post(usar ? { action: 'newCodes', class_id: cl, codes: usar } : { action: 'newCodes', class_id: cl, n }), c = classes.find(x => x.id == cl);
       pintarHoja(r.codes.map((code, i) => ({ nombre: nombres[i] || '', code })), c);
     } catch (e) { $('#mk').disabled = false; $('#er').textContent = e.message; }
   };
