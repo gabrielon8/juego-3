@@ -177,6 +177,12 @@ function enter(id, x, y, dir, quiet) {
   if (!quiet) { banner(MAP.def.name); save(); }
 }
 
+/* si la partida guardada cae dentro de algo (un seto nuevo, por ejemplo), sale a la casilla libre más cercana */
+function unstick() {
+  if (!MAP.solid[P.y * MAP.w + P.x]) return;
+  for (let r = 1; r < 8; r++) for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++)
+    if (Math.max(Math.abs(dx), Math.abs(dy)) == r && free(P.x + dx, P.y + dy, P)) return enter(MAP.def.id, P.x + dx, P.y + dy, P.dir);
+}
 /* personajes presentes: algunos aparecen o se van según la historia (show) */
 function refresh() { if (MAP) MAP.act = MAP.npcs.filter(n => !n.show || n.show(S)); }
 
@@ -686,7 +692,7 @@ $('tGo').textContent = saved ? `Pulsa A para continuar (${saved.name})` : 'Pulsa
 function titleGo() {
   unlockAudio(); blip(660, .08); $('title').hidden = true;
   if (saved && WORLD.MAPS[saved.map]) {
-    if (!SYNC.code) LEGACY = true; S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir);
+    if (!SYNC.code) LEGACY = true; S = ITEMS.migrate(saved); restyle(); for (const k in compiled) delete compiled[k]; mode = 'play'; busy = false; enter(S.map, S.x, S.y, S.dir); unstick(); checkSight();
     // partidas de antes de elegir chico/chica: se pregunta una sola vez
     if (S.g !== 'o' && S.g !== 'a') {
       const set = g => { S.g = g; save(); };

@@ -34,6 +34,11 @@ const allBeaten = S => ALL.every(id => S.defeated.includes(id));
 const fillPQ = (lines, S) => lines.map(l => l.replace(/\{F\}/g, S.pqF).replace(/\{C\}/g, S.coins));
 
 /* hablar con alguien: devuelve true si la misión se encarga */
+/* el Decano da el recado (misión del Mapamundi) */
+function decanoRecado(G, name, lines) {
+  const S = G.S;
+  G.say(name, lines, () => { S.mq = 2; give(S, 'recado'); G.save(); G.sfx(990, .2); G.banner('Recado del Decano'); });
+}
 function talk(n, G) {
   const S = G.S;
   if (n.id == 'inspectora' && (S.sq | 0) >= LEY) { inspectora(n, G); return true; }
@@ -68,7 +73,7 @@ function talk(n, G) {
   }
   if (n.id == 'decano') {
     if (S.mq <= 1) {
-      G.say(n.name, T().mqDecano, () => { S.mq = 2; give(S, 'recado'); G.save(); G.sfx(990, .2); G.banner('Recado del Decano'); });
+      decanoRecado(G, n.name, T().mqDecano);
       return true;
     }
     if (S.mq == 2) { G.say(n.name, T().mqRead, () => read(G)); return true; }
@@ -381,6 +386,11 @@ function step(mapId, P, G) {
   if (S.sq >= LEY && !S.tc) { // acabada la leyenda, Tom llama: ha construido una casa en el árbol (misión secundaria)
     G.sfx(1320, .08); setTimeout(() => G.sfx(1320, .08), 180);
     G.say('', T().tcRing, () => tomCall(G, true));
+    return true;
+  }
+  // el Decano llama a quien va a pasar de largo sin hablar con él
+  if (mapId == 'bosque' && S.mq == 1 && P.y >= 27 && P.y <= 31) {
+    G.sfx(880, .1); decanoRecado(G, 'Decano Augusto', [...T().mqCall, ...T().mqDecano]);
     return true;
   }
   if (mapId != 'bosque' || P.y > 8 || S.xq || S.pq < 3 || !allBeaten(S)) return false;
