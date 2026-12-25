@@ -190,9 +190,15 @@ M.bosque = map('bosque', 'Bosque del Saber', 24, 36, '.', { enc: { rate: .12 } }
     intro: ['¡Ey! Llevo toda la mañana explorando el bosque y me he aprendido muchas cosas.', '¿Competimos a ver quién sabe más?'],
     win: ['¡Impresionante! Voy a seguir explorando… y estudiando.'],
     after: ['Un buen explorador siempre lleva en la mochila algo que repasar.'] })
-  .npc('nino2', 'Hugo', 12, 16, LOOK.nino2, ['Me he perdido… ¿El pueblo estaba al sur?'], { wander: 1 })
+  .npc('nino2', 'Hugo', 14, 17, LOOK.nino2, ['Me he perdido… ¿El pueblo estaba al sur?'], { wander: 1 })
   .npc('decano', 'Decano Augusto', 13, 30, LOOK.decano, ['Sigue el camino al norte y cruza el puente. Los grandes sabios te esperan.'], { dir: 'up' })
   .npc('guardian', 'Guardián Silvio', 9, 3, LOOK.abuelo, ['Esas rocas tapan la guarida del Trol.', 'Cuando llegue el momento, volverás a por él.']);
+/* setos que cierran los lados de los aprendices: sin ellos se les rodeaba por la hierba.
+   Clara (fila 25), Bruno (columna 12, deja libre el camino en las filas 13-15) y Elvira (fila 11) */
+for (let x = 2; x <= 21; x++) if (x < 16 || x > 18) M.bosque.obj('bush', x, 25);
+for (let y = 2; y <= 19; y++) if (y != 3 && (y < 13 || y > 15)) M.bosque.obj('bush', 12, y); // (12,3) es el cartel de la guarida
+for (let x = 2; x <= 11; x++) if (x < 6 || x > 8) M.bosque.obj('bush', x, 11);
+for (let y = 2; y <= 5; y++) M.bosque.obj('bush', 13, y); // hueco cerrado entre el seto y la tienda del norte
 M.bosque
   .obj('tent', 6, 30, { act: 'refugio:bs' }).obj('tent', 14, 4, { act: 'refugio:bn' })
   .obj('chest', 3, 2, { need: '!cofre4', act: 'cofre:4' }).obj('chestOpen', 3, 2, { need: 'cofre4', act: 'cofre:4' })
@@ -408,6 +414,7 @@ const STORY = {
     'El Decano de la Universidad tiene uno. Hoy está de visita en el Bosque del Saber, junto al camino.',
     'Sal del pueblo por el norte. ¡El aprendiz Leo te espera en la salida! Y luego busca al Decano.'
   ],
+  mqCall: ['¡Eh! ¡Espera un momento! ¡Sí, tú!', 'No pases de largo, que creo que me buscas.'],
   mqDecano: [
     '¡Hola! Soy el Decano Augusto, de la Universidad de Saberia.',
     '¿Te envía la Profe Luna? ¿Buscas un Mapamundi? Tengo uno aquí mismo.',
